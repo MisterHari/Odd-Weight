@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>ODD WEIGHT — Daily Balance Instrument</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-paper: #F4F1EA;
+      --bg-surface: #FAF8F3;
+      --bg-inset: #EAE5D9;
+      --ink: #181816;
+      --ink-muted: #5C5952;
+      --rule: #181816;
+      --rule-soft: rgba(24, 24, 22, 0.22);
+      --accent: #D9381E;
+      --accent-ink: #FAF8F3;
+      --brass: #9E6B1E;
+      --phosphor: #1E6B43;
+      --grid-dot: rgba(24, 24, 22, 0.11);
+    }
+
+    html.dark {
+      --bg-paper: #090908;
+      --bg-surface: #11110F;
+      --bg-inset: #191916;
+      --ink: #EAE6DC;
+      --ink-muted: #8C887E;
+      --rule: #D6D1C4;
+      --rule-soft: rgba(214, 209, 196, 0.22);
+      --accent: #EE4B2B;
+      --accent-ink: #090908;
+      --brass: #D49B3B;
+      --phosphor: #38C172;
+      --grid-dot: rgba(214, 209, 196, 0.08);
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'IBM Plex Mono', monospace;
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    .font-mono-lab {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tactile hardware panel & mechanical press buttons */
+    .lab-panel {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--rule);
+      box-shadow: 3px 3px 0px var(--rule);
+    }
+
+    .lab-panel-flat {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--rule);
+    }
+
+    .lab-btn {
+      border: 1.5px solid var(--rule);
+      box-shadow: 2px 2px 0px var(--rule);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      user-select: none;
+    }
+
+    .lab-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--rule);
+    }
+
+    .lab-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--rule);
+    }
+
+    .lab-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .lab-btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--rule);
+    }
+
+    .lab-btn-ink {
+      background-color: var(--ink);
+      color: var(--bg-paper);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-inset); }
+    ::-webkit-scrollbar-thumb { background: var(--ink-muted); }
+
+    @keyframes pulseRed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .timer-urgent {
+      color: var(--accent) !important;
+      animation: pulseRed 0.9s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#D9381E] selection:text-white">
+
+  <!-- TOP MASTHEAD / INSTRUMENT HEADER -->
+  <header class="w-full border-b-[1.5px] border-[var(--rule)] bg-[var(--bg-surface)]">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Title -->
+      <div class="flex items-baseline gap-2.5">
+        <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold tracking-widest uppercase border border-[var(--rule)] bg-[var(--bg-inset)]">
+          LAB-01
+        </span>
+        <h1 class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight leading-none">
+          ODD WEIGHT
+        </h1>
+        <span id="editionSubtitle" class="hidden sm:inline-block text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+          // DAILY EDITION
+        </span>
+      </div>
+
+      <!-- Mode & Utility Switches -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Mode Toggle -->
+        <div class="inline-flex border-[1.5px] border-[var(--rule)] bg-[var(--bg-inset)] p-0.5">
+          <button id="dailyModeBtn" type="button" class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider bg-[var(--ink)] text-[var(--bg-paper)] transition-colors">
+            Daily
+          </button>
+          <button id="practiceModeBtn" type="button" class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">
+            Practice
+          </button>
+        </div>
+
+        <!-- Difficulty Selector (Visible in Practice Mode) -->
+        <select id="difficultySelect" aria-label="Difficulty" class="hidden border-[1.5px] border-[var(--rule)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-semibold uppercase tracking-wider focus:outline-none">
+          <option value="normal">Normal</option>
+          <option value="hard">Hard</option>
+          <option value="expert">Expert</option>
+        </select>
+
+        <button id="scalesBtn" type="button" title="Scale Modes & Calibration" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider">
+          Scales
+        </button>
+
+        <button id="leaderboardBtn" type="button" title="Daily Leaderboard" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider">
+          Rank
+        </button>
+
+        <button id="helpBtn" type="button" title="Operating Manual" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold uppercase">
+          ?
+        </button>
+
+        <button id="themeToggleBtn" type="button" title="Switch Light / OLED Dark" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider">
+          Dark
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-strip: Daily Number, Streak, Next Reset & Active Operator -->
+    <div id="dailyMetaBar" class="border-t border-[var(--rule-soft)] bg-[var(--bg-inset)]">
+      <div class="max-w-4xl mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-wide text-[var(--ink-muted)]">
+        <div class="flex items-center gap-3">
+          <span id="dailyPuzzleLabel" class="font-semibold text-[var(--ink)]">DAILY #000</span>
+          <span>•</span>
+          <span>STREAK: <strong id="streakCount" class="text-[var(--ink)]">0</strong>D</span>
+          <span>•</span>
+          <button id="editPlayerBadgeBtn" type="button" class="underline decoration-dotted hover:text-[var(--ink)] font-semibold text-[var(--ink)]" title="Set your leaderboard callsign">
+            OPERATOR: <span id="activePlayerBadge">YOU</span>
+          </button>
+        </div>
+        <div>
+          NEXT EDITION: <span id="nextDailyCountdown" class="font-mono-lab font-semibold text-[var(--ink)]">--:--:--</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+
+    <!-- TOP SPECIMEN DOSSIER & CHRONOMETER -->
+    <section class="lab-panel p-3.5 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-[var(--rule-soft)]">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 bg-[var(--ink)] text-[var(--bg-paper)]">
+              LEFT PAN SPECIMEN
+            </span>
+            <span id="modifierBadge" class="hidden text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 border border-[var(--rule)] bg-[var(--bg-inset)] text-[var(--brass)]">
+              MODIFIED
+            </span>
+            <span id="difficultyBadge" class="text-[10px] font-semibold uppercase tracking-widest text-[var(--ink-muted)]">
+              [ STANDARD ]
+            </span>
+          </div>
+          <h2 id="targetName" class="font-editorial text-2xl sm:text-4xl font-bold tracking-tight leading-tight pt-1">
+            Loading specimen...
+          </h2>
+          <p id="targetClue" class="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed max-w-2xl">
+            Calibrating laboratory beam balance...
+          </p>
+        </div>
+
+        <!-- Digital Chronometer -->
+        <div class="flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-2.5 sm:pt-0 border-[var(--rule-soft)] shrink-0">
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-[var(--ink-muted)]">
+            CHRONOMETER
+          </span>
+          <div id="timerDisplay" class="font-mono-lab text-2xl sm:text-3xl font-bold tracking-tight leading-none mt-0.5">
+            02:30
+          </div>
+          <button id="newPracticeBtn" type="button" class="hidden mt-2 text-[11px] font-semibold uppercase underline decoration-1 underline-offset-4 hover:text-[var(--accent)]">
+            Skip / New Specimen &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Scale Constraint / Rule Banner -->
+      <div id="ruleBanner" class="mt-3 flex items-center justify-between gap-2 bg-[var(--bg-inset)] border border-[var(--rule-soft)] px-3 py-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="font-bold uppercase tracking-wider text-[var(--brass)]">RULE:</span>
+          <span id="ruleText" class="font-medium">Standard 1:1 beam ratio. Any object allowed.</span>
+        </div>
+        <span id="itemCapCounter" class="text-[11px] font-mono-lab text-[var(--ink-muted)] shrink-0"></span>
+      </div>
+    </section>
+
+    <!-- CENTER PRECISION BEAM BALANCE INSTRUMENT -->
+    <section class="lab-panel-flat p-3 sm:p-5 relative overflow-hidden">
+      <!-- Top Instrument Telemetry Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-2">
+        <span>BEAM BALANCE // MODEL IV</span>
+        <span id="scaleReadout" class="font-bold text-[var(--ink)]">
+          [ AWAITING TEST WEIGH ]
+        </span>
+        <span id="panRatioReadout">RATIO 1.00 : 1.00</span>
+      </div>
+
+      <!-- SVG Mechanical Lab Scale -->
+      <div class="w-full flex justify-center items-center py-1">
+        <svg id="balanceSvg" viewBox="0 0 640 245" class="w-full max-w-[600px] h-auto select-none" aria-label="Laboratory Beam Balance">
+          <!-- Subtle Technical Calibration Arc -->
+          <path d="M 275 56 A 48 48 0 0 1 365 56" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line x1="320" y1="34" x2="320" y2="48" stroke="var(--accent)" stroke-width="1.5" />
+          <line x1="296" y1="40" x2="300" y2="50" stroke="currentColor" stroke-opacity="0.4" stroke-width="1" />
+          <line x1="344" y1="40" x2="340" y2="50" stroke="currentColor" stroke-opacity="0.4" stroke-width="1" />
+
+          <!-- Heavy Base Pedestal -->
+          <rect x="235" y="218" width="170" height="10" fill="var(--ink)" />
+          <rect x="255" y="208" width="130" height="10" fill="none" stroke="var(--ink)" stroke-width="1.5" />
+          <!-- Central Pillar -->
+          <rect x="313" y="64" width="14" height="144" fill="var(--bg-inset)" stroke="var(--ink)" stroke-width="1.5" />
+          <line x1="320" y1="64" x2="320" y2="208" stroke="var(--ink)" stroke-opacity="0.3" stroke-width="1" />
+
+          <!-- Rotating Beam Group (Pivot at 320, 64) -->
+          <g id="scaleBeamGroup" transform="rotate(0 320 64)">
+            <!-- Pointer Needle -->
+            <polygon points="320,26 316,64 324,64" fill="var(--accent)" />
+            <!-- Main Horizontal Beam -->
+            <rect x="115" y="59" width="410" height="10" fill="var(--ink)" />
+            <!-- Beam Tick Marks -->
+            <line x1="170" y1="59" x2="170" y2="69" stroke="var(--bg-paper)" stroke-width="1.2" />
+            <line x1="220" y1="59" x2="220" y2="69" stroke="var(--bg-paper)" stroke-width="1.2" />
+            <line x1="270" y1="59" x2="270" y2="69" stroke="var(--bg-paper)" stroke-width="1.2" />
+            <line x1="370" y1="59" x2="370" y2="69" stroke="var(--bg-paper)" stroke-width="1.2" />
+            <line x1="420" y1="59" x2="420" y2="69" stroke="var(--bg-paper)" stroke-width="1.2" />
+            <line x1="470" y1="59" x2="470" y2="69" stroke="var(--bg-paper)" stroke-width="1.2" />
+
+            <!-- End Knife-Edge Pivots -->
+            <circle cx="125" cy="64" r="4.5" fill="var(--brass)" stroke="var(--ink)" stroke-width="1.5" />
+            <circle cx="515" cy="64" r="4.5" fill="var(--brass)" stroke="var(--ink)" stroke-width="1.5" />
+
+            <!-- LEFT PAN ASSEMBLY (Counter-rotated so pan stays horizontal) -->
+            <g id="leftPanGroup" transform="translate(125, 64) rotate(0)">
+              <line x1="0" y1="0" x2="-58" y2="92" stroke="var(--ink)" stroke-width="1.3" />
+              <line x1="0" y1="0" x2="58" y2="92" stroke="var(--ink)" stroke-width="1.3" />
+              <line x1="0" y1="0" x2="0" y2="92" stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 2" />
+              <!-- Specimen Crate on Left Pan -->
+              <rect x="-42" y="54" width="84" height="38" fill="var(--bg-inset)" stroke="var(--ink)" stroke-width="1.5" />
+              <line x1="-42" y1="62" x2="42" y2="62" stroke="var(--ink)" stroke-width="1" />
+              <text x="0" y="79" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)" letter-spacing="0.06em">SPECIMEN</text>
+              <text x="0" y="88" text-anchor="middle" font-size="8" fill="var(--ink-muted)">UNKNOWN MASS</text>
+              <!-- Left Pan Tray -->
+              <path d="M -68 92 L 68 92 L 58 102 L -58 102 Z" fill="var(--ink)" />
+            </g>
+
+            <!-- RIGHT PAN ASSEMBLY (Counter-rotated so pan stays horizontal) -->
+            <g id="rightPanGroup" transform="translate(515, 64) rotate(0)">
+              <line x1="0" y1="0" x2="-58" y2="92" stroke="var(--ink)" stroke-width="1.3" />
+              <line x1="0" y1="0" x2="58" y2="92" stroke="var(--ink)" stroke-width="1.3" />
+              <line x1="0" y1="0" x2="0" y2="92" stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 2" />
+              <!-- Dynamic Counterweight Blocks on Right Pan -->
+              <g id="rightPanBlocks"></g>
+              <!-- Right Pan Tray -->
+              <path d="M -68 92 L 68 92 L 58 102 L -58 102 Z" fill="var(--ink)" />
+            </g>
+          </g>
+
+          <!-- Central Fulcrum Jewel / Pin -->
+          <circle cx="320" cy="64" r="8" fill="var(--bg-surface)" stroke="var(--ink)" stroke-width="2" />
+          <circle cx="320" cy="64" r="3" fill="var(--accent)" />
+        </svg>
+      </div>
+
+      <!-- Action Controls Bar -->
+      <div class="mt-2 pt-3 border-t border-[var(--rule-soft)] flex flex-wrap items-center justify-between gap-2.5">
+        <button id="testScaleBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+          <span>Test Weigh</span>
+          <span id="testCountBadge" class="px-1.5 py-0.5 text-[10px] bg-[var(--bg-inset)] border border-[var(--rule)]">6 LEFT</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="clearPanBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold uppercase tracking-wider">
+            Clear Pan
+          </button>
+          <button id="submitBtn" type="button" class="lab-btn lab-btn-primary px-4 sm:px-5 py-2 text-xs font-bold uppercase tracking-wider">
+            Lock Final Balance &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM COUNTERWEIGHT INPUT & LEDGER -->
+    <section class="lab-panel p-3.5 sm:p-5 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label for="itemNameInput" class="text-xs font-bold uppercase tracking-wider">
+          ADD COUNTERWEIGHT TO RIGHT PAN
+        </label>
+        <span class="text-[11px] text-[var(--ink-muted)]">
+          Enter any real-world object &amp; quantity &bull; <kbd class="px-1 py-0.5 border border-[var(--rule-soft)] bg-[var(--bg-inset)] text-[10px]">Shift+Enter</kbd> to Test Weigh
+        </span>
+      </div>
+
+      <!-- Command-style Input Row -->
+      <form id="addItemForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div class="flex-1 flex items-center bg-[var(--bg-inset)] border-[1.5px] border-[var(--rule)] px-3 py-2 focus-within:bg-[var(--bg-surface)]">
+          <span class="text-xs font-bold text-[var(--ink-muted)] mr-2 select-none">&gt;</span>
+          <input id="itemNameInput" type="text" maxlength="40" autocomplete="off" required
+            placeholder="Type any object (e.g. watermelon, sedan, piano)..."
+            class="w-full bg-transparent text-xs sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex items-center bg-[var(--bg-inset)] border-[1.5px] border-[var(--rule)] px-2.5 py-2 w-28 sm:w-32">
+            <span class="text-xs font-bold text-[var(--ink-muted)] mr-1.5 select-none">QTY</span>
+            <input id="itemQtyInput" type="number" step="any" min="0.01" max="100000" value="1" required
+              class="w-full bg-transparent font-mono-lab text-xs sm:text-sm font-bold text-[var(--ink)] focus:outline-none" />
+          </div>
+
+          <button type="submit" class="lab-btn lab-btn-ink px-4 py-2 text-xs font-bold uppercase tracking-wider shrink-0">
+            + Place
+          </button>
+        </div>
+      </form>
+
+      <!-- Inline Feedback Message (No alert()) -->
+      <div id="feedbackMsg" class="hidden text-xs font-medium px-2.5 py-1.5 border border-[var(--rule)] bg-[var(--bg-inset)]"></div>
+
+      <!-- Placed Items Manifest / Receipt -->
+      <div class="border-t border-[var(--rule-soft)] pt-2.5">
+        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-2">
+          <span>RIGHT PAN MANIFEST (<span id="placedTypeCount">0</span> TYPES)</span>
+          <span>WEIGHTS HIDDEN UNTIL LOCK</span>
+        </div>
+        <div id="placedItemsList" class="flex flex-wrap gap-2 min-h-[38px] items-center">
+          <span class="text-xs italic text-[var(--ink-muted)]">Right pan is empty. Place objects above to counterbalance the specimen.</span>
+        </div>
+      </div>
+
+      <!-- Test Weigh Telemetry Log -->
+      <div id="testLogSection" class="hidden border-t border-[var(--rule-soft)] pt-2.5">
+        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-1.5">
+          <span>TEST WEIGH TELEMETRY LOG</span>
+          <span id="testLogSummary">0 / 6 USED</span>
+        </div>
+        <div id="testLogList" class="flex flex-col gap-1 max-h-28 overflow-y-auto text-[11px] font-mono-lab"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MINIMALIST FOOTER -->
+  <footer class="w-full border-t border-[var(--rule-soft)] py-3 px-4 text-center text-[11px] text-[var(--ink-muted)]">
+    <span>ODD WEIGHT — Precision Estimation Instrument</span>
+    <span class="mx-2">&bull;</span>
+    <span>&copy; 2026 ODD WEIGHT. All rights reserved.</span>
+    <span class="mx-2">&bull;</span>
+    <span>Created by <strong class="text-[var(--ink)]">MisterHari / Harified</strong></span>
+  </footer>
+
+  <!-- MODAL 1: POST-GAME RESULTS & CALLSIGN ENTRY -->
+  <div id="resultsModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4">
+    <div class="lab-panel w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
+      <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
+        <div>
+          <span id="modalMode" class="text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 bg-[var(--ink)] text-[var(--bg-paper)]">
+            DAILY #000
+          </span>
+          <h3 id="modalTitle" class="font-editorial text-2xl sm:text-3xl font-bold mt-1">
+            CALIBRATION REPORT
+          </h3>
+        </div>
+        <button id="closeResultsBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold">
+          ESC
+        </button>
+      </div>
+
+      <!-- Score & Accuracy Summary Grid -->
+      <div class="grid grid-cols-3 border-[1.5px] border-[var(--rule)] bg-[var(--bg-inset)] divide-x-[1.5px] divide-[var(--rule)]">
+        <div class="p-3 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">SCORE</div>
+          <div id="resScore" class="font-mono-lab text-2xl sm:text-3xl font-bold mt-0.5">0</div>
+          <div class="text-[10px] text-[var(--ink-muted)]">/ 100 PTS</div>
+        </div>
+        <div class="p-3 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">ACCURACY</div>
+          <div id="resAccuracy" class="font-mono-lab text-2xl sm:text-3xl font-bold mt-0.5">0%</div>
+          <div id="resRank" class="text-[10px] font-semibold text-[var(--phosphor)]">Rank #1</div>
+        </div>
+        <div class="p-3 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">CLOCK</div>
+          <div id="resStats" class="font-mono-lab text-sm sm:text-base font-bold mt-2">00:00</div>
+        </div>
+      </div>
+
+      <!-- Mass Comparison Ledger -->
+      <div class="border border-[var(--rule)] p-3 bg-[var(--bg-surface)] space-y-1.5 text-xs">
+        <div class="flex justify-between">
+          <span class="text-[var(--ink-muted)]">SPECIMEN (<span id="resTargetName" class="text-[var(--ink)] font-semibold">---</span>):</span>
+          <span id="resTargetWeight" class="font-mono-lab font-bold">0 kg</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[var(--ink-muted)]">EFFECTIVE COUNTERWEIGHT:</span>
+          <span id="resPlayerWeight" class="font-mono-lab font-bold">0 kg</span>
+        </div>
+      </div>
+
+      <!-- Itemized Breakdown -->
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)] mb-1.5">
+          ITEMIZED COUNTERWEIGHT BREAKDOWN
+        </div>
+        <div id="resItemList" class="border border-[var(--rule)] divide-y divide-[var(--rule-soft)] max-h-36 overflow-y-auto text-xs"></div>
+      </div>
+
+      <!-- Inline Leaderboard Callsign Registration -->
+      <form id="resultsNameForm" class="border-[1.5px] border-[var(--rule)] bg-[var(--bg-inset)] p-3 flex flex-col gap-2">
+        <label for="resNameInput" class="text-[10px] font-bold uppercase tracking-widest">
+          REGISTER CALLSIGN ON LEADERBOARD
+        </label>
+        <div class="flex gap-2">
+          <input id="resNameInput" type="text" maxlength="18" placeholder="Enter your name / handle..."
+            class="flex-1 bg-[var(--bg-surface)] border border-[var(--rule)] px-2.5 py-1.5 text-xs font-semibold focus:outline-none" />
+          <button type="submit" class="lab-btn lab-btn-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wider">
+            Save Name
+          </button>
+        </div>
+        <span id="resNameSavedHint" class="hidden text-[11px] font-semibold text-[var(--phosphor)]">
+          Callsign recorded on leaderboard.
+        </span>
+      </form>
+
+      <!-- Modal Bottom Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="openLeaderboardFromResBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold uppercase tracking-wider">
+          View Leaderboard
+        </button>
+        <button id="playPracticeAfterBtn" type="button" class="lab-btn lab-btn-primary px-4 py-2 text-xs font-bold uppercase tracking-wider">
+          Play Practice Run &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DAILY LEADERBOARD -->
+  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4">
+    <div class="lab-panel w-full max-w-md max-h-[90vh] overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
+      <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">GLOBAL FIELD STANDINGS</span>
+          <h3 id="lbSubtitle" class="font-editorial text-2xl font-bold mt-0.5">Daily #000 Standings</h3>
+        </div>
+        <button id="closeLeaderboardBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold">
+          ESC
+        </button>
+      </div>
+
+      <!-- Player Callsign Editor -->
+      <form id="lbNameForm" class="bg-[var(--bg-inset)] border border-[var(--rule)] p-2.5 flex flex-col gap-1.5">
+        <label for="lbNameInput" class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
+          YOUR OPERATOR CALLSIGN
+        </label>
+        <div class="flex gap-2">
+          <input id="lbNameInput" type="text" maxlength="18" placeholder="Enter your name..."
+            class="flex-1 bg-[var(--bg-surface)] border border-[var(--rule)] px-2.5 py-1.5 text-xs font-semibold focus:outline-none" />
+          <button type="submit" class="lab-btn lab-btn-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wider">
+            Update
+          </button>
+        </div>
+        <span id="lbNameSavedHint" class="hidden text-[11px] font-semibold text-[var(--phosphor)]">
+          Callsign updated!
+        </span>
+      </form>
+
+      <!-- Leaderboard Table -->
+      <div id="leaderboardList" class="border-[1.5px] border-[var(--rule)] divide-y divide-[var(--rule-soft)] text-xs"></div>
+
+      <p class="text-[11px] text-[var(--ink-muted)] leading-relaxed">
+        Standings reset daily at 12:00 AM IST. Complete today’s Daily Edition to log your official score.
+      </p>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SCALE MODES & CALIBRATION REFERENCE -->
+  <div id="scalesModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4">
+    <div class="lab-panel w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
+      <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">INSTRUMENT SPECIFICATIONS</span>
+          <h3 class="font-editorial text-2xl font-bold mt-0.5">Scale Modes &amp; Calibration</h3>
+        </div>
+        <button id="closeScalesBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold">
+          ESC
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="border border-[var(--rule)] p-3 bg-[var(--bg-inset)] space-y-2">
+          <div class="font-bold uppercase tracking-wider">1. Pan Ratio Configurations</div>
+          <ul class="space-y-1.5 text-[var(--ink-muted)]">
+            <li><strong class="text-[var(--ink)]">1.00 : 1.00 (Standard):</strong> Direct equilibrium. 1 kg on the right pan offsets 1 kg on the left.</li>
+            <li><strong class="text-[var(--ink)]">1.00 : 1.50 (Amplified Right Pan):</strong> Right pan leverage is multiplied by 1.5&times;. You need 33% less mass to balance.</li>
+            <li><strong class="text-[var(--ink)]">1.00 : 0.75 (Dampened Right Pan):</strong> Right pan leverage is reduced to 0.75&times;. You need 33% more mass to balance.</li>
+            <li><strong class="text-[var(--ink)]">Mystery / Constrained Scales:</strong> Specimen name may be masked behind a sensor range, or object categories/counts may be capped.</li>
+          </ul>
+        </div>
+
+        <div class="border border-[var(--rule)] p-3 bg-[var(--bg-surface)] space-y-2">
+          <div class="font-bold uppercase tracking-wider">2. Beam Tilt Readouts (Test Weighs)</div>
+          <ul class="space-y-1 text-[var(--ink-muted)]">
+            <li><strong class="text-[var(--phosphor)]">EQUILIBRIUM (&plusmn;2%):</strong> Beam needle aligns dead center (0&deg;).</li>
+            <li><strong class="text-[var(--ink)]">SLIGHTLY LIGHT / HEAVY (&plusmn;12%):</strong> Subtle beam deflection (&plusmn;3&deg; to &plusmn;7&deg;).</li>
+            <li><strong class="text-[var(--brass)]">MODERATELY LIGHT / HEAVY (&plusmn;35%):</strong> Clear tilt (&plusmn;8&deg; to &plusmn;16&deg;).</li>
+            <li><strong class="text-[var(--accent)]">SEVERELY LIGHT / HEAVY (&gt;35%):</strong> Full mechanical stop (&plusmn;21&deg;).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: OPERATING MANUAL (?) -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4">
+    <div class="lab-panel w-full max-w-md max-h-[90vh] overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
+      <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">MANUAL // REV 2.4</span>
+          <h3 class="font-editorial text-2xl font-bold mt-0.5">How to Operate</h3>
+        </div>
+        <button id="closeHelpBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold">
+          ESC
+        </button>
+      </div>
+
+      <ol class="space-y-2.5 text-xs leading-relaxed list-decimal list-inside">
+        <li><strong>Inspect the Left Pan Specimen:</strong> Read the target name, clue, and active pan ratio or rule constraint.</li>
+        <li><strong>Add Counterweights:</strong> Type any everyday object, animal, vehicle, or food item plus a quantity, then press <strong>+ Place</strong>. Exact weights remain hidden until the end.</li>
+        <li><strong>Use Your 6 Test Weighs:</strong> Click <strong>Test Weigh</strong> (or press <kbd class="px-1 border border-[var(--rule)]">Shift+Enter</kbd>) to observe the beam tilt and adjust quantities using the <kbd class="px-1 border border-[var(--rule)]">-</kbd>/<kbd class="px-1 border border-[var(--rule)]">+</kbd> buttons.</li>
+        <li><strong>Lock Final Balance:</strong> Submit before the <strong>02:30</strong> chronometer expires to earn up to <strong>100 points</strong> based on mass accuracy.</li>
+      </ol>
+
+      <button id="startPlayingBtn" type="button" class="lab-btn lab-btn-primary w-full py-2.5 text-xs font-bold uppercase tracking-wider">
+        Begin Calibration
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ODD WEIGHT — Core Instrument Engine, Specimen Database & IST Daily Seed
+    // =========================================================================
+
+    // 1. Expanded Specimen Pool (84 Diverse Real-World & Deadpan Targets)
+    const SPECIMEN_POOL = [
+      { name: "Bowling Ball (Tournament)", weight: 7.2, clue: "Drilled reactive urethane sphere used on oiled lanes." },
+      { name: "Adult Maine Coon Cat", weight: 9.5, clue: "Tufted ears, bushy tail, and a heavy winter coat." },
+      { name: "Cast-Iron Dutch Oven (Full)", weight: 11.5, clue: "Enameled French cookware brimming with beef stew." },
+      { name: "Standard Cinder Block", weight: 16, clue: "Hollow gray concrete masonry unit used in foundations." },
+      { name: "5-Gallon Water Jug", weight: 19, clue: "Office dispenser bottle filled to the brim." },
+      { name: "Car Tire & Alloy Rim", weight: 22, clue: "Mounted all-season radial ready for lug nuts." },
+      { name: "Bag of Portland Cement", weight: 25, clue: "Standard multi-wall paper sack from a hardware aisle." },
+      { name: "Tuba & Sousaphone Trio", weight: 42, clue: "Three heavy brass low-register wind instruments." },
+      { name: "Golden Retriever", weight: 32, clue: "Friendly adult canine eager for a tennis ball." },
+      { name: "Keg of Craft Beer (Full)", weight: 73, clue: "Pressurized half-barrel stainless steel cylinder." },
+      { name: "Antique Grandfather Clock", weight: 78, clue: "Mahogany case with brass pendulum weights." },
+      { name: "Giant Pacific Octopus", weight: 71, clue: "Eight-armed cephalopod from cold northern waters." },
+      { name: "Anvil (Blacksmith’s)", weight: 92, clue: "Forged tool steel horn and hardy hole." },
+      { name: "Emperor Penguin Trio", weight: 105, clue: "Three adult Antarctic divers huddled against the wind." },
+      { name: "Industrial Washing Machine", weight: 115, clue: "Commercial laundromat front-loader with concrete counterweights." },
+      { name: "Vintage Arcade Cabinet", weight: 135, clue: "Thick oak plywood housing a 25-inch CRT glass tube." },
+      { name: "Double-Door Refrigerator", weight: 145, clue: "Stainless steel French-door kitchen appliance." },
+      { name: "Cast-Iron Clawfoot Tub", weight: 165, clue: "Empty antique porcelain-enameled iron bathtub." },
+      { name: "Adult Male Lion", weight: 190, clue: "Savanna apex predator with a full dark mane." },
+      { name: "Giant Panda", weight: 115, clue: "Bamboo-munching bear native to south-central China." },
+      { name: "Komodo Dragon", weight: 85, clue: "Largest living species of monitor lizard." },
+      { name: "40 Bowling Balls", weight: 280, clue: "Tournament-grade 15.5 lb urethane balls." },
+      { name: "Harley-Davidson Cruiser", weight: 295, clue: "Heavy steel frame and air-cooled V-twin engine." },
+      { name: "Full Vending Machine", weight: 310, clue: "Stocked to capacity with canned sodas and coils." },
+      { name: "25 Standard Gold Bars", weight: 310, clue: "Good Delivery bars stored in a central reserve." },
+      { name: "Adult Grizzly Bear", weight: 360, clue: "North American apex omnivore just before winter hibernation." },
+      { name: "100 Gallons of Water", weight: 378.5, clue: "Pure freshwater at standard room temperature." },
+      { name: "Pool Table (Slate Bed)", weight: 385, clue: "Nine-foot tournament table with three-piece Italian slate." },
+      { name: "Polar Bear on Ice Floe", weight: 450, clue: "Largest extant terrestrial carnivore." },
+      { name: "200 Bricks of Cheese", weight: 450, clue: "Aged sharp cheddar wheels from a dairy cellar." },
+      { name: "Concert Grand Piano", weight: 480, clue: "Cast-iron frame, 88 keys, and spruce soundboard." },
+      { name: "Thoroughbred Racehorse", weight: 510, clue: "In peak derby condition, saddle excluded." },
+      { name: "Bronze Church Bell", weight: 620, clue: "Cast from 78% copper and 22% tin." },
+      { name: "Dairy Cow", weight: 640, clue: "Holstein-Friesian pasture resident." },
+      { name: "1,000 Hardcover Novels", weight: 650, clue: "A small neighborhood library’s fiction aisle." },
+      { name: "Meteorite (Iron-Nickel)", weight: 740, clue: "Recovered extraterrestrial fragment from an asteroid belt." },
+      { name: "Great White Shark", weight: 820, clue: "Juvenile ocean predator patrolling coastal waters." },
+      { name: "Bank Vault Safe", weight: 890, clue: "Reinforced manganese steel door and fireproof lining." },
+      { name: "Small Fishing Boat", weight: 980, clue: "Fiberglass hull with outboard motor." },
+      { name: "50 Sacks of Basmati Rice", weight: 1000, clue: "One metric ton of pantry staples." },
+      { name: "Stack of 500 Bricks", weight: 1125, clue: "Standard kiln-fired red clay masonry bricks." },
+      { name: "Adult Male Giraffe", weight: 1190, clue: "Tallest terrestrial mammal, neck included." },
+      { name: "Formula 1 Race Car", weight: 798, clue: "Carbon-fiber monocoque with hybrid power unit and driver." },
+      { name: "Smart Fortwo Microcar", weight: 880, clue: "Two-seater city coupe parked sideways." },
+      { name: "Midsize Family Sedan", weight: 1480, clue: "Four doors, half a tank of fuel, empty trunk." },
+      { name: "Hippopotamus", weight: 1850, clue: "Semi-aquatic mammal with exceptionally dense bone structure." },
+      { name: "White Rhinoceros", weight: 2300, clue: "Second-largest land mammal with two keratin horns." },
+      { name: "300 Watermelons", weight: 2250, clue: "A summer farm stand’s entire harvest." },
+      { name: "Full-Size Pickup Truck", weight: 2450, clue: "Crew cab 4x4 with steel bed and V8 engine." },
+      { name: "Delivery Van", weight: 2650, clue: "High-roof cargo van ready for parcel routes." },
+      { name: "Forklift Truck", weight: 3900, clue: "Counterbalanced warehouse lifter with solid rubber tires." },
+      { name: "Ambulance (Equipped)", weight: 4600, clue: "Type III modular medical transport vehicle." },
+      { name: "African Bush Elephant", weight: 6000, clue: "Largest living land animal on Earth." },
+      { name: "Tyrannosaurus Rex", weight: 7500, clue: "Late Cretaceous apex theropod dinosaur." },
+      { name: "City Transit Bus", weight: 11500, clue: "40-foot municipal low-floor passenger coach." },
+      { name: "Yellow School Bus", weight: 11200, clue: "Full-size Type C transit chassis, unloaded." },
+      { name: "Fire Engine (Pumper)", weight: 14500, clue: "Municipal ladder and water-tank emergency rig." },
+      { name: "Loaded Cement Mixer", weight: 24000, clue: "Rotating drum filled with wet structural concrete." },
+      { name: "The Entire Internet (1994)", weight: 68, clue: "Every webpage, GIF, and dial-up modem packet from the early web." },
+      { name: "Ten Years of Homework", weight: 185, clue: "Spiral notebooks, graph paper, and erased margin doodles." },
+      { name: "A Teacher’s Patience", weight: 940, clue: "Tested on the Friday afternoon before spring break." },
+      { name: "One Person’s Bad Decisions", weight: 1320, clue: "Accumulated between 2018 and the present day. Compact car class." },
+      { name: "Monday Morning", weight: 2450, clue: "Measured at 6:58 AM prior to caffeine intake. Roughly a loaded delivery van." },
+      { name: "A Cumulus Raincloud (Mini)", weight: 4200, clue: "Condensed atmospheric vapor placed gently onto the left pan." },
+      { name: "Unopened Browser Tabs (400+)", weight: 340, clue: "Ram-heavy articles you swore you would read later." },
+      { name: "Group Project Contribution", weight: 14, clue: "Everything one teammate actually did before midnight." }
+    ];
+
+    const MODIFIERS = [
+      { label: "Miniature", mult: 0.35, badge: "0.35× MINIATURE" },
+      { label: "Hollow", mult: 0.45, badge: "0.45× HOLLOW" },
+      { label: "Waterlogged", mult: 1.25, badge: "1.25× WATERLOGGED" },
+      { label: "Reinforced", mult: 1.40, badge: "1.40× REINFORCED" },
+      { label: "Twin Pair of", mult: 2.00, badge: "2.00× TWIN PAIR" },
+      { label: "Antique Brass", mult: 1.15, badge: "1.15× BRASS CAST" }
+    ];
+
+    // 2. Natural-Language Object Weight Lexicon & Fallback Estimator
+    const OBJECT_WEIGHTS = {
+      "feather": 0.008, "paperclip": 0.001, "coin": 0.005, "penny": 0.0025, "quarter": 0.0057,
+      "egg": 0.06, "golf ball": 0.046, "tennis ball": 0.058, "baseball": 0.145, "apple": 0.18,
+      "banana": 0.12, "orange": 0.15, "lemon": 0.1, "potato": 0.2, "tomato": 0.15,
+      "smartphone": 0.2, "phone": 0.2, "iphone": 0.2, "mug": 0.35, "book": 0.65,
+      "novel": 0.65, "textbook": 1.8, "dictionary": 2.2, "laptop": 1.6, "macbook": 1.6,
+      "shoe": 0.45, "boot": 0.8, "brick": 2.25, "pineapple": 1.5, "basketball": 0.62,
+      "soccer ball": 0.43, "football": 0.42, "milk": 1.03, "liter of water": 1.0, "water bottle": 0.5,
+      "gallon of water": 3.785, "laptop bag": 3.5, "cat": 4.5, "kitten": 1.5, "bowling ball": 7.2,
+      "watermelon": 7.5, "pumpkin": 6.5, "turkey": 8.0, "chair": 7.0, "dining chair": 7.5,
+      "guitar": 3.5, "electric guitar": 4.0, "bicycle": 12.0, "bike": 12.0, "mountain bike": 14.0,
+      "microwave": 15.0, "cinder block": 16.0, "dog": 22.0, "golden retriever": 32.0, "beagle": 11.0,
+      "german shepherd": 35.0, "suitcase": 23.0, "luggage": 23.0, "tire": 10.0, "car tire": 11.0,
+      "bag of cement": 25.0, "cement bag": 25.0, "sack of rice": 20.0, "rice bag": 20.0,
+      "gold bar": 12.4, "television": 18.0, "tv": 18.0, "desk": 35.0, "office desk": 40.0,
+      "mattress": 38.0, "bed": 65.0, "toilet": 40.0, "child": 30.0, "kid": 30.0,
+      "human": 75.0, "person": 75.0, "adult": 75.0, "man": 82.0, "woman": 68.0,
+      "keg": 73.0, "washing machine": 80.0, "dryer": 60.0, "dishwasher": 55.0, "oven": 75.0,
+      "stove": 80.0, "sofa": 85.0, "couch": 85.0, "anvil": 92.0, "panda": 115.0,
+      "refrigerator": 135.0, "fridge": 135.0, "scooter": 110.0, "vespa": 115.0,
+      "gorilla": 160.0, "lion": 190.0, "tiger": 220.0, "motorcycle": 210.0, "motorbike": 200.0,
+      "harley": 295.0, "vending machine": 310.0, "grizzly bear": 360.0, "bear": 320.0,
+      "pool table": 385.0, "piano": 320.0, "grand piano": 480.0, "upright piano": 230.0,
+      "polar bear": 450.0, "horse": 510.0, "cow": 640.0, "bull": 850.0, "moose": 550.0,
+      "camel": 600.0, "shark": 800.0, "great white shark": 900.0, "smart car": 880.0,
+      "fiat 500": 1050.0, "giraffe": 1190.0, "compact car": 1250.0, "sedan": 1480.0,
+      "car": 1480.0, "toyota corolla": 1350.0, "honda civic": 1350.0, "tesla model 3": 1750.0,
+      "suv": 2100.0, "jeep": 1950.0, "hippo": 1850.0, "hippopotamus": 1850.0,
+      "rhino": 2300.0, "rhinoceros": 2300.0, "pickup truck": 2450.0, "truck": 2500.0,
+      "van": 2650.0, "hummer": 3000.0, "forklift": 3900.0, "ambulance": 4600.0,
+      "elephant": 6000.0, "t-rex": 7500.0, "school bus": 11200.0, "bus": 11500.0,
+      "fire truck": 14500.0, "semi truck": 16000.0, "tank": 55000.0, "whale": 120000.0,
+      "blue whale": 140000.0, "boeing 747": 183500.0, "airplane": 80000.0
+    };
+
+    const FOOD_KEYWORDS = [
+      "apple", "banana", "orange", "lemon", "potato", "tomato", "egg", "watermelon",
+      "pumpkin", "turkey", "milk", "rice", "cheese", "bread", "pizza", "burger", "cake",
+      "steak", "chicken", "fish", "pineapple", "grape", "strawberry", "avocado", "onion"
+    ];
+
+    function resolveObjectWeight(rawName) {
+      const clean = rawName.toLowerCase().trim().replace(/[^\w\s-]/g, '');
+      if (!clean) return null;
+
+      // Direct hit
+      if (OBJECT_WEIGHTS[clean]) return OBJECT_WEIGHTS[clean];
+
+      // Singularize basic plurals
+      let singular = clean;
+      if (clean.endsWith('ies')) singular = clean.slice(0, -3) + 'y';
+      else if (clean.endsWith('es') && !clean.endsWith('ses')) singular = clean.slice(0, -2);
+      else if (clean.endsWith('s') && !clean.endsWith('ss')) singular = clean.slice(0, -1);
+
+      if (OBJECT_WEIGHTS[singular]) return OBJECT_WEIGHTS[singular];
+
+      // Substring match against known objects (longest match wins)
+      let bestMatch = null;
+      let bestLen = 0;
+      for (const [key, w] of Object.entries(OBJECT_WEIGHTS)) {
+        if (clean.includes(key) && key.length > bestLen) {
+          bestMatch = w;
+          bestLen = key.length;
+        }
+      }
+      if (bestMatch !== null) return bestMatch;
+
+      // Deterministic heuristic estimate for arbitrary objects so any word works smoothly
+      const h = hashString(singular);
+      const buckets = [0.25, 0.8, 2.5, 8, 25, 85, 320, 1400];
+      return buckets[h % buckets.length];
+    }
+
+    function isFoodItem(name) {
+      const lower = name.toLowerCase();
+      return FOOD_KEYWORDS.some(k => lower.includes(k));
+    }
+
+    // 3. Deterministic PRNG & Strict IST (UTC+5:30) Daily Epoch (#0 = Dec 3, 2026)
+    const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+    const EPOCH_DEC_3_2026_UTC = Date.UTC(2026, 11, 3, 0, 0, 0); // Dec 3, 2026 = Daily #0
+
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      return function() {
+        let t = seed += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getTodayDateInfo() {
+      const nowIst = new Date(Date.now() + IST_OFFSET_MS);
+      const y = nowIst.getUTCFullYear();
+      const m = nowIst.getUTCMonth();
+      const d = nowIst.getUTCDate();
+      const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const todayMidnightUtc = Date.UTC(y, m, d, 0, 0, 0);
+      const puzzleNumber = Math.max(0, Math.floor((todayMidnightUtc - EPOCH_DEC_3_2026_UTC) / 86400000));
+      return { dateStr, puzzleNumber };
+    }
+
+    // 4. Safe Storage, Player Callsign & Leaderboard Integrity
+    const SafeStorage = {
+      get(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      },
+      set(key, val) {
+        try { localStorage.setItem(key, val); } catch {}
+      }
+    };
+
+    function computeRunSignature(rec) {
+      const payload = `OW26|${rec.dateStr}|${rec.score}|${rec.accuracy}|${rec.clockStr}`;
+      return hashString(payload).toString(36);
+    }
+
+    const PlayerStore = {
+      getName() {
+        const saved = SafeStorage.get('oddweight_player_name');
+        return (saved && saved.trim()) ? saved.trim().slice(0, 18) : 'YOU';
+      },
+      setName(rawName) {
+        const cleaned = (rawName || '').trim().slice(0, 18) || 'YOU';
+        SafeStorage.set('oddweight_player_name', cleaned);
+        const dailyRun = this.getDailyRun();
+        if (dailyRun) {
+          dailyRun.name = cleaned;
+          dailyRun.sig = computeRunSignature(dailyRun);
+          SafeStorage.set('oddweight_daily_run_v1', JSON.stringify(dailyRun));
+        }
+        const latestRun = this.getLatestRun();
+        if (latestRun) {
+          latestRun.name = cleaned;
+          latestRun.sig = computeRunSignature(latestRun);
+          SafeStorage.set('oddweight_latest_run_v1', JSON.stringify(latestRun));
+        }
+        return cleaned;
+      },
+      saveRun(runRecord) {
+        runRecord.sig = computeRunSignature(runRecord);
+        SafeStorage.set('oddweight_latest_run_v1', JSON.stringify(runRecord));
+        if (runRecord.isDaily) {
+          const existing = this.getDailyRun();
+          if (!existing || existing.dateStr !== runRecord.dateStr) {
+            SafeStorage.set('oddweight_daily_run_v1', JSON.stringify(runRecord));
+          }
+        }
+      },
+      getDailyRun() {
+        try {
+          const info = getTodayDateInfo();
+          const parsed = JSON.parse(SafeStorage.get('oddweight_daily_run_v1'));
+          if (!parsed || parsed.dateStr !== info.dateStr) return null;
+          if (parsed.sig !== computeRunSignature(parsed)) return null;
+          return parsed;
+        } catch {
+          return null;
+        }
+      },
+      getLatestRun() {
+        try {
+          const parsed = JSON.parse(SafeStorage.get('oddweight_latest_run_v1'));
+          if (!parsed || parsed.sig !== computeRunSignature(parsed)) return null;
+          return parsed;
+        } catch {
+          return null;
+        }
+      }
+    };
+
+    const StatsStore = {
+      get() {
+        try {
+          return JSON.parse(SafeStorage.get('oddweight_stats_v1')) || { streak: 0, lastCompletedDate: null };
+        } catch {
+          return { streak: 0, lastCompletedDate: null };
+        }
+      },
+      recordDailyWin(dateStr) {
+        const data = this.get();
+        if (data.lastCompletedDate === dateStr) return data.streak;
+        const istYesterday = new Date(Date.now() + IST_OFFSET_MS - 86400000);
+        const yStr = `${istYesterday.getUTCFullYear()}-${String(istYesterday.getUTCMonth() + 1).padStart(2, '0')}-${String(istYesterday.getUTCDate()).padStart(2, '0')}`;
+        data.streak = (data.lastCompletedDate === yStr) ? data.streak + 1 : 1;
+        data.lastCompletedDate = dateStr;
+        SafeStorage.set('oddweight_stats_v1', JSON.stringify(data));
+        return data.streak;
+      }
+    };
+
+    // 5. Challenge Generator
+    function generateChallenge({ isDaily, difficulty }) {
+      const dateInfo = getTodayDateInfo();
+      const seedStr = isDaily
+        ? `ODDWEIGHT_IST_${dateInfo.dateStr}`
+        : `PRACTICE_${difficulty}_${Date.now()}_${Math.random()}`;
+      const rng = mulberry32(hashString(seedStr));
+
+      const base = SPECIMEN_POOL[Math.floor(rng() * SPECIMEN_POOL.length)];
+      let targetName = base.name;
+      let targetWeight = base.weight;
+      let clue = base.clue;
+      let modifierBadge = null;
+
+      // 38% chance of physical modifier
+      if (rng() < 0.38) {
+        const mod = MODIFIERS[Math.floor(rng() * MODIFIERS.length)];
+        targetName = `${mod.label} ${targetName}`;
+        targetWeight = Number((targetWeight * mod.mult).toFixed(2));
+        modifierBadge = mod.badge;
+      }
+
+      let rightPanMultiplier = 1.0;
+      let maxTypes = Infinity;
+      let maxTotalQty = Infinity;
+      let foodOnly = false;
+      let isMystery = false;
+      let ruleText = "Standard 1:1 beam ratio. Any object allowed.";
+
+      const modeTier = isDaily ? "daily" : difficulty;
+
+      if (modeTier === "normal" || modeTier === "daily") {
+        const roll = rng();
+        if (roll < 0.22) {
+          isMystery = true;
+          const low = Math.round(targetWeight * 0.65);
+          const high = Math.round(targetWeight * 1.40);
+          targetName = "Unidentified Sealed Specimen";
+          clue = `Acoustic density scan indicates mass between ${low.toLocaleString()} kg and ${high.toLocaleString()} kg.`;
+          ruleText = "Mystery Specimen: Deduce mass via sensor bounds & test weighs.";
+        } else if (roll < 0.40) {
+          maxTypes = 3;
+          ruleText = "Maximum 3 distinct object types allowed on the right pan.";
+        } else if (roll < 0.55) {
+          foodOnly = true;
+          ruleText = "Dietary Calibration: Only edible food items allowed.";
+        }
+      } else if (modeTier === "hard") {
+        if (rng() < 0.55) {
+          rightPanMultiplier = 1.5;
+          ruleText = "Amplified Right Pan: Right pan mass is multiplied by 1.5×.";
+        } else {
+          maxTypes = 3;
+          isMystery = true;
+          const low = Math.round(targetWeight * 0.70);
+          const high = Math.round(targetWeight * 1.35);
+          targetName = "Classified Heavy Crate";
+          clue = `Estimated sensor envelope: ${low.toLocaleString()} kg – ${high.toLocaleString()} kg.`;
+          ruleText = "Mystery Specimen + Maximum 3 object types.";
+        }
+      } else if (modeTier === "expert") {
+        if (rng() < 0.5) {
+          rightPanMultiplier = 0.75;
+          maxTypes = 3;
+          ruleText = "Dampened Right Pan (0.75× leverage) + Max 3 object types.";
+        } else {
+          maxTotalQty = 12;
+          isMystery = true;
+          const low = Math.round(targetWeight * 0.75);
+          const high = Math.round(targetWeight * 1.30);
+          targetName = "Anomalous Lead Container";
+          clue = `Calibrated sensor range: ${low.toLocaleString()} kg – ${high.toLocaleString()} kg.`;
+          ruleText = "Mystery Specimen + Maximum 12 total items across all types.";
+        }
+      }
+
+      return {
+        isDaily,
+        dateStr: dateInfo.dateStr,
+        puzzleNumber: dateInfo.puzzleNumber,
+        mode: isDaily ? `DAILY #${String(dateInfo.puzzleNumber).padStart(3, '0')}` : `PRACTICE (${difficulty.toUpperCase()})`,
+        difficultyLabel: isDaily ? "[ DAILY STANDARD ]" : `[ ${difficulty.toUpperCase()} ]`,
+        targetName,
+        targetWeight,
+        clue,
+        modifierBadge,
+        rightPanMultiplier,
+        maxTypes,
+        maxTotalQty,
+        foodOnly,
+        isMystery,
+        ruleText,
+        maxTests: 6
+      };
+    }
+
+    // 6. Game State & DOM References
+    const state = {
+      isDaily: true,
+      difficulty: 'normal',
+      challenge: null,
+      items: [], // { name, qty, unitWeight }
+      testsRemaining: 6,
+      testHistory: [],
+      timeLeft: 150,
+      timerId: null,
+      gameOver: false,
+      currentAngle: 0,
+      targetAngle: 0
+    };
+
+    const dom = {
+      dailyModeBtn: document.getElementById('dailyModeBtn'),
+      practiceModeBtn: document.getElementById('practiceModeBtn'),
+      difficultySelect: document.getElementById('difficultySelect'),
+      editionSubtitle: document.getElementById('editionSubtitle'),
+      dailyMetaBar: document.getElementById('dailyMetaBar'),
+      dailyPuzzleLabel: document.getElementById('dailyPuzzleLabel'),
+      streakCount: document.getElementById('streakCount'),
+      activePlayerBadge: document.getElementById('activePlayerBadge'),
+      editPlayerBadgeBtn: document.getElementById('editPlayerBadgeBtn'),
+      nextDailyCountdown: document.getElementById('nextDailyCountdown'),
+      targetName: document.getElementById('targetName'),
+      targetClue: document.getElementById('targetClue'),
+      modifierBadge: document.getElementById('modifierBadge'),
+      difficultyBadge: document.getElementById('difficultyBadge'),
+      timerDisplay: document.getElementById('timerDisplay'),
+      newPracticeBtn: document.getElementById('newPracticeBtn'),
+      ruleText: document.getElementById('ruleText'),
+      itemCapCounter: document.getElementById('itemCapCounter'),
+      scaleReadout: document.getElementById('scaleReadout'),
+      panRatioReadout: document.getElementById('panRatioReadout'),
+      scaleBeamGroup: document.getElementById('scaleBeamGroup'),
+      leftPanGroup: document.getElementById('leftPanGroup'),
+      rightPanGroup: document.getElementById('rightPanGroup'),
+      rightPanBlocks: document.getElementById('rightPanBlocks'),
+      testScaleBtn: document.getElementById('testScaleBtn'),
+      testCountBadge: document.getElementById('testCountBadge'),
+      clearPanBtn: document.getElementById('clearPanBtn'),
+      submitBtn: document.getElementById('submitBtn'),
+      addItemForm: document.getElementById('addItemForm'),
+      itemNameInput: document.getElementById('itemNameInput'),
+      itemQtyInput: document.getElementById('itemQtyInput'),
+      feedbackMsg: document.getElementById('feedbackMsg'),
+      placedTypeCount: document.getElementById('placedTypeCount'),
+      placedItemsList: document.getElementById('placedItemsList'),
+      testLogSection: document.getElementById('testLogSection'),
+      testLogSummary: document.getElementById('testLogSummary'),
+      testLogList: document.getElementById('testLogList'),
+      // Modals
+      resultsModal: document.getElementById('resultsModal'),
+      closeResultsBtn: document.getElementById('closeResultsBtn'),
+      modalMode: document.getElementById('modalMode'),
+      modalTitle: document.getElementById('modalTitle'),
+      resScore: document.getElementById('resScore'),
+      resAccuracy: document.getElementById('resAccuracy'),
+      resRank: document.getElementById('resRank'),
+      resStats: document.getElementById('resStats'),
+      resTargetName: document.getElementById('resTargetName'),
+      resTargetWeight: document.getElementById('resTargetWeight'),
+      resPlayerWeight: document.getElementById('resPlayerWeight'),
+      resItemList: document.getElementById('resItemList'),
+      resultsNameForm: document.getElementById('resultsNameForm'),
+      resNameInput: document.getElementById('resNameInput'),
+      resNameSavedHint: document.getElementById('resNameSavedHint'),
+      openLeaderboardFromResBtn: document.getElementById('openLeaderboardFromResBtn'),
+      playPracticeAfterBtn: document.getElementById('playPracticeAfterBtn'),
+      leaderboardBtn: document.getElementById('leaderboardBtn'),
+      leaderboardModal: document.getElementById('leaderboardModal'),
+      closeLeaderboardBtn: document.getElementById('closeLeaderboardBtn'),
+      lbSubtitle: document.getElementById('lbSubtitle'),
+      lbNameForm: document.getElementById('lbNameForm'),
+      lbNameInput: document.getElementById('lbNameInput'),
+      lbNameSavedHint: document.getElementById('lbNameSavedHint'),
+      leaderboardList: document.getElementById('leaderboardList'),
+      scalesBtn: document.getElementById('scalesBtn'),
+      scalesModal: document.getElementById('scalesModal'),
+      closeScalesBtn: document.getElementById('closeScalesBtn'),
+      helpBtn: document.getElementById('helpBtn'),
+      helpModal: document.getElementById('helpModal'),
+      closeHelpBtn: document.getElementById('closeHelpBtn'),
+      startPlayingBtn: document.getElementById('startPlayingBtn'),
+      themeToggleBtn: document.getElementById('themeToggleBtn')
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 7. Theme & IST Midnight Countdown Helpers
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      SafeStorage.set('oddweight_theme', dark ? 'dark' : 'light');
+      dom.themeToggleBtn.textContent = dark ? 'LIGHT' : 'DARK';
+    }
+
+    function updateNextDailyClock() {
+      const nowIst = new Date(Date.now() + IST_OFFSET_MS);
+      const nextMidIst = Date.UTC(
+        nowIst.getUTCFullYear(),
+        nowIst.getUTCMonth(),
+        nowIst.getUTCDate() + 1,
+        0, 0, 0
+      );
+      const diff = Math.max(0, nextMidIst - nowIst.getTime());
+      const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      dom.nextDailyCountdown.textContent = `${hrs}:${mins}:${secs}`;
+    }
+
+    function syncPlayerNameUI() {
+      const name = PlayerStore.getName();
+      dom.activePlayerBadge.textContent = name;
+      dom.lbNameInput.value = name === 'YOU' ? '' : name;
+      dom.resNameInput.value = name === 'YOU' ? '' : name;
+    }
+
+    // 8. Scale Animation & Visual Counterweight Blocks
+    function animateScale() {
+      const diff = state.targetAngle - state.currentAngle;
+      if (Math.abs(diff) > 0.02) {
+        state.currentAngle += diff * 0.14;
+        const a = state.currentAngle.toFixed(2);
+        dom.scaleBeamGroup.setAttribute('transform', `rotate(${a} 320 64)`);
+        dom.leftPanGroup.setAttribute('transform', `translate(125, 64) rotate(${-a})`);
+        dom.rightPanGroup.setAttribute('transform', `translate(515, 64) rotate(${-a})`);
+      }
+      requestAnimationFrame(animateScale);
+    }
+
+    function renderRightPanBlocks() {
+      const totalItems = state.items.reduce((sum, it) => sum + it.qty, 0);
+      if (totalItems <= 0) {
+        dom.rightPanBlocks.innerHTML = '';
+        return;
+      }
+      const blockCount = Math.min(8, Math.max(1, Math.ceil(Math.log2(totalItems + 1))));
+      let svg = '';
+      for (let i = 0; i < blockCount; i++) {
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        const x = -38 + col * 26;
+        const y = 78 - row * 14;
+        svg += `<rect x="${x}" y="${y}" width="24" height="13" fill="var(--brass)" stroke="var(--ink)" stroke-width="1.2" />`;
+      }
+      dom.rightPanBlocks.innerHTML = svg;
+    }
+
+    function computeEffectiveRightMass() {
+      const raw = state.items.reduce((acc, it) => acc + it.qty * it.unitWeight, 0);
+      return raw * state.challenge.rightPanMultiplier;
+    }
+
+    function evaluateBeamAngle(effectiveRight, targetWeight) {
+      if (effectiveRight <= 0) return -21; // Left pan heavy
+      const ratio = (effectiveRight - targetWeight) / targetWeight;
+      if (Math.abs(ratio) <= 0.02) return 0; // Equilibrium
+      const clamped = Math.max(-1, Math.min(1, ratio));
+      return clamped * 21; // Positive tilts right side down
+    }
+
+    // 9. Load / Reset Challenge
+    function loadChallenge(isDaily) {
+      state.isDaily = isDaily;
+      state.challenge = generateChallenge({ isDaily, difficulty: state.difficulty });
+      state.items = [];
+      state.testsRemaining = state.challenge.maxTests;
+      state.testHistory = [];
+      state.timeLeft = 150;
+      state.gameOver = false;
+      state.targetAngle = -21;
+      state.currentAngle = -21;
+
+      dom.scaleBeamGroup.setAttribute('transform', 'rotate(-21 320 64)');
+      dom.leftPanGroup.setAttribute('transform', 'translate(125, 64) rotate(21)');
+      dom.rightPanGroup.setAttribute('transform', 'translate(515, 64) rotate(21)');
+
+      // Update Mode UI
+      if (isDaily) {
+        dom.dailyModeBtn.className = 'px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider bg-[var(--ink)] text-[var(--bg-paper)] transition-colors';
+        dom.practiceModeBtn.className = 'px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors';
+        dom.difficultySelect.classList.add('hidden');
+        dom.newPracticeBtn.classList.add('hidden');
+        dom.editionSubtitle.textContent = '// DAILY EDITION';
+      } else {
+        dom.practiceModeBtn.className = 'px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider bg-[var(--ink)] text-[var(--bg-paper)] transition-colors';
+        dom.dailyModeBtn.className = 'px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors';
+        dom.difficultySelect.classList.remove('hidden');
+        dom.newPracticeBtn.classList.remove('hidden');
+        dom.editionSubtitle.textContent = '// PRACTICE LAB';
+      }
+
+      const c = state.challenge;
+      const stats = StatsStore.get();
+      dom.dailyPuzzleLabel.textContent = `DAILY #${String(c.puzzleNumber).padStart(3, '0')}`;
+      dom.streakCount.textContent = stats.streak;
+      syncPlayerNameUI();
+
+      dom.targetName.textContent = c.targetName;
+      dom.targetClue.textContent = c.clue;
+      dom.difficultyBadge.textContent = c.difficultyLabel;
+      dom.ruleText.textContent = c.ruleText;
+      dom.panRatioReadout.textContent = `RATIO 1.00 : ${c.rightPanMultiplier.toFixed(2)}`;
+
+      if (c.modifierBadge) {
+        dom.modifierBadge.textContent = c.modifierBadge;
+        dom.modifierBadge.classList.remove('hidden');
+      } else {
+        dom.modifierBadge.classList.add('hidden');
+      }
+
+      dom.testCountBadge.textContent = `${state.testsRemaining} LEFT`;
+      dom.testScaleBtn.disabled = false;
+      dom.submitBtn.disabled = false;
+      dom.scaleReadout.textContent = '[ AWAITING TEST WEIGH ]';
+      dom.scaleReadout.style.color = 'var(--ink)';
+      dom.feedbackMsg.classList.add('hidden');
+      dom.testLogSection.classList.add('hidden');
+      dom.testLogList.innerHTML = '';
+
+      dom.timerDisplay.classList.remove('timer-urgent');
+      updateTimerDisplay();
+      renderPanItems();
+
+      // Daily Replay Lock: prevent infinite retries once today's IST Daily is submitted
+      if (isDaily) {
+        const completedDaily = PlayerStore.getDailyRun();
+        if (completedDaily) {
+          state.gameOver = true;
+          clearInterval(state.timerId);
+          state.items = Array.isArray(completedDaily.items) ? completedDaily.items : [];
+          renderPanItems();
+          dom.testScaleBtn.disabled = true;
+          dom.submitBtn.disabled = true;
+          dom.scaleReadout.textContent = `[ EDITION LOCKED • ${completedDaily.score}/100 ]`;
+          dom.scaleReadout.style.color = 'var(--phosphor)';
+          showCompletedDailyReport(completedDaily, c);
+          return;
+        }
+      }
+
+      startRoundTimer();
+    }
+
+    function showCompletedDailyReport(rec, c) {
+      const playerName = PlayerStore.getName();
+      dom.modalMode.textContent = `${c.mode} • COMPLETED`;
+      dom.modalTitle.textContent = 'DAILY EDITION LOCKED';
+      dom.resScore.textContent = rec.score;
+      dom.resAccuracy.textContent = `${Number(rec.accuracy).toFixed(1)}%`;
+      dom.resNameInput.value = playerName === 'YOU' ? '' : playerName;
+
+      const board = buildLeaderboardEntries();
+      const myIdx = board.findIndex(r => r.isPlayer);
+      dom.resRank.textContent = myIdx !== -1 ? `Rank #${myIdx + 1} on Board` : 'Recorded';
+
+      dom.resTargetName.textContent = c.targetName;
+      dom.resTargetWeight.textContent = `${c.targetWeight.toLocaleString()} kg`;
+      dom.resPlayerWeight.textContent = typeof rec.effectiveRight === 'number'
+        ? `${rec.effectiveRight.toLocaleString()} kg`
+        : 'Recorded';
+      dom.resStats.textContent = `${rec.clockStr} • Completed`;
+
+      if (!rec.items || rec.items.length === 0) {
+        dom.resItemList.innerHTML = '<div class="p-2.5 text-[var(--ink-muted)]">Saved daily calibration record.</div>';
+      } else {
+        dom.resItemList.innerHTML = rec.items.map(it => {
+          const sub = Number((it.qty * it.unitWeight).toFixed(2));
+          return `
+            <div class="flex items-center justify-between px-2.5 py-1.5 bg-[var(--bg-surface)]">
+              <span><strong>${it.qty.toLocaleString()}×</strong> ${escapeHtml(it.name)} <span class="text-[var(--ink-muted)]">(@ ${it.unitWeight} kg)</span></span>
+              <span class="font-mono-lab font-bold">${sub.toLocaleString()} kg</span>
+            </div>
+          `;
+        }).join('');
+      }
+      dom.resultsModal.classList.remove('hidden');
+    }
+
+    function startRoundTimer() {
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        if (state.gameOver) {
+          clearInterval(state.timerId);
+          return;
+        }
+        state.timeLeft--;
+        updateTimerDisplay();
+        if (state.timeLeft <= 20) {
+          dom.timerDisplay.classList.add('timer-urgent');
+        }
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          finalizeRound(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(Math.max(0, state.timeLeft) / 60)).padStart(2, '0');
+      const s = String(Math.max(0, state.timeLeft) % 60).padStart(2, '0');
+      dom.timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    function showFeedback(text, isError = false) {
+      dom.feedbackMsg.textContent = text;
+      dom.feedbackMsg.style.color = isError ? 'var(--accent)' : 'var(--phosphor)';
+      dom.feedbackMsg.classList.remove('hidden');
+    }
+
+    // 10. Counterweight Manifest Management
+    function renderPanItems() {
+      const c = state.challenge;
+      const totalQty = state.items.reduce((s, i) => s + i.qty, 0);
+      dom.placedTypeCount.textContent = state.items.length;
+
+      if (c.maxTypes !== Infinity) {
+        dom.itemCapCounter.textContent = `TYPES: ${state.items.length}/${c.maxTypes}`;
+      } else if (c.maxTotalQty !== Infinity) {
+        dom.itemCapCounter.textContent = `ITEMS: ${totalQty}/${c.maxTotalQty}`;
+      } else {
+        dom.itemCapCounter.textContent = `TOTAL QTY: ${Number(totalQty.toFixed(2))}`;
+      }
+
+      if (state.items.length === 0) {
+        dom.placedItemsList.innerHTML = `<span class="text-xs italic text-[var(--ink-muted)]">Right pan is empty. Place objects above to counterbalance the specimen.</span>`;
+      } else {
+        dom.placedItemsList.innerHTML = state.items.map((item, idx) => `
+          <div class="inline-flex items-center gap-1.5 bg-[var(--bg-inset)] border border-[var(--rule)] px-2 py-1 text-xs">
+            <button type="button" data-action="dec" data-idx="${idx}" aria-label="Decrease quantity"
+              class="w-5 h-5 flex items-center justify-center border border-[var(--rule-soft)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--ink)] hover:text-[var(--bg-paper)]">-</button>
+            <span class="font-mono-lab font-bold px-0.5">${item.qty}×</span>
+            <span class="font-medium">${escapeHtml(item.name)}</span>
+            <button type="button" data-action="inc" data-idx="${idx}" aria-label="Increase quantity"
+              class="w-5 h-5 flex items-center justify-center border border-[var(--rule-soft)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--ink)] hover:text-[var(--bg-paper)]">+</button>
+            <button type="button" data-action="del" data-idx="${idx}" aria-label="Remove item"
+              class="ml-1 text-[var(--ink-muted)] hover:text-[var(--accent)] font-bold px-1">&times;</button>
+          </div>
+        `).join('');
+      }
+      renderRightPanBlocks();
+    }
+
+    dom.addItemForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (state.gameOver) return;
+
+      const rawName = dom.itemNameInput.value.trim().slice(0, 40);
+      const qty = parseFloat(dom.itemQtyInput.value);
+      if (!rawName || isNaN(qty) || qty <= 0) {
+        showFeedback("Enter a valid object name and positive quantity.", true);
+        return;
+      }
+
+      const c = state.challenge;
+      if (c.foodOnly && !isFoodItem(rawName)) {
+        showFeedback("Rule violation: Only edible food items are permitted on this scale.", true);
+        return;
+      }
+
+      const normalized = rawName.toLowerCase();
+      const existingIndex = state.items.findIndex(i => i.name.toLowerCase() === normalized);
+      const currentTotalQty = state.items.reduce((s, i) => s + i.qty, 0);
+
+      if (currentTotalQty + qty > c.maxTotalQty) {
+        showFeedback(`Rule violation: Maximum ${c.maxTotalQty} total items allowed.`, true);
+        return;
+      }
+
+      if (existingIndex === -1 && state.items.length >= c.maxTypes) {
+        showFeedback(`Rule violation: Maximum ${c.maxTypes} object types allowed.`, true);
+        return;
+      }
+
+      const unitWeight = resolveObjectWeight(rawName);
+      if (existingIndex !== -1) {
+        state.items[existingIndex].qty = Number((state.items[existingIndex].qty + qty).toFixed(2));
+      } else {
+        state.items.push({ name: rawName, qty: Number(qty.toFixed(2)), unitWeight });
+      }
+
+      dom.itemNameInput.value = '';
+      dom.itemQtyInput.value = '1';
+      dom.feedbackMsg.classList.add('hidden');
+      renderPanItems();
+      dom.itemNameInput.focus();
+    });
+
+    dom.placedItemsList.addEventListener('click', (e) => {
+      if (state.gameOver) return;
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const action = btn.dataset.action;
+      const item = state.items[idx];
+      if (!item) return;
+
+      if (action === 'del') {
+        state.items.splice(idx, 1);
+      } else if (action === 'dec') {
+        if (item.qty <= 1) state.items.splice(idx, 1);
+        else item.qty = Number((item.qty - 1).toFixed(2));
+      } else if (action === 'inc') {
+        const currentTotal = state.items.reduce((s, i) => s + i.qty, 0);
+        if (currentTotal + 1 > state.challenge.maxTotalQty) {
+          showFeedback(`Maximum ${state.challenge.maxTotalQty} total items allowed.`, true);
+          return;
+        }
+        item.qty = Number((item.qty + 1).toFixed(2));
+      }
+      renderPanItems();
+    });
+
+    dom.clearPanBtn.addEventListener('click', () => {
+      if (state.gameOver) return;
+      state.items = [];
+      dom.feedbackMsg.classList.add('hidden');
+      renderPanItems();
+    });
+
+    // Shift + Enter shortcut inside inputs triggers Test Weigh
+    [dom.itemNameInput, dom.itemQtyInput].forEach(inp => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.shiftKey) {
+          e.preventDefault();
+          dom.testScaleBtn.click();
+        }
+      });
+    });
+
+    // 11. Test Weigh Action
+    dom.testScaleBtn.addEventListener('click', () => {
+      if (state.gameOver || state.testsRemaining <= 0) return;
+      if (state.items.length === 0) {
+        showFeedback("Place at least one object on the right pan before testing.", true);
+        return;
+      }
+
+      state.testsRemaining--;
+      dom.testCountBadge.textContent = `${state.testsRemaining} LEFT`;
+      if (state.testsRemaining === 0) {
+        dom.testScaleBtn.disabled = true;
+      }
+
+      const eff = computeEffectiveRightMass();
+      const target = state.challenge.targetWeight;
+      state.targetAngle = evaluateBeamAngle(eff, target);
+
+      const relDiff = (eff - target) / target;
+      let verdict = '';
+      let color = 'var(--ink)';
+
+      if (Math.abs(relDiff) <= 0.02) {
+        verdict = 'EQUILIBRIUM (±2%)';
+        color = 'var(--phosphor)';
+      } else if (relDiff < -0.35) {
+        verdict = 'SEVERELY LIGHT (ADD MUCH MORE)';
+        color = 'var(--accent)';
+      } else if (relDiff < -0.12) {
+        verdict = 'MODERATELY LIGHT (ADD MORE)';
+        color = 'var(--brass)';
+      } else if (relDiff < 0) {
+        verdict = 'SLIGHTLY LIGHT (CLOSE)';
+        color = 'var(--ink)';
+      } else if (relDiff > 0.35) {
+        verdict = 'SEVERELY HEAVY (REMOVE MUCH)';
+        color = 'var(--accent)';
+      } else if (relDiff > 0.12) {
+        verdict = 'MODERATELY HEAVY (REDUCE)';
+        color = 'var(--brass)';
+      } else {
+        verdict = 'SLIGHTLY HEAVY (CLOSE)';
+        color = 'var(--ink)';
+      }
+
+      dom.scaleReadout.textContent = `[ ${verdict} ]`;
+      dom.scaleReadout.style.color = color;
+
+      // Record in Test Weigh Telemetry Log
+      const testNum = state.challenge.maxTests - state.testsRemaining;
+      const summary = state.items.map(i => `${i.qty}× ${i.name}`).join(' + ');
+      state.testHistory.unshift({ testNum, summary, verdict, color });
+
+      dom.testLogSection.classList.remove('hidden');
+      dom.testLogSummary.textContent = `${testNum} / ${state.challenge.maxTests} USED`;
+      dom.testLogList.innerHTML = state.testHistory.map(entry => `
+        <div class="flex items-center justify-between gap-2 bg-[var(--bg-inset)] px-2 py-1 border border-[var(--rule-soft)]">
+          <span class="truncate text-[var(--ink-muted)]">#${entry.testNum}: <span class="text-[var(--ink)]">${escapeHtml(entry.summary)}</span></span>
+          <span class="font-bold shrink-0" style="color:${entry.color}">${entry.verdict.split(' (')[0]}</span>
+        </div>
+      `).join('');
+    });
+
+    // 12. Submit & Final Calibration Report
+    function finalizeRound(timedOut = false) {
+      if (state.gameOver) return;
+      state.gameOver = true;
+      clearInterval(state.timerId);
+      dom.testScaleBtn.disabled = true;
+      dom.submitBtn.disabled = true;
+
+      const c = state.challenge;
+      const effectiveRight = computeEffectiveRightMass();
+      const target = c.targetWeight;
+      state.targetAngle = evaluateBeamAngle(effectiveRight, target);
+
+      const errorRatio = Math.abs(effectiveRight - target) / target;
+      const accuracy = effectiveRight <= 0 ? 0 : Math.max(0, Math.min(100, (1 - errorRatio) * 100));
+      const score = Math.round(accuracy);
+
+      const elapsed = 150 - Math.max(0, state.timeLeft);
+      const clockStr = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+
+      if (c.isDaily) {
+        const newStreak = StatsStore.recordDailyWin(c.dateStr);
+        dom.streakCount.textContent = newStreak;
+      }
+
+      const playerName = PlayerStore.getName();
+      const runRecord = {
+        name: playerName,
+        score,
+        accuracy: Number(accuracy.toFixed(1)),
+        clockStr,
+        isDaily: c.isDaily,
+        dateStr: c.dateStr,
+        effectiveRight: Number(effectiveRight.toFixed(2)),
+        items: state.items.map(it => ({ name: it.name, qty: it.qty, unitWeight: it.unitWeight }))
+      };
+      PlayerStore.saveRun(runRecord);
+
+      dom.modalMode.textContent = c.mode;
+      dom.modalTitle.textContent = timedOut ? 'CHRONOMETER EXPIRED' : 'CALIBRATION COMPLETE';
+      dom.resScore.textContent = score;
+      dom.resAccuracy.textContent = `${accuracy.toFixed(1)}%`;
+      dom.resNameInput.value = playerName === 'YOU' ? '' : playerName;
+      dom.resNameSavedHint.classList.add('hidden');
+
+      const board = buildLeaderboardEntries();
+      const myIdx = board.findIndex(r => r.isPlayer);
+      dom.resRank.textContent = myIdx !== -1 ? `Rank #${myIdx + 1} on Board` : 'Practice Run';
+
+      dom.resTargetName.textContent = c.targetName;
+      dom.resTargetWeight.textContent = `${target.toLocaleString()} kg`;
+      dom.resPlayerWeight.textContent = `${Number(effectiveRight.toFixed(2)).toLocaleString()} kg`;
+      dom.resStats.textContent = `${clockStr} • ${c.maxTests - state.testsRemaining}/${c.maxTests} tests`;
+
+      if (state.items.length === 0) {
+        dom.resItemList.innerHTML = `<div class="p-2.5 text-[var(--ink-muted)]">No counterweights placed on right pan.</div>`;
+      } else {
+        dom.resItemList.innerHTML = state.items.map(it => {
+          const sub = Number((it.qty * it.unitWeight).toFixed(2));
+          return `
+            <div class="flex items-center justify-between px-2.5 py-1.5 bg-[var(--bg-surface)]">
+              <span><strong>${it.qty.toLocaleString()}×</strong> ${escapeHtml(it.name)} <span class="text-[var(--ink-muted)]">(@ ${it.unitWeight} kg)</span></span>
+              <span class="font-mono-lab font-bold">${sub.toLocaleString()} kg</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      dom.resultsModal.classList.remove('hidden');
+    }
+
+    dom.submitBtn.addEventListener('click', () => finalizeRound(false));
+
+    // 13. Real-Only Daily Leaderboard (Zero Bots)
+    function buildLeaderboardEntries() {
+      const dailyRun = PlayerStore.getDailyRun();
+      if (!dailyRun) return [];
+      return [{
+        name: dailyRun.name || PlayerStore.getName(),
+        score: dailyRun.score,
+        accuracy: dailyRun.accuracy,
+        clockStr: dailyRun.clockStr,
+        isPlayer: true
+      }];
+    }
+
+    function renderLeaderboardModal() {
+      const info = getTodayDateInfo();
+      dom.lbSubtitle.textContent = `Daily #${String(info.puzzleNumber).padStart(3, '0')} Standings`;
+      syncPlayerNameUI();
+      dom.lbNameSavedHint.classList.add('hidden');
+
+      const entries = buildLeaderboardEntries();
+      if (entries.length === 0) {
+        dom.leaderboardList.innerHTML = `
+          <div class="p-4 text-center text-[var(--ink-muted)] bg-[var(--bg-surface)]">
+            No Daily #${String(info.puzzleNumber).padStart(3, '0')} runs logged yet. Lock your final balance in Daily Mode to claim #1!
+          </div>
+        `;
+      } else {
+        dom.leaderboardList.innerHTML = entries.map((row, idx) => `
+          <div class="flex items-center justify-between px-3 py-2.5 ${row.isPlayer ? 'bg-[var(--bg-inset)] font-bold text-[var(--accent)]' : 'bg-[var(--bg-surface)]'}">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono-lab w-6">#${idx + 1}</span>
+              <span>${escapeHtml(row.name)} <span class="text-[10px] uppercase">(YOU)</span></span>
+            </div>
+            <div class="flex items-center gap-3 font-mono-lab">
+              <span class="text-[var(--ink-muted)]">${row.accuracy}%</span>
+              <span class="text-[var(--ink-muted)]">${row.clockStr}</span>
+              <span class="text-[var(--ink)]">${row.score} PTS</span>
+            </div>
+          </div>
+        `).join('');
+      }
+      dom.leaderboardModal.classList.remove('hidden');
+    }
+
+    // Callsign Form Handlers
+    dom.resultsNameForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      PlayerStore.setName(dom.resNameInput.value);
+      syncPlayerNameUI();
+      dom.resNameSavedHint.classList.remove('hidden');
+    });
+
+    dom.lbNameForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      PlayerStore.setName(dom.lbNameInput.value);
+      syncPlayerNameUI();
+      renderLeaderboardModal();
+      dom.lbNameSavedHint.classList.remove('hidden');
+    });
+
+    dom.editPlayerBadgeBtn.addEventListener('click', () => {
+      renderLeaderboardModal();
+      dom.lbNameInput.focus();
+    });
+
+    // 14. Navigation & Modal Wiring
+    dom.dailyModeBtn.addEventListener('click', () => {
+      if (!state.isDaily) loadChallenge(true);
+    });
+
+    dom.practiceModeBtn.addEventListener('click', () => {
+      if (state.isDaily) loadChallenge(false);
+    });
+
+    dom.difficultySelect.addEventListener('change', (e) => {
+      state.difficulty = e.target.value;
+      if (!state.isDaily) loadChallenge(false);
+    });
+
+    dom.newPracticeBtn.addEventListener('click', () => {
+      loadChallenge(false);
+    });
+
+    dom.playPracticeAfterBtn.addEventListener('click', () => {
+      dom.resultsModal.classList.add('hidden');
+      loadChallenge(false);
+    });
+
+    dom.openLeaderboardFromResBtn.addEventListener('click', () => {
+      dom.resultsModal.classList.add('hidden');
+      renderLeaderboardModal();
+    });
+
+    dom.leaderboardBtn.addEventListener('click', renderLeaderboardModal);
+    dom.closeLeaderboardBtn.addEventListener('click', () => dom.leaderboardModal.classList.add('hidden'));
+    dom.closeResultsBtn.addEventListener('click', () => dom.resultsModal.classList.add('hidden'));
+
+    dom.scalesBtn.addEventListener('click', () => dom.scalesModal.classList.remove('hidden'));
+    dom.closeScalesBtn.addEventListener('click', () => dom.scalesModal.classList.add('hidden'));
+
+    dom.helpBtn.addEventListener('click', () => dom.helpModal.classList.remove('hidden'));
+    dom.closeHelpBtn.addEventListener('click', () => dom.helpModal.classList.add('hidden'));
+    dom.startPlayingBtn.addEventListener('click', () => {
+      SafeStorage.set('oddweight_seen_help', '1');
+      dom.helpModal.classList.add('hidden');
+    });
+
+    dom.themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(!isDark);
+    });
+
+    // Close modals on Escape key
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        dom.resultsModal.classList.add('hidden');
+        dom.leaderboardModal.classList.add('hidden');
+        dom.scalesModal.classList.add('hidden');
+        dom.helpModal.classList.add('hidden');
+      }
+    });
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      const savedTheme = SafeStorage.get('oddweight_theme');
+      if (savedTheme === 'dark') applyTheme(true);
+      updateNextDailyClock();
+      setInterval(updateNextDailyClock, 1000);
+      loadChallenge(true);
+      animateScale();
+      if (!SafeStorage.get('oddweight_seen_help')) {
+        dom.helpModal.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
