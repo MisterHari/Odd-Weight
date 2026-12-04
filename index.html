@@ -1248,6 +1248,16 @@
       "falcon 9": 549054.0, "rocket": 550000.0, "saturn v": 2970000.0,
       "starship": 5000000.0, "eiffel tower": 10100000.0, "taj mahal": 1200000000.0,
       "great pyramid": 5900000000.0, "asteroid": 1e12, "comet": 5e13,
+
+      // Buildings, Houses & Architectural Structures
+      "tent": 3.4, "igloo": 450.0, "shed": 850.0, "hut": 1500.0,
+      "tiny house": 4500.0, "cabin": 18000.0, "cottage": 45000.0,
+      "bungalow": 95000.0, "house": 120000.0, "normal house": 120000.0,
+      "deluxe house": 240000.0, "villa": 380000.0, "luxury villa": 520000.0,
+      "mansion": 950000.0, "building": 450000.0, "apartment building": 1800000.0,
+      "office building": 3500000.0, "castle": 25000000.0, "skyscraper": 180000000.0,
+      "burj khalifa": 450000000.0,
+
       "pluto": 1.309e22, "moon": 7.342e22, "mercury": 3.285e23, "mars": 6.39e23,
       "venus": 4.867e24, "earth": 5.972e24, "uranus": 8.681e25, "neptune": 1.024e26,
       "saturn": 5.683e26, "jupiter": 1.898e27, "sun": 1.989e30, "star": 1.989e30,
@@ -1359,6 +1369,16 @@
       if (volMatch) {
         volumeMultiplier = parseFloat(volMatch[1]) || 1;
         cleaned = volMatch[2].trim();
+      }
+
+      // Parse multi-story / multi-floor architectural buildings (e.g. "2-story house", "12 story building", "5 floor villa")
+      let storyMultiplier = 1;
+      const storyMatch = cleaned.match(/^(\d+)\s*[-\s]?(?:story|stories|storey|storeys|floor|floors)\s+(.+)$/);
+      if (storyMatch) {
+        const stories = Math.max(1, parseInt(storyMatch[1], 10) || 1);
+        const structure = storyMatch[2].trim();
+        const baseStructureMass = OBJECT_WEIGHTS[structure] || OBJECT_WEIGHTS[singularizeWord(structure)] || 120000.0;
+        return { mass: baseStructureMass * stories * volumeMultiplier };
       }
 
       let durationMultiplier = 1;
@@ -2411,18 +2431,6 @@
 
       // Boot initial Daily round
       initRound(false);
-
-      // Play the comedic launch animation once on preview load, then reset cleanly
-      setTimeout(() => {
-        dom.scaleInstrumentPanel.classList.add("animate-scale-shake");
-        dom.leftSpecimenGroup.classList.add("animate-yeet-left");
-        setScaleAngle(32);
-        setTimeout(() => {
-          dom.scaleInstrumentPanel.classList.remove("animate-scale-shake");
-          dom.leftSpecimenGroup.classList.remove("animate-yeet-left");
-          setScaleAngle(0);
-        }, 1600);
-      }, 350);
     });
   </script>
 </body>
