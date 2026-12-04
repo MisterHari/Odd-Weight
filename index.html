@@ -667,13 +667,10 @@
             placeholder="Share an object weight fix, bug report, or idea..."
             class="w-full bg-[var(--bg-inset)] border border-[var(--rule)] p-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"></textarea>
         </div>
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <a id="directGmailLink" href="https://mail.google.com/mail/?view=cm&fs=1&to=justaninsaneboy1@gmail.com&su=ODD%20WEIGHT%20Feedback" target="_blank" rel="noopener noreferrer"
-            class="text-[11px] underline decoration-dotted text-[var(--ink-muted)] hover:text-[var(--ink)]">
-            Open in Gmail Web &rarr;
-          </a>
-          <button type="submit" class="lab-btn lab-btn-primary px-4 py-2 text-xs font-bold uppercase tracking-wider">
-            Send via Email &rarr;
+        <div id="feedbackStatus" class="hidden px-3 py-2 border border-[var(--rule-soft)] bg-[var(--bg-inset)] text-[11px] font-semibold"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="feedbackSubmitBtn" type="submit" class="lab-btn lab-btn-primary px-4 py-2 text-xs font-bold uppercase tracking-wider">
+            Transmit Feedback &rarr;
           </button>
         </div>
       </form>
@@ -959,7 +956,7 @@
       "tyrannosaurus": 7500.0, "brachiosaurus": 45000.0, "diplodocus": 15000.0,
 
       // Vehicles, Aircraft, Watercraft & Space
-      "unicycle": 6.0, "bicycle": 12.0, "bike": 12.0, "mountain bike": 14.0, "road bike": 8.5,
+      "unicycle": 6.0, "bicycle": 12.0, "bike": 12.0, "cycle": 12.0, "mountain bike": 14.0, "road bike": 8.5,
       "e-bike": 22.0, "scooter": 4.5, "electric scooter": 14.0, "vespa": 115.0, "moped": 95.0,
       "motorcycle": 200.0, "motorbike": 190.0, "dirt bike": 110.0, "harley": 300.0,
       "atv": 250.0, "quad bike": 250.0, "golf cart": 420.0, "go-kart": 90.0, "rickshaw": 90.0,
@@ -1429,6 +1426,8 @@
       feedbackForm: document.getElementById('feedbackForm'),
       feedbackCategory: document.getElementById('feedbackCategory'),
       feedbackMessage: document.getElementById('feedbackMessage'),
+      feedbackStatus: document.getElementById('feedbackStatus'),
+      feedbackSubmitBtn: document.getElementById('feedbackSubmitBtn'),
       themeToggleBtn: document.getElementById('themeToggleBtn')
     };
 
@@ -2099,35 +2098,53 @@
     });
 
     dom.feedbackBtn.addEventListener('click', () => {
+      dom.feedbackStatus.classList.add('hidden');
       dom.feedbackModal.classList.remove('hidden');
       dom.feedbackMessage.focus();
     });
     dom.closeFeedbackBtn.addEventListener('click', () => dom.feedbackModal.classList.add('hidden'));
-    dom.feedbackForm.addEventListener('submit', (e) => {
+    dom.feedbackForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const category = dom.feedbackCategory.value;
       const msg = dom.feedbackMessage.value.trim();
       if (!msg) return;
-      const subject = encodeURIComponent(`[ODD WEIGHT] ${category}`);
-      const body = encodeURIComponent(`Operator: ${PlayerStore.getName()}\nCategory: ${category}\n\n${msg}`);
-      window.location.href = `mailto:justaninsaneboy1@gmail.com?subject=${subject}&body=${body}`;
-      dom.feedbackMessage.value = '';
-      dom.feedbackModal.classList.add('hidden');
-    });
 
-    dom.themeToggleBtn.addEventListener('click', () => {
-      const isDark = document.documentElement.classList.contains('dark');
-      applyTheme(!isDark);
-    });
+      dom.feedbackSubmitBtn.disabled = true;
+      dom.feedbackSubmitBtn.textContent = 'Transmitting...';
+      dom.feedbackStatus.classList.remove('hidden');
+      dom.feedbackStatus.style.color = 'var(--ink-muted)';
+      dom.feedbackStatus.textContent = 'Sending telemetry to creator...';
 
-    // Close modals on Escape key
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        dom.resultsModal.classList.add('hidden');
-        dom.leaderboardModal.classList.add('hidden');
-        dom.scalesModal.classList.add('hidden');
-        dom.helpModal.classList.add('hidden');
-        dom.feedbackModal.classList.add('hidden');
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: '791fade8-de2a-4f76-91a0-0a11c8a30e15',
+            subject: `[ODD WEIGHT] ${category}`,
+            from_name: PlayerStore.getName(),
+            category,
+            message: msg
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          dom.feedbackStatus.style.color = 'var(--phosphor)';
+          dom.feedbackStatus.textContent = '✓ FEEDBACK TRANSMITTED. Thank you, Operator!';
+          dom.feedbackMessage.value = '';
+          setTimeout(() => {
+            dom.feedbackModal.classList.add('hidden');
+            dom.feedbackStatus.classList.add('hidden');
+          }, 1400);
+        } else {
+          throw new Error(data.message || 'Submission failed');
+        }
+      } catch (err) {
+        dom.feedbackStatus.style.color = 'var(--accent)';
+        dom.feedbackStatus.textContent = 'Transmission failed. Please check your connection and try again.';
+      } finally {
+        dom.feedbackSubmitBtn.disabled = false;
+        dom.feedbackSubmitBtn.textContent = 'Transmit Feedback →';
       }
     });
 
