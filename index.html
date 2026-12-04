@@ -166,6 +166,7 @@
         <!-- Difficulty Selector (Visible in Practice Mode) -->
         <select id="difficultySelect" aria-label="Difficulty" class="hidden border-[1.5px] border-[var(--rule)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-semibold uppercase tracking-wider focus:outline-none">
           <option value="normal">Normal</option>
+          <option value="medium">Medium</option>
           <option value="hard">Hard</option>
           <option value="expert">Expert</option>
         </select>
@@ -570,7 +571,28 @@
       </div>
 
       <!-- Standings Table -->
-      <div id="leaderboardList" class="mt-3 border border-[var(--rule)] divide-y divide-[var(--rule-soft)] text-xs max-h-60 overflow-y-auto"></div>
+      <div class="mt-3 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
+        <span id="lbSyncStatus">SYNCING LIVE STANDINGS...</span>
+        <button id="refreshLbBtn" type="button" class="underline decoration-dotted hover:text-[var(--ink)]">Refresh</button>
+      </div>
+      <div id="leaderboardList" class="mt-1.5 border border-[var(--rule)] divide-y divide-[var(--rule-soft)] text-xs max-h-60 overflow-y-auto"></div>
+
+      <!-- Share / Import Score Token (Instant Offline / Cross-Device Sync) -->
+      <div class="mt-3 pt-3 border-t border-[var(--rule-soft)] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <button id="copyShareTokenBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider">
+          Copy My Score Code
+        </button>
+        <button id="toggleImportTokenBtn" type="button" class="underline decoration-dotted text-[var(--ink-muted)] hover:text-[var(--ink)] font-semibold">
+          + Paste Friend's Code
+        </button>
+      </div>
+      <form id="importTokenForm" class="hidden mt-2 flex items-center gap-2">
+        <input id="importTokenInput" type="text" placeholder="Paste OW1:... code from friend"
+          class="flex-1 bg-[var(--bg-inset)] border border-[var(--rule)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:outline-none" />
+        <button type="submit" class="lab-btn lab-btn-ink px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
+          Add
+        </button>
+      </form>
     </div>
   </div>
 
@@ -581,25 +603,26 @@
     <div class="lab-panel w-full max-w-md p-5 sm:p-6 my-auto">
       <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">INSTRUMENT SPEC</span>
-          <h3 class="font-editorial text-2xl font-bold mt-0.5">Scale Calibration Modes</h3>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">INSTRUMENT SPECS</span>
+          <h3 class="font-editorial text-2xl font-bold mt-0.5">Balance Calibration Modes</h3>
         </div>
         <button id="closeScalesBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold">
           ESC
         </button>
       </div>
-      <div class="mt-3 space-y-2.5 text-xs leading-relaxed">
-        <div class="p-2.5 border border-[var(--rule-soft)] bg-[var(--bg-inset)]">
-          <strong class="uppercase tracking-wider">1. Standard 1:1 Beam</strong>
-          <p class="text-[var(--ink-muted)] mt-0.5">Equal arm lengths. Place exact real-world mass on the right pan to level the needle.</p>
+
+      <div class="mt-4 space-y-3 text-xs leading-relaxed">
+        <div class="border border-[var(--rule-soft)] bg-[var(--bg-inset)] p-3">
+          <div class="font-bold uppercase tracking-wider text-[var(--ink)]">1. Normal &amp; Medium Tiers</div>
+          <p class="text-[var(--ink-muted)] mt-1">Equal 1:1 lever arms. <strong>Medium</strong> introduces modified specimens (Waterlogged, Hollowed-Out, Solid Brass) and variety caps.</p>
         </div>
-        <div class="p-2.5 border border-[var(--rule-soft)] bg-[var(--bg-inset)]">
-          <strong class="uppercase tracking-wider">2. Amplified / Dampened Leverage</strong>
-          <p class="text-[var(--ink-muted)] mt-0.5">Hard &amp; Expert modes shift the fulcrum ratio (1.5&times; or 0.75&times;), scaling your placed items.</p>
+        <div class="border border-[var(--rule-soft)] bg-[var(--bg-inset)] p-3">
+          <div class="font-bold uppercase tracking-wider text-[var(--brass)]">2. Hard Tier — Cosmic &amp; Leverage</div>
+          <p class="text-[var(--ink-muted)] mt-1">Features celestial specimens (planets, stars, black holes) and amplified/dampened right-pan leverage ratios (<strong>1.5&times;</strong> or <strong>0.75&times;</strong>).</p>
         </div>
-        <div class="p-2.5 border border-[var(--rule-soft)] bg-[var(--bg-inset)]">
-          <strong class="uppercase tracking-wider">3. Sealed Mystery Crates</strong>
-          <p class="text-[var(--ink-muted)] mt-0.5">Only acoustic sensor bounds are given. Use your 6 Test Weighs to binary-search the true mass.</p>
+        <div class="border border-[var(--rule-soft)] bg-[var(--bg-inset)] p-3">
+          <div class="font-bold uppercase tracking-wider text-[var(--accent)]">3. Expert Tier — Metaphysical Lab</div>
+          <p class="text-[var(--ink-muted)] mt-1">Unlocks abstract specimens and conceptual counterweights (<em>love</em>, <em>monday morning</em>, <em>10 years of homework</em>) alongside physical matter.</p>
         </div>
       </div>
     </div>
@@ -609,24 +632,26 @@
   <!-- MODAL 4: OPERATING MANUAL (?)                                         -->
   <!-- ===================================================================== -->
   <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="lab-panel w-full max-w-md p-5 sm:p-6 my-auto">
+    <div class="lab-panel w-full max-w-lg p-5 sm:p-6 my-auto">
       <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">FIELD MANUAL</span>
-          <h3 class="font-editorial text-2xl font-bold mt-0.5">How to Play ODD WEIGHT</h3>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">PROTOCOL GUIDE</span>
+          <h3 class="font-editorial text-2xl font-bold mt-0.5">How to Operate ODD WEIGHT</h3>
         </div>
         <button id="closeHelpBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold">
           ESC
         </button>
       </div>
-      <ol class="mt-3 space-y-2 text-xs leading-relaxed list-decimal list-inside">
-        <li>Press <strong>ARE YOU READY? START</strong> to unseal the specimen and start the <strong>02:30</strong> chronometer.</li>
-        <li>Type any real-world physical object (e.g., <em>apple, piano, sedan, blue whale</em>) and quantity to place it on the right pan.</li>
-        <li>You have <strong>6 Test Weighs</strong> to check whether your right pan is too light, too heavy, or within &plusmn;2% equilibrium.</li>
-        <li>Click <strong>Lock Final Balance</strong> before time expires to reveal exact weights and score up to <strong>100 PTS</strong>.</li>
+
+      <ol class="mt-4 space-y-2.5 text-xs leading-relaxed list-decimal list-inside">
+        <li><strong>Unseal the Specimen:</strong> Click <span class="px-1.5 py-0.5 bg-[#DC2626] text-white font-bold">ARE YOU READY? START</span> to reveal today's left-pan specimen and start the <strong>02:30</strong> chronometer.</li>
+        <li><strong>Place Real-World Counterweights:</strong> Type any concrete physical object (e.g., <em>apple</em>, <em>honda civic</em>, <em>mercury</em>, <em>earth</em>, <em>blue whale</em>) and quantity onto the right pan.</li>
+        <li><strong>Use Your 6 Test Weighs Wisely:</strong> Click <strong>Test Weigh</strong> (or press <kbd class="px-1 border border-[var(--rule)]">Shift+Enter</kbd>) to observe whether the beam tips light, heavy, or reaches equilibrium (&plusmn;2%).</li>
+        <li><strong>Lock Final Balance:</strong> Before the clock hits 00:00, click <strong>Lock Final Balance</strong> to reveal exact masses, earn up to <strong>100 PTS</strong>, and post to the Daily Standings.</li>
       </ol>
-      <div class="mt-4 flex justify-end">
-        <button id="startPlayingBtn" type="button" class="lab-btn lab-btn-primary px-4 py-2 text-xs font-bold uppercase tracking-wider">
+
+      <div class="mt-5 flex justify-end">
+        <button id="startPlayingBtn" type="button" class="lab-btn lab-btn-primary px-5 py-2 text-xs font-bold uppercase tracking-wider">
           Understood &rarr;
         </button>
       </div>
@@ -634,41 +659,52 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 5: SEND FEEDBACK TO CREATOR                                     -->
+  <!-- MODAL 5: FEEDBACK TELEMETRY (WEB3FORMS)                               -->
   <!-- ===================================================================== -->
   <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="lab-panel w-full max-w-md p-5 sm:p-6 my-auto">
       <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">OPERATOR REPORT</span>
-          <h3 class="font-editorial text-2xl font-bold mt-0.5">Send Feedback</h3>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">DIRECT DISPATCH</span>
+          <h3 class="font-editorial text-2xl font-bold mt-0.5">Send Lab Feedback</h3>
         </div>
         <button id="closeFeedbackBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold">
           ESC
         </button>
       </div>
-      <form id="feedbackForm" class="mt-3 space-y-3 text-xs">
+
+      <form id="feedbackForm" class="mt-4 space-y-3 text-xs">
+        <div>
+          <label for="feedbackSenderName" class="block text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)] mb-1">
+            YOUR NAME / USERNAME (OPTIONAL)
+          </label>
+          <input id="feedbackSenderName" type="text" maxlength="28" placeholder="Anonymous"
+            class="w-full bg-[var(--bg-inset)] border border-[var(--rule)] px-2.5 py-2 text-xs font-semibold text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none" />
+        </div>
+
         <div>
           <label for="feedbackCategory" class="block text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)] mb-1">
-            CATEGORY
+            REPORT CATEGORY
           </label>
           <select id="feedbackCategory" class="w-full bg-[var(--bg-inset)] border border-[var(--rule)] px-2.5 py-2 text-xs font-semibold text-[var(--ink)] focus:outline-none">
             <option value="Object Weight Correction">Object Weight Correction</option>
-            <option value="Bug Report">Bug Report</option>
-            <option value="Feature Suggestion">Feature Suggestion</option>
-            <option value="General Feedback">General Feedback</option>
+            <option value="New Object Request">New Object Request</option>
+            <option value="Bug / Glitch Report">Bug / Glitch Report</option>
+            <option value="General Suggestion">General Suggestion</option>
           </select>
         </div>
+
         <div>
           <label for="feedbackMessage" class="block text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)] mb-1">
             MESSAGE
           </label>
-          <textarea id="feedbackMessage" rows="4" required maxlength="1000"
-            placeholder="Share an object weight fix, bug report, or idea..."
-            class="w-full bg-[var(--bg-inset)] border border-[var(--rule)] p-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"></textarea>
+          <textarea id="feedbackMessage" rows="4" required placeholder="Tell us which object weight needs tuning or share an idea..."
+            class="w-full bg-[var(--bg-inset)] border border-[var(--rule)] p-2.5 text-xs text-[var(--ink)] focus:outline-none"></textarea>
         </div>
-        <div id="feedbackStatus" class="hidden px-3 py-2 border border-[var(--rule-soft)] bg-[var(--bg-inset)] text-[11px] font-semibold"></div>
-        <div class="flex items-center justify-end gap-2 pt-1">
+
+        <p id="feedbackStatus" class="hidden text-[11px] font-semibold"></p>
+
+        <div class="flex justify-end gap-2 pt-1">
           <button id="feedbackSubmitBtn" type="submit" class="lab-btn lab-btn-primary px-4 py-2 text-xs font-bold uppercase tracking-wider">
             Transmit Feedback &rarr;
           </button>
@@ -683,1489 +719,1673 @@
   <script>
     // 1. Specimen Database & Physical Modifiers
     const SPECIMEN_POOL = [
-      { name: "Grand Piano", weight: 480, clue: "Concert acoustic instrument with cast-iron harp." },
-      { name: "Adult Male Giraffe", weight: 1190, clue: "Tallest living terrestrial mammal." },
-      { name: "Compact Hatchback Car", weight: 1200, clue: "Four-cylinder city commuter vehicle." },
-      { name: "Vending Machine", weight: 310, clue: "Refrigerated coil-dispensing snack unit." },
-      { name: "Grizzly Bear", weight: 360, clue: "North American apex omnivore." },
-      { name: "Commercial Airplane", weight: 80000, clue: "Twin-aisle passenger jetliner (empty operating mass)." },
-      { name: "African Bush Elephant", weight: 6000, clue: "Largest living land animal." },
-      { name: "Standard Refrigerator", weight: 120, clue: "Double-door domestic kitchen appliance." },
-      { name: "Yellow School Bus", weight: 11200, clue: "Full-size 72-passenger student transport." },
-      { name: "Polar Bear", weight: 450, clue: "Arctic marine hypercarnivore." },
-      { name: "Galapagos Giant Tortoise", weight: 250, clue: "Long-lived armored island reptile." },
-      { name: "Hippopotamus", weight: 1850, clue: "Sub-Saharan semi-aquatic megaherbivore." },
-      { name: "Motorcycle", weight: 200, clue: "Standard street-legal two-wheeler." },
-      { name: "Forklift Truck", weight: 3900, clue: "Counterbalanced warehouse pallet lifter." },
-      { name: "Blue Whale", weight: 140000, clue: "Largest animal known to have ever existed." },
-      { name: "One Person's Bad Decisions", weight: 1500, clue: "Heavy metaphorical baggage calibrated in metric kilograms." }
+      { name: "Steinway Model D Grand Piano", weight: 480, clue: "Concert acoustic grand piano with cast-iron harp (274 cm)." },
+      { name: "Adult Male Masai Giraffe", weight: 1190, clue: "Tallest living terrestrial mammal (Giraffa tippelskirchi)." },
+      { name: "Toyota Corolla 2025 Sedan", weight: 1340, clue: "12th-generation compact four-cylinder sedan (curb weight)." },
+      { name: "Refrigerated Coil Vending Machine", weight: 310, clue: "Commercial glass-front beverage and snack dispenser." },
+      { name: "Adult Male Grizzly Bear", weight: 360, clue: "North American brown bear subspecies (Ursus arctos horribilis)." },
+      { name: "Boeing 737-800 Airliner", weight: 41413, clue: "Narrow-body twin-engine jetliner (operating empty weight)." },
+      { name: "Adult African Bush Elephant", weight: 6000, clue: "Largest living terrestrial animal (Loxodonta africana)." },
+      { name: "Double-Door Domestic Refrigerator", weight: 120, clue: "Standard 600L household frost-free refrigerator-freezer." },
+      { name: "Type C Yellow School Bus", weight: 11200, clue: "Full-size 72-passenger diesel student transport (empty curb mass)." },
+      { name: "Adult Male Polar Bear", weight: 450, clue: "Arctic marine apex bear (Ursus maritimus)." },
+      { name: "Galapagos Giant Tortoise", weight: 250, clue: "Long-lived armored island reptile (Chelonoidis niger)." },
+      { name: "Adult Common Hippopotamus", weight: 1850, clue: "Sub-Saharan semi-aquatic megaherbivore (Hippopotamus amphibius)." },
+      { name: "Royal Enfield Classic 350", weight: 195, clue: "349cc single-cylinder air-oil cooled cruiser motorcycle (kerb weight)." },
+      { name: "Counterbalanced Warehouse Forklift", weight: 3900, clue: "2.5-ton capacity electric counterbalance pallet lifter." },
+      { name: "Adult Antarctic Blue Whale", weight: 140000, clue: "Largest animal known to have ever existed (Balaenoptera musculus)." },
+      { name: "Tesla Model S Plaid", weight: 2162, clue: "Tri-motor all-wheel-drive electric performance liftback (curb weight)." },
+      { name: "Porsche 911 GT3 RS (992)", weight: 1450, clue: "Naturally aspirated 4.0L flat-six track coupe (DIN curb weight)." },
+      { name: "M1A2 SEPv3 Abrams Tank", weight: 66800, clue: "US third-generation main battle tank (combat loaded weight)." },
+      { name: "Arjun Mk.1A Main Battle Tank", weight: 68600, clue: "Indian third-generation main battle tank (combat weight)." },
+      { name: "Dassault Rafale C Fighter", weight: 9850, clue: "Twin-engine delta-wing multirole combat aircraft (empty weight)." },
+      { name: "Boeing AH-64E Apache", weight: 5165, clue: "Twin-turboshaft tandem-cockpit attack helicopter (empty weight)." },
+      { name: "International Space Station", weight: 419725, clue: "Modular low-Earth-orbit research station (on-orbit mass)." },
+      { name: "100 Liters of Liquid Mercury", weight: 1353, clue: "Dense metallic liquid element (Hg) at room temperature." }
     ];
 
+    const COSMIC_SPECIMEN_POOL = [
+      { name: "Earth (A Planet in the Sky)", weight: 5.972e24, clue: "Third planet from the Sun and our home terrestrial world." },
+      { name: "Mars (A Planet in the Sky)", weight: 6.39e23, clue: "The Red Planet — fourth terrestrial world in the Solar System." },
+      { name: "Venus (A Planet in the Sky)", weight: 4.867e24, clue: "Second planet from the Sun with a dense carbon dioxide atmosphere." },
+      { name: "Mercury (A Planet in the Sky)", weight: 3.285e23, clue: "Smallest and innermost planet orbiting the Sun." },
+      { name: "Jupiter (A Planet in the Sky)", weight: 1.898e27, clue: "Largest gas giant planet in our Solar System." },
+      { name: "Saturn (A Planet in the Sky)", weight: 5.683e26, clue: "Sixth planet from the Sun, famous for its icy ring system." },
+      { name: "Uranus (A Planet in the Sky)", weight: 8.681e25, clue: "Seventh planet from the Sun, an ice giant tilted on its side." },
+      { name: "Neptune (A Planet in the Sky)", weight: 1.024e26, clue: "Eighth and farthest known major planet in the Solar System." },
+      { name: "The Moon (Earth's Natural Satellite)", weight: 7.342e22, clue: "Rocky astronomical body orbiting Earth at 384,400 km." },
+      { name: "The Sun (A Star in the Sky)", weight: 1.989e30, clue: "G-type main-sequence star at the center of our Solar System." },
+      { name: "Sirius A (A Star in the Sky)", weight: 4.018e30, clue: "Brightest star in Earth's night sky, located in Canis Major." },
+      { name: "Betelgeuse (A Star in the Sky)", weight: 3.28e31, clue: "Massive red supergiant star marking the shoulder of Orion." },
+      { name: "Proxima Centauri (A Star in the Sky)", weight: 2.428e29, clue: "Closest known red dwarf star to the Sun (4.24 light-years away)." },
+      { name: "Cygnus X-1 (A Stellar Black Hole)", weight: 4.22e31, clue: "Famous galactic X-ray source and 21.2-solar-mass black hole." },
+      { name: "Sagittarius A* (Supermassive Black Hole)", weight: 8.55e36, clue: "4.3-million-solar-mass black hole at the center of the Milky Way." }
+    ];
+
+    const ABSTRACT_SPECIMEN_POOL = [
+      { name: "10 Years of Unfinished Homework", weight: 4200, clue: "Accumulated academic guilt compressed into metric mass." },
+      { name: "A Monday Morning Alarm", weight: 850, clue: "Pure gravitational resistance experienced at 06:00 AM." },
+      { name: "Unconditional Love", weight: 12000, clue: "Immeasurable emotional density calibrated for Expert scale." },
+      { name: "Existential Dread at 3 AM", weight: 2750, clue: "Late-night overthinking condensed into heavy matter." },
+      { name: "One Unsent Risky Text", weight: 320, clue: "High-tension digital hesitation on the left pan." },
+      { name: "Student Loan Debt", weight: 18500, clue: "Compounding financial gravity over a 20-year horizon." },
+      { name: "Browser History Before Deleting", weight: 9600, clue: "Classified digital footprint weighing heavily on the soul." },
+      { name: "A Group Project You Did Alone", weight: 5400, clue: "The combined deadweight of four unresponsive teammates." }
+    ];
+
+    const ABSTRACT_WEIGHTS = {
+      "love": 1200, "true love": 5000, "unconditional love": 12000, "heartbreak": 2400,
+      "monday": 650, "monday morning": 850, "friday afternoon": 15, "weekend": 5,
+      "homework": 420, "exam stress": 1800, "finals week": 3500, "procrastination": 950,
+      "regret": 1500, "guilt": 1600, "anxiety": 1100, "overthinking": 1350,
+      "existential dread": 2750, "sadness": 750, "anger": 900, "fear": 820,
+      "happiness": 120, "joy": 85, "hope": 60, "peace": 40, "patience": 300,
+      "trust": 500, "karma": 1000, "destiny": 4500, "fate": 4000, "luck": 25,
+      "sleep deprivation": 1400, "jet lag": 600, "boredom": 350, "nostalgia": 480,
+      "ego": 2200, "pride": 1450, "embarrassment": 780, "awkward silence": 640,
+      "wifi lag": 520, "low battery anxiety": 410, "spoilers": 290, "hangover": 980,
+      "student debt": 9250, "taxes": 3200, "adulting": 4800, "bad decisions": 1500,
+      "memories": 260, "memory": 130, "dreams": 45, "dream": 45, "time": 2000,
+      "infinity": 999999, "soul": 0.021, "spirit": 0.021, "mind": 1.4, "thought": 0.05
+    };
+
     const MODIFIERS = [
-      { label: "Hollow", mult: 0.45, badge: "HOLLOW (0.45×)" },
-      { label: "Waterlogged", mult: 1.1, badge: "WATERLOGGED (1.1×)" },
-      { label: "Gold-Plated", mult: 1.35, badge: "GOLD-PLATED (1.35×)" },
-      { label: "Miniaturized", mult: 0.25, badge: "MINIATURIZED (0.25×)" },
-      { label: "Lead-Lined", mult: 1.6, badge: "LEAD-LINED (1.6×)" }
+      { label: "Waterlogged", mult: 1.35, badge: "WATERLOGGED (+35%)" },
+      { label: "Hollowed-Out", mult: 0.45, badge: "HOLLOWED-OUT (-55%)" },
+      { label: "Solid Brass", mult: 2.80, badge: "SOLID BRASS (2.8×)" },
+      { label: "Miniature", mult: 0.15, badge: "MINIATURE (0.15×)" },
+      { label: "Reinforced Steel", mult: 1.85, badge: "STEEL-PLATED (+85%)" }
     ];
 
     // 2. Comprehensive Real-World Physical Object Weight Lexicon & Semantic Estimator
     const OBJECT_WEIGHTS = {
-      // Micro / Office / Stationery / Small Hardware
+      // Micro, Light, Books & Laboratory Equipment
+      "light": 0.0001, "photon": 0.00001, "sunlight": 0.0001, "laser beam": 0.0001,
       "dust": 0.0001, "grain of sand": 0.00005, "grain of rice": 0.00003, "hair": 0.0001,
-      "paperclip": 0.001, "staple": 0.0002, "stamp": 0.0001, "sheet of paper": 0.005, "paper": 0.005,
-      "sticky note": 0.0005, "envelope": 0.007, "playing card": 0.0018, "card": 0.005, "credit card": 0.005,
-      "sim card": 0.0003, "sd card": 0.002, "usb drive": 0.015, "pen": 0.012, "pencil": 0.006,
-      "eraser": 0.015, "sharpener": 0.01, "ruler": 0.03, "scissors": 0.09, "stapler": 0.25,
+      "paperclip": 0.001, "staple": 0.0002, "stamp": 0.0001, "sheet of paper": 0.005,
+      "paper": 0.005, "sticky note": 0.0005, "envelope": 0.007, "playing card": 0.0018,
+      "card": 0.005, "credit card": 0.005, "sim card": 0.0003, "sd card": 0.002,
+      "usb drive": 0.015, "pen": 0.012, "pencil": 0.006, "eraser": 0.015,
+      "sharpener": 0.01, "ruler": 0.03, "scissors": 0.09, "stapler": 0.25,
       "tape": 0.08, "glue": 0.06, "notebook": 0.25, "diary": 0.35, "binder": 0.5,
-      "book": 0.65, "novel": 0.65, "comic": 0.12, "magazine": 0.25, "newspaper": 0.3,
-      "textbook": 1.8, "encyclopedia": 3.2, "dictionary": 2.2, "bible": 1.1, "quran": 1.1,
+      "book": 0.65, "paperback": 0.35, "paperback book": 0.35, "hardcover": 0.85,
+      "hardcover book": 0.85, "novel": 0.65, "comic": 0.12, "manga": 0.18,
+      "magazine": 0.25, "newspaper": 0.3, "textbook": 1.8, "encyclopedia": 3.2,
+      "dictionary": 2.2, "atlas": 2.6, "harry potter book": 0.95, "lord of the rings": 1.4,
+      "bible": 1.1, "quran": 1.1,
+      // Laboratory Equipment
+      "test tube": 0.025, "petri dish": 0.03, "pipette": 0.04, "graduated cylinder": 0.18,
+      "beaker": 0.22, "flask": 0.25, "erlenmeyer flask": 0.25, "bunsen burner": 0.45,
+      "mortar and pestle": 1.1, "lab coat": 0.55, "safety goggles": 0.08,
+      "microscope": 4.8, "electron microscope": 450.0, "centrifuge": 12.5,
+      "oscilloscope": 5.2, "spectrophotometer": 14.0, "telescope": 11.0,
       "coin": 0.005, "penny": 0.0025, "nickel": 0.005, "dime": 0.0023, "quarter": 0.0057,
       "rupee": 0.006, "euro": 0.0075, "banknote": 0.001, "bill": 0.001, "wallet": 0.15,
       "key": 0.015, "keychain": 0.05, "padlock": 0.3, "lock": 0.4, "nail": 0.005,
-      "screw": 0.004, "bolt": 0.03, "nut": 0.01, "washer": 0.003, "button": 0.002,
-      "needle": 0.0005, "pin": 0.0003, "safety pin": 0.001, "rubber band": 0.001, "dice": 0.005,
-      "chess piece": 0.03, "chess board": 1.5, "marble": 0.006, "candle": 0.2, "lighter": 0.02,
-      "matchstick": 0.0002, "matchbox": 0.015, "toothbrush": 0.02, "toothpaste": 0.15, "soap": 0.12,
-      "shampoo": 0.4, "comb": 0.03, "hairbrush": 0.12, "razor": 0.04, "towel": 0.5,
-      "sponge": 0.03, "tissue": 0.002, "toilet paper": 0.22, "eyeglasses": 0.03, "glasses": 0.03,
-      "sunglasses": 0.035, "contact lens": 0.00002, "watch": 0.08, "wristwatch": 0.08, "ring": 0.008,
-      "necklace": 0.03, "bracelet": 0.025, "earring": 0.005, "crown": 1.8,
+      "screw": 0.004, "bolt": 0.02, "nut": 0.01, "washer": 0.005, "marble": 0.006,
+      "dice": 0.005, "die": 0.005, "chess piece": 0.03, "chessboard": 1.2, "rubiks cube": 0.1,
+      "balloon": 0.003, "candle": 0.15, "lighter": 0.02, "matchbox": 0.015, "battery": 0.023,
+      "aa battery": 0.023, "aaa battery": 0.011, "duracell battery": 0.024, "car battery": 18.0,
 
-      // Fruits, Vegetables, Spices & Raw Ingredients
-      "apple": 0.18, "banana": 0.12, "orange": 0.15, "mandarin": 0.09, "tangerine": 0.09,
-      "lemon": 0.1, "lime": 0.07, "grapefruit": 0.35, "grape": 0.005, "strawberry": 0.015,
-      "blueberry": 0.002, "raspberry": 0.004, "blackberry": 0.005, "cherry": 0.008, "peach": 0.15,
-      "plum": 0.07, "apricot": 0.04, "pear": 0.18, "mango": 0.3, "pineapple": 1.5,
-      "watermelon": 7.5, "melon": 2.2, "cantaloupe": 1.8, "papaya": 1.2, "coconut": 1.4,
-      "kiwi": 0.075, "pomegranate": 0.28, "avocado": 0.17, "fig": 0.05, "date": 0.01,
-      "guava": 0.18, "lychee": 0.02, "jackfruit": 10.0, "durian": 3.0, "dragonfruit": 0.4,
-      "potato": 0.2, "sweet potato": 0.25, "tomato": 0.15, "onion": 0.15, "garlic": 0.05,
-      "clove of garlic": 0.005, "ginger": 0.1, "carrot": 0.08, "cucumber": 0.3, "zucchini": 0.25,
-      "eggplant": 0.45, "brinjal": 0.45, "bell pepper": 0.18, "capsicum": 0.18, "chili": 0.015,
-      "jalapeno": 0.02, "broccoli": 0.5, "cauliflower": 0.8, "cabbage": 1.2, "lettuce": 0.45,
-      "spinach": 0.25, "corn": 0.25, "cob of corn": 0.25, "mushroom": 0.02, "pumpkin": 6.5,
-      "squash": 1.5, "radish": 0.1, "beetroot": 0.2, "turnip": 0.25, "pea": 0.001,
-      "bean": 0.001, "almond": 0.0012, "walnut": 0.01, "cashew": 0.0015, "peanut": 0.001,
-      "pistachio": 0.001, "egg": 0.06, "ostrich egg": 1.4, "quail egg": 0.01,
-      "sugar": 1.0, "salt": 1.0, "flour": 1.0, "butter": 0.25, "cheese": 0.4,
-      "honey": 0.5, "oil": 0.92, "olive oil": 0.92, "milk": 1.03, "yogurt": 0.5,
-      "curd": 0.5, "ice cream": 0.6, "chocolate": 0.1, "chocolate bar": 0.1, "candy": 0.01,
+      // Fruits, Vegetables & Groceries
+      "grape": 0.005, "blueberry": 0.002, "strawberry": 0.012, "raspberry": 0.004,
+      "cherry": 0.008, "olive": 0.004, "date": 0.008, "fig": 0.05, "kiwi": 0.075,
+      "lime": 0.065, "lemon": 0.1, "mandarin": 0.09, "tangerine": 0.09, "orange": 0.14,
+      "apple": 0.18, "pear": 0.18, "peach": 0.15, "nectarine": 0.14, "plum": 0.07,
+      "apricot": 0.04, "banana": 0.12, "plantain": 0.22, "mango": 0.3, "guava": 0.16,
+      "pomegranate": 0.28, "avocado": 0.2, "papaya": 1.2, "pineapple": 1.6, "coconut": 1.4,
+      "melon": 2.0, "cantaloupe": 1.8, "honeydew": 2.2, "watermelon": 9.0, "jackfruit": 15.0,
+      "durian": 3.0, "pumpkin": 5.5, "squash": 1.5, "zucchini": 0.25, "cucumber": 0.3,
+      "tomato": 0.12, "cherry tomato": 0.015, "potato": 0.17, "sweet potato": 0.22,
+      "onion": 0.15, "garlic": 0.05, "ginger": 0.08, "carrot": 0.07, "radish": 0.04,
+      "turnip": 0.2, "beetroot": 0.18, "cabbage": 1.2, "cauliflower": 0.9, "broccoli": 0.45,
+      "lettuce": 0.5, "spinach": 0.25, "bell pepper": 0.16, "capsicum": 0.16, "chili": 0.015,
+      "eggplant": 0.35, "brinjal": 0.35, "okra": 0.015, "corn": 0.25, "mushroom": 0.02,
+      "pea": 0.001, "bean": 0.002, "peanut": 0.001, "almond": 0.0012, "walnut": 0.01,
+      "cashew": 0.0015, "pistachio": 0.001, "egg": 0.06, "ostrich egg": 1.5,
 
-      // Prepared Foods, Dishes & Beverages
-      "bread": 0.5, "loaf of bread": 0.5, "slice of bread": 0.03, "toast": 0.03, "baguette": 0.25,
-      "croissant": 0.06, "donut": 0.07, "muffin": 0.11, "cupcake": 0.09, "cookie": 0.025,
-      "biscuit": 0.015, "cake": 1.2, "birthday cake": 2.0, "pie": 1.1, "pancake": 0.08,
-      "waffle": 0.09, "pizza": 0.8, "slice of pizza": 0.12, "burger": 0.25, "cheeseburger": 0.28,
-      "hamburger": 0.25, "hot dog": 0.15, "sandwich": 0.22, "sub": 0.35, "taco": 0.12,
-      "burrito": 0.45, "nachos": 0.35, "french fries": 0.15, "fries": 0.15, "chips": 0.15,
-      "popcorn": 0.1, "sushi": 0.25, "ramen": 0.6, "noodles": 0.45, "pasta": 0.45,
-      "spaghetti": 0.45, "lasagna": 0.5, "steak": 0.35, "sausage": 0.1, "bacon": 0.03,
-      "ham": 2.5, "turkey": 8.0, "roast chicken": 1.4, "fried chicken": 0.15, "chicken wing": 0.06,
-      "chicken curry": 0.45, "curry": 0.45, "biryani": 0.5, "chicken biryani": 0.55,
-      "butter chicken": 0.45, "dal": 0.4, "samosa": 0.08, "dosa": 0.18, "idli": 0.06,
-      "naan": 0.12, "roti": 0.04, "chapati": 0.04, "paratha": 0.1, "rice": 0.3,
-      "bowl of rice": 0.3, "soup": 0.4, "salad": 0.3, "cereal": 0.35, "oatmeal": 0.35,
-      "water": 1.0, "liter of water": 1.0, "gallon of water": 3.785, "water bottle": 0.5,
-      "bottle": 0.6, "soda": 0.38, "can": 0.38, "coke": 0.38, "pepsi": 0.38,
-      "coffee": 0.3, "cup of coffee": 0.3, "tea": 0.25, "cup of tea": 0.25, "juice": 0.35,
-      "beer": 0.5, "wine": 1.2, "wine bottle": 1.2, "whiskey": 1.1, "keg": 73.0,
+      // Prepared Foods, Dishes, Brands & Liquids (1 Liter Density Reference)
+      "chip": 0.002, "lays": 0.052, "pringles": 0.165, "doritos": 0.19,
+      "cracker": 0.005, "oreo": 0.011, "nutella": 0.4, "kitkat": 0.045, "snickers": 0.052,
+      "candy": 0.008, "biscuit": 0.015, "lollipop": 0.015, "ice cream": 0.15,
+      "ice cream cone": 0.12, "pie": 0.9, "apple pie": 1.0, "pizza": 0.8, "pizza slice": 0.12,
+      "dominos pizza": 0.85, "burger": 0.25, "hamburger": 0.25, "cheeseburger": 0.28,
+      "big mac": 0.22, "whopper": 0.29, "kfc bucket": 1.4, "hot dog": 0.14,
+      "sandwich": 0.22, "subway footlong": 0.45, "taco": 0.12, "burrito": 0.45, "nachos": 0.35,
+      "french fries": 0.15, "fries": 0.15, "salad": 0.35, "soup": 0.4, "bowl of soup": 0.4,
+      "stew": 0.45, "curry": 0.45, "chicken curry": 0.45, "butter chicken": 0.5,
+      "paneer": 0.35, "dal": 0.4, "biryani": 0.55, "fried rice": 0.45, "rice": 0.25,
+      "bowl of rice": 0.25, "noodles": 0.35, "maggi": 0.07, "ramen": 0.6, "pasta": 0.38,
+      "spaghetti": 0.38, "lasagna": 0.5, "mac and cheese": 0.4, "sushi": 0.035,
+      "sushi roll": 0.2, "dumpling": 0.03, "momo": 0.03, "samosa": 0.09, "dosa": 0.18,
+      "idli": 0.06, "naan": 0.11, "roti": 0.04, "chapati": 0.04, "paratha": 0.12,
+      "pancake": 0.08, "waffle": 0.09, "omelette": 0.18, "steak": 0.3, "sausage": 0.08,
+      "bacon": 0.02, "chicken wing": 0.04, "roast chicken": 1.4, "turkey": 7.5, "ham": 4.5,
+      "fish fillet": 0.2, "shrimp": 0.015, "lobster": 0.9, "crab": 0.7, "cheese": 0.25,
+      "butter": 0.25, "yogurt": 0.17, "jam": 0.4, "peanut butter": 0.45, "ketchup": 0.55,
+      "heinz ketchup": 0.57, "sugar": 1.0, "salt": 1.0, "flour": 1.0, "cereal": 0.4,
+      "oatmeal": 0.3, "popcorn": 0.1,
+      // Liquids (per standard 1L / standard serving)
+      "liquid nitrogen": 0.808, "gasoline": 0.74, "petrol": 0.74, "diesel": 0.85,
+      "kerosene": 0.81, "alcohol": 0.789, "ethanol": 0.789, "cooking oil": 0.92,
+      "olive oil": 0.915, "water": 1.0, "bottle of water": 0.52, "water bottle": 0.52,
+      "soda": 0.37, "soda can": 0.37, "can": 0.37, "coca cola": 0.37, "pepsi": 0.37,
+      "red bull": 0.27, "monster energy": 0.52, "juice": 1.05, "milk": 1.03,
+      "coffee": 0.35, "cup of coffee": 0.35, "starbucks coffee": 0.48, "tea": 0.32,
+      "cup of tea": 0.32, "beer": 0.5, "beer bottle": 0.55, "wine": 1.2, "wine bottle": 1.2,
+      "whiskey": 1.3, "champagne": 1.6, "vinegar": 1.01, "seawater": 1.025,
+      "blood": 1.06, "syrup": 1.37, "maple syrup": 1.37, "honey": 1.42,
+      "glycerin": 1.26, "sulfuric acid": 1.84, "lava": 3.1, "magma": 2.9,
+      "liquid mercury": 13.53, "mercury liquid": 13.53,
 
-      // Kitchen & Household Items
-      "cup": 0.25, "mug": 0.35, "glass": 0.3, "wine glass": 0.18, "plate": 0.5,
-      "bowl": 0.4, "spoon": 0.04, "fork": 0.04, "knife": 0.08, "chef knife": 0.22,
-      "chopsticks": 0.02, "pan": 1.2, "frying pan": 1.4, "skillet": 2.5, "cast iron skillet": 3.5,
-      "pot": 1.8, "pressure cooker": 3.2, "kettle": 1.1, "teapot": 0.8, "cutting board": 1.0,
-      "rolling pin": 0.5, "blender": 3.0, "toaster": 1.8, "coffee maker": 3.5, "microwave": 15.0,
-      "air fryer": 5.5, "rice cooker": 2.8, "mixer": 4.5, "trash can": 2.5, "bucket": 1.2,
-      "mop": 0.9, "broom": 0.8, "vacuum": 6.5, "vacuum cleaner": 6.5, "iron": 1.4,
-      "ironing board": 5.0, "hangers": 0.1, "hanger": 0.1, "umbrella": 0.45, "flashlight": 0.3,
-      "torch": 0.3, "battery": 0.024, "aa battery": 0.024, "car battery": 18.0, "lightbulb": 0.05,
-      "lamp": 2.5, "chandelier": 18.0, "mirror": 4.0, "painting": 3.5, "clock": 1.2,
-      "wall clock": 1.2, "grandfather clock": 78.0, "vase": 1.5, "flower pot": 2.5, "pillow": 0.8,
-      "cushion": 0.6, "blanket": 1.8, "quilt": 2.5, "bedsheet": 0.9, "curtain": 2.2,
-      "rug": 8.0, "carpet": 15.0,
+      // Kitchenware & Household Items
+      "spoon": 0.035, "fork": 0.04, "knife": 0.08, "butter knife": 0.045, "chef knife": 0.22,
+      "chopsticks": 0.02, "plate": 0.45, "bowl": 0.35, "cup": 0.22, "mug": 0.32,
+      "stanley cup": 0.65, "yeti tumbler": 0.54, "glass": 0.25, "wine glass": 0.18,
+      "teapot": 0.85, "kettle": 1.1, "electric kettle": 1.2, "pan": 1.3, "frying pan": 1.3,
+      "skillet": 2.4, "cast iron skillet": 3.2, "pot": 1.8, "instant pot": 5.4,
+      "pressure cooker": 3.5, "cutting board": 0.9, "rolling pin": 0.45, "whisk": 0.08,
+      "spatula": 0.09, "ladle": 0.12, "grater": 0.25, "colander": 0.4, "tray": 0.5,
+      "toaster": 1.6, "blender": 3.0, "mixer": 4.2, "kitchenaid mixer": 11.8,
+      "food processor": 4.5, "coffee maker": 3.2, "nespresso": 4.1, "espresso machine": 9.5,
+      "microwave": 14.5, "air fryer": 4.8, "rice cooker": 2.6,
+      "oven": 65.0, "stove": 70.0, "dishwasher": 45.0, "fridge": 95.0, "refrigerator": 95.0,
+      "freezer": 80.0, "washing machine": 72.0, "dryer": 55.0, "vacuum": 5.5,
+      "vacuum cleaner": 5.5, "dyson vacuum": 2.9, "roomba": 3.4, "iron": 1.3,
+      "ironing board": 4.5, "broom": 0.7, "mop": 0.8, "bucket": 0.9, "trash can": 2.5,
+      "bin": 2.5, "sponge": 0.02, "soap": 0.12, "shampoo": 0.45, "toothpaste": 0.14,
+      "toothbrush": 0.02, "electric toothbrush": 0.13, "comb": 0.03, "hairbrush": 0.12,
+      "hair dryer": 0.55, "dyson supersonic": 0.66, "towel": 0.45, "bath towel": 0.6,
+      "toilet paper": 0.22, "tissue box": 0.25, "mirror": 3.5, "hand mirror": 0.25,
+      "clock": 0.8, "wall clock": 1.1, "alarm clock": 0.3, "lamp": 2.2, "desk lamp": 1.4,
+      "lightbulb": 0.04, "flashlight": 0.25, "candle holder": 0.4, "vase": 1.2,
+      "flower pot": 1.8, "picture frame": 0.6, "hanger": 0.08, "clothes hanger": 0.08,
+      "umbrella": 0.42, "key ring": 0.04,
 
-      // Clothing, Footwear & Bags
-      "sock": 0.03, "socks": 0.06, "underwear": 0.05, "t-shirt": 0.18, "shirt": 0.25,
-      "blouse": 0.2, "sweater": 0.5, "hoodie": 0.65, "jacket": 0.9, "coat": 1.5,
-      "winter coat": 2.2, "leather jacket": 2.4, "suit": 1.6, "dress": 0.5, "wedding dress": 3.5,
-      "saree": 0.6, "jeans": 0.65, "pants": 0.5, "trousers": 0.5, "shorts": 0.25,
-      "skirt": 0.3, "hat": 0.12, "cap": 0.1, "helmet": 1.4, "scarf": 0.15,
-      "tie": 0.05, "belt": 0.2, "glove": 0.06, "gloves": 0.12, "shoe": 0.45,
-      "shoes": 0.9, "sneaker": 0.4, "sneakers": 0.8, "boot": 0.8, "boots": 1.6,
-      "sandal": 0.25, "slipper": 0.15, "high heel": 0.35, "bag": 2.0, "handbag": 0.8,
-      "purse": 0.5, "backpack": 4.5, "school bag": 5.0, "briefcase": 2.5, "suitcase": 23.0,
-      "luggage": 23.0, "duffel bag": 4.0,
+      // Clothing, Footwear & Fashion Brands
+      "sock": 0.03, "socks": 0.06, "underwear": 0.06, "bra": 0.08, "t-shirt": 0.16,
+      "shirt": 0.22, "blouse": 0.18, "sweater": 0.45, "hoodie": 0.6, "sweatshirt": 0.55,
+      "jacket": 0.85, "coat": 1.5, "winter coat": 1.8, "suit": 1.4, "dress": 0.45,
+      "saree": 0.65, "kurta": 0.25, "shorts": 0.25, "jeans": 0.65, "levis jeans": 0.68,
+      "pants": 0.5, "trousers": 0.5, "skirt": 0.3, "tie": 0.05, "scarf": 0.15,
+      "gloves": 0.1, "hat": 0.12, "cap": 0.09, "baseball cap": 0.09, "beanie": 0.08,
+      "helmet": 1.4, "motorcycle helmet": 1.5, "bicycle helmet": 0.28, "belt": 0.2,
+      "shoe": 0.4, "shoes": 0.8, "sneaker": 0.38, "sneakers": 0.76,
+      "nike air force 1": 0.88, "adidas ultraboost": 0.62, "crocs": 0.34,
+      "boot": 0.75, "boots": 1.5, "timberland boots": 1.65, "sandal": 0.2, "sandals": 0.4,
+      "slipper": 0.15, "slippers": 0.3, "high heels": 0.55, "glasses": 0.03,
+      "eyeglasses": 0.03, "sunglasses": 0.028, "ray-ban": 0.031, "watch": 0.08,
+      "wristwatch": 0.08, "rolex": 0.155, "casio": 0.052, "g-shock": 0.072,
+      "apple watch": 0.038, "smartwatch": 0.045, "ring": 0.008, "necklace": 0.03,
+      "bracelet": 0.025, "earring": 0.004, "backpack": 0.85, "school bag": 1.1,
+      "handbag": 0.65, "gucci bag": 0.72, "louis vuitton bag": 0.85, "purse": 0.45,
+      "briefcase": 1.8, "suitcase": 4.2, "samsonite suitcase": 3.8, "luggage": 4.5,
 
-      // Furniture & Major Appliances
-      "chair": 7.0, "dining chair": 7.5, "office chair": 16.0, "armchair": 28.0, "recliner": 45.0,
-      "stool": 3.5, "bench": 22.0, "sofa": 75.0, "couch": 75.0, "sectional sofa": 140.0,
-      "table": 25.0, "coffee table": 18.0, "dining table": 55.0, "desk": 35.0, "office desk": 40.0,
-      "bookshelf": 32.0, "cabinet": 40.0, "wardrobe": 85.0, "closet": 90.0, "dresser": 55.0,
-      "nightstand": 15.0, "mattress": 38.0, "king mattress": 55.0, "bed": 65.0, "bunk bed": 80.0,
-      "crib": 25.0, "bathtub": 140.0, "toilet": 40.0, "sink": 22.0, "door": 28.0,
-      "window": 20.0, "refrigerator": 120.0, "fridge": 120.0, "freezer": 85.0, "washing machine": 80.0,
-      "dryer": 60.0, "dishwasher": 55.0, "oven": 75.0, "stove": 65.0, "air conditioner": 38.0,
-      "ac": 38.0, "heater": 8.0, "fan": 4.5, "ceiling fan": 6.5, "water heater": 45.0,
-      "vending machine": 310.0, "atm": 450.0, "safe": 180.0, "bank vault": 900.0,
+      // Furniture & Home Decor
+      "pillow": 0.7, "cushion": 0.5, "blanket": 1.6, "duvet": 2.4, "bedsheet": 0.8,
+      "mattress": 28.0, "single mattress": 18.0, "king mattress": 42.0, "bed": 55.0,
+      "bed frame": 35.0, "crib": 22.0, "chair": 6.5, "wooden chair": 7.0,
+      "plastic chair": 2.8, "office chair": 15.0, "herman miller aeron": 19.0,
+      "gaming chair": 21.0, "secretlab chair": 34.5, "armchair": 28.0,
+      "recliner": 42.0, "stool": 3.5, "bar stool": 6.0, "bench": 18.0, "sofa": 68.0,
+      "couch": 68.0, "sectional sofa": 135.0, "futon": 35.0, "bean bag": 4.5,
+      "table": 22.0, "coffee table": 16.0, "side table": 8.0, "dining table": 45.0,
+      "desk": 32.0, "standing desk": 44.0, "bookshelf": 26.0, "ikea billy bookcase": 24.5,
+      "bookcase": 28.0, "wardrobe": 85.0, "closet": 85.0, "dresser": 52.0, "cabinet": 34.0,
+      "nightstand": 14.0, "tv stand": 24.0, "rug": 6.5, "carpet": 12.0, "curtain": 1.8,
+      "door": 24.0, "wooden door": 26.0, "window": 18.0, "bathtub": 110.0, "toilet": 38.0,
+      "sink": 16.0, "radiator": 28.0, "ceiling fan": 6.5, "fan": 3.8, "air conditioner": 34.0,
+      "heater": 5.5,
 
-      // Electronics, Computers & Media
-      "smartphone": 0.2, "phone": 0.2, "iphone": 0.2, "android": 0.2, "mobile": 0.2,
-      "tablet": 0.48, "ipad": 0.48, "kindle": 0.18, "e-reader": 0.18, "laptop": 1.6,
-      "macbook": 1.6, "chromebook": 1.3, "gaming laptop": 2.5, "computer": 10.0, "pc": 10.0,
-      "desktop": 10.0, "monitor": 5.5, "keyboard": 0.8, "mouse": 0.1, "webcam": 0.12,
-      "printer": 8.5, "scanner": 4.0, "router": 0.5, "modem": 0.4, "hard drive": 0.6,
-      "ssd": 0.05, "gpu": 1.4, "graphics card": 1.4, "motherboard": 1.0, "cpu": 0.05,
-      "ram": 0.03, "server": 22.0, "television": 18.0, "tv": 18.0, "projector": 3.2,
-      "camera": 0.7, "dslr": 0.9, "lens": 0.6, "tripod": 1.8, "drone": 0.9,
-      "headphones": 0.28, "earbuds": 0.05, "airpods": 0.045, "speaker": 5.0, "subwoofer": 14.0,
-      "microphone": 0.4, "radio": 1.5, "walkie talkie": 0.3, "remote": 0.1, "controller": 0.25,
-      "playstation": 4.5, "ps5": 4.5, "xbox": 4.4, "nintendo switch": 0.4, "arcade cabinet": 135.0,
-      "charger": 0.12, "power bank": 0.35, "cable": 0.1, "extension cord": 0.8,
+      // Phones, Computers, Consoles & Tech Brands
+      "smartphone": 0.19, "phone": 0.19, "mobile": 0.19, "cellphone": 0.19,
+      "iphone": 0.19, "iphone 15": 0.171, "iphone 15 pro": 0.187, "iphone 15 pro max": 0.221,
+      "iphone 16": 0.17, "iphone 16 plus": 0.199, "iphone 16 pro": 0.199, "iphone 16 pro max": 0.227,
+      "iphone 17": 0.172, "iphone 17 pro": 0.201, "iphone 17 pro max": 0.229,
+      "samsung galaxy": 0.195, "galaxy s24": 0.167, "galaxy s24 ultra": 0.232,
+      "galaxy s25": 0.162, "galaxy s25 plus": 0.19, "galaxy s25 ultra": 0.218,
+      "samsung galaxy s25 ultra": 0.218, "galaxy z fold 6": 0.239, "galaxy z flip 6": 0.187,
+      "pixel": 0.195, "google pixel": 0.195, "google pixel 9": 0.198, "google pixel 9 pro": 0.199,
+      "google pixel 9 pro xl": 0.221, "google pixel 10": 0.195, "google pixel 10 pro": 0.202,
+      "oneplus": 0.205, "oneplus 12": 0.22, "oneplus 13": 0.213,
+      "xiaomi": 0.2, "xiaomi 14 ultra": 0.219, "xiaomi 15 pro": 0.213,
+      "oppo": 0.192, "oppo find x8 pro": 0.215, "vivo": 0.195, "vivo x200 pro": 0.223,
+      "motorola": 0.188, "nothing phone": 0.201, "nothing phone 2": 0.201, "huawei": 0.205,
+      "nokia 3310": 0.133, "flip phone": 0.11,
+      "tablet": 0.48, "ipad": 0.462, "ipad air": 0.462, "ipad pro 11": 0.444, "ipad pro 13": 0.579,
+      "kindle": 0.174, "e-reader": 0.18,
+      "laptop": 1.6, "macbook": 1.4, "macbook air": 1.24, "macbook air m3 13-inch": 1.24,
+      "macbook air m4 13-inch": 1.24, "macbook air m4 15-inch": 1.51,
+      "macbook pro": 1.6, "macbook pro m4 14-inch": 1.55, "macbook pro m4 16-inch": 2.14,
+      "thinkpad": 1.38, "dell xps": 1.27, "asus rog": 2.4, "razer blade": 2.01,
+      "chromebook": 1.3, "gaming laptop": 2.5,
+      "desktop": 9.5, "pc": 9.5, "computer": 9.5, "gaming pc": 13.5, "imac": 4.48, "mac mini": 0.67,
+      "monitor": 4.8, "television": 14.0, "tv": 14.0, "smart tv": 15.5,
+      "keyboard": 0.75, "mechanical keyboard": 1.1, "logitech mouse": 0.085,
+      "mouse": 0.095, "computer mouse": 0.095,
+      "mousepad": 0.2, "webcam": 0.12, "microphone": 0.45, "headphones": 0.26,
+      "sony wh-1000xm5": 0.25, "airpods max": 0.385, "airpods": 0.045, "earbuds": 0.05,
+      "speaker": 1.2, "jbl flip": 0.55, "bose speaker": 0.68, "bluetooth speaker": 0.65,
+      "soundbar": 3.4, "subwoofer": 9.5, "radio": 1.4, "router": 0.45, "modem": 0.35,
+      "hard drive": 0.22, "hdd": 0.45, "ssd": 0.05, "nvidia rtx 4090": 2.18, "gpu": 1.4,
+      "graphics card": 1.4, "cpu": 0.04, "motherboard": 0.95, "ram": 0.035,
+      "power supply": 1.8, "server": 18.0, "printer": 6.8, "3d printer": 9.5,
+      "scanner": 2.8, "projector": 2.9, "camera": 0.65, "canon eos": 0.74, "sony a7": 0.65,
+      "nikon": 0.76, "dslr": 0.85, "camera lens": 0.55, "tripod": 1.4, "gopro": 0.15,
+      "drone": 0.6, "dji mavic 3": 0.895, "dji mini 4 pro": 0.249,
+      "game controller": 0.26, "controller": 0.26, "joystick": 0.45, "console": 3.5,
+      "playstation": 3.9, "ps5": 3.9, "playstation 5": 4.5, "playstation 5 slim": 3.2, "ps5 pro": 3.1,
+      "xbox": 4.45, "xbox series x": 4.45, "xbox series s": 1.93,
+      "nintendo switch": 0.398, "nintendo switch oled": 0.42, "nintendo switch 2": 0.46,
+      "steam deck": 0.669, "vr headset": 0.51, "meta quest 3": 0.515, "apple vision pro": 0.625,
+      "calculator": 0.12, "charger": 0.11, "power bank": 0.24, "extension cord": 0.6,
+      "remote": 0.11, "tv remote": 0.11,
 
-      // Musical Instruments
-      "flute": 0.4, "piccolo": 0.15, "clarinet": 0.8, "oboe": 0.7, "saxophone": 3.0,
-      "trumpet": 1.2, "trombone": 2.2, "french horn": 2.5, "tuba": 12.0, "harmonica": 0.1,
-      "violin": 0.45, "viola": 0.6, "cello": 3.2, "double bass": 11.0, "guitar": 3.5,
-      "acoustic guitar": 2.2, "electric guitar": 4.0, "bass guitar": 4.2, "ukulele": 0.5,
-      "banjo": 4.5, "mandolin": 1.1, "harp": 36.0, "sitar": 4.5, "tabla": 5.0,
-      "drum": 6.0, "snare drum": 4.5, "drum set": 45.0, "cymbal": 2.2, "tambourine": 0.4,
-      "accordion": 10.0, "piano": 250.0, "upright piano": 220.0, "grand piano": 480.0,
-      "synthesizer": 12.0, "organ": 180.0,
+      // Musical Instruments & Brands
+      "harmonica": 0.08, "flute": 0.42, "recorder": 0.1, "clarinet": 0.8, "oboe": 0.75,
+      "saxophone": 2.6, "trumpet": 1.15, "trombone": 1.7, "french horn": 2.5, "tuba": 11.5,
+      "violin": 0.45, "stradivarius": 0.42, "viola": 0.65, "cello": 3.2, "double bass": 10.5,
+      "harp": 36.0, "ukulele": 0.55, "banjo": 3.4, "mandolin": 1.1, "sitar": 4.5,
+      "guitar": 2.2, "acoustic guitar": 2.1, "electric guitar": 3.6, "fender stratocaster": 3.6,
+      "gibson les paul": 4.3, "bass guitar": 4.1, "amplifier": 14.0, "marshall amp": 16.5,
+      "piano": 240.0, "upright piano": 210.0, "grand piano": 420.0, "steinway piano": 480.0,
+      "electric keyboard": 6.5, "synthesizer": 8.5, "accordion": 9.8, "drum": 4.5,
+      "snare drum": 3.8, "bass drum": 11.0, "drum kit": 38.0, "cymbal": 2.2,
+      "tambourine": 0.35, "tabla": 5.5, "xylophone": 12.0,
 
       // Sports, Fitness & Recreation
-      "golf ball": 0.046, "ping pong ball": 0.0027, "table tennis ball": 0.0027, "tennis ball": 0.058,
-      "squash ball": 0.024, "baseball": 0.145, "cricket ball": 0.16, "softball": 0.19,
-      "hockey puck": 0.17, "shuttlecock": 0.005, "football": 0.42, "soccer ball": 0.43,
-      "volleyball": 0.27, "basketball": 0.62, "rugby ball": 0.44, "bowling ball": 7.2,
-      "bowling pin": 1.6, "tennis racket": 0.31, "badminton racket": 0.09, "cricket bat": 1.2,
-      "baseball bat": 0.95, "hockey stick": 0.55, "golf club": 0.4, "golf bag": 14.0,
-      "dumbbell": 10.0, "kettlebell": 16.0, "barbell": 20.0, "weight plate": 20.0,
-      "treadmill": 95.0, "exercise bike": 42.0, "yoga mat": 1.2, "punching bag": 45.0,
-      "skateboard": 2.8, "longboard": 3.8, "roller skates": 2.5, "ice skates": 1.8,
-      "surfboard": 4.5, "snowboard": 3.2, "ski": 2.0, "skis": 4.0, "kayak": 22.0,
-      "canoe": 32.0, "paddle": 0.9, "tent": 4.5, "sleeping bag": 1.6, "fishing rod": 0.4,
+      "ping pong ball": 0.0027, "table tennis ball": 0.0027, "shuttlecock": 0.005,
+      "yonex shuttlecock": 0.005, "golf ball": 0.046, "titleist golf ball": 0.0459,
+      "squash ball": 0.024, "tennis ball": 0.058, "pickleball": 0.026,
+      "baseball": 0.145, "cricket ball": 0.16, "kookaburra ball": 0.156, "softball": 0.185,
+      "hockey puck": 0.17, "lacrosse ball": 0.145, "billiard ball": 0.17, "pool ball": 0.17,
+      "volleyball": 0.27, "handball": 0.45, "soccer ball": 0.43, "football": 0.43,
+      "fifa size 5 football": 0.43, "american football": 0.41, "rugby ball": 0.43,
+      "basketball": 0.62, "nba basketball": 0.624, "spalding basketball": 0.62,
+      "bowling ball": 6.8, "medicine ball": 5.0, "badminton racket": 0.088,
+      "yonex racket": 0.085, "tennis racket": 0.31, "wilson tennis racket": 0.305,
+      "table tennis paddle": 0.17, "squash racket": 0.14, "golf club": 0.38,
+      "baseball bat": 0.9, "cricket bat": 1.2, "mrf cricket bat": 1.18, "hockey stick": 0.6,
+      "pool cue": 0.54, "boxing glove": 0.34, "punching bag": 35.0, "skateboard": 2.5,
+      "longboard": 3.6, "roller skates": 2.8, "ice skates": 2.2, "surfboard": 3.8,
+      "snowboard": 3.2, "skis": 3.6, "kayak": 22.0, "canoe": 32.0, "paddle": 0.9,
+      "tent": 3.4, "sleeping bag": 1.3, "yoga mat": 1.1, "jump rope": 0.2,
+      "frisbee": 0.175, "boomerang": 0.12, "kite": 0.25, "fishing rod": 0.35,
+      "dumbbell": 5.0, "kettlebell": 12.0, "barbell": 20.0, "weight plate": 10.0,
+      "treadmill": 95.0, "peloton bike": 61.0, "exercise bike": 38.0,
+      "chess set": 1.4, "board game": 1.2, "monopoly": 1.1, "lego brick": 0.0025,
+      "hot wheels": 0.035, "barbie": 0.18, "action figure": 0.12, "doll": 0.35, "teddy bear": 0.45,
 
-      // Tools, Construction & Materials
-      "hammer": 0.7, "sledgehammer": 4.5, "screwdriver": 0.15, "wrench": 0.4, "spanner": 0.4,
-      "pliers": 0.25, "saw": 0.8, "chainsaw": 5.5, "drill": 1.8, "power drill": 1.8,
-      "axe": 1.8, "hatchet": 0.9, "shovel": 2.2, "spade": 2.2, "rake": 1.5,
-      "hoe": 1.6, "pickaxe": 3.2, "crowbar": 2.5, "chisel": 0.25, "level": 0.6,
-      "tape measure": 0.3, "toolbox": 12.0, "ladder": 11.0, "wheelbarrow": 18.0,
-      "lawnmower": 28.0, "generator": 45.0, "anvil": 92.0, "brick": 2.25, "cinder block": 16.0,
-      "tile": 1.5, "plank": 6.0, "wood": 5.0, "log": 25.0, "firewood": 3.0,
-      "branch": 2.0, "stick": 0.3, "leaf": 0.001, "flower": 0.02, "rose": 0.03,
-      "grass": 0.001, "bush": 15.0, "tree": 1200.0, "oak tree": 4000.0, "palm tree": 1500.0,
-      "pine tree": 1800.0, "bonsai": 3.5, "cactus": 12.0, "pebble": 0.05, "stone": 1.5,
-      "rock": 5.0, "boulder": 800.0, "sand": 1.0, "soil": 1.0, "mud": 1.2,
-      "clay": 1.5, "cement": 25.0, "bag of cement": 25.0, "concrete": 2400.0, "glass": 2.5,
-      "steel": 7.85, "iron": 7.87, "copper": 8.96, "aluminum": 2.7, "lead": 11.34,
-      "gold": 19.3, "gold bar": 12.4, "silver": 10.49, "silver bar": 1.0, "platinum": 21.45,
-      "titanium": 4.5, "diamond": 0.0005, "ruby": 0.001, "emerald": 0.001, "sapphire": 0.001,
-      "pearl": 0.002, "crystal": 0.5, "coal": 1.0, "charcoal": 0.5, "ice": 0.92,
-      "ice cube": 0.02, "snowball": 0.25, "snowman": 120.0,
+      // Tools, Hardware & Construction Materials
+      "hammer": 0.65, "sledgehammer": 4.5, "mallet": 0.5, "screwdriver": 0.12,
+      "wrench": 0.35, "spanner": 0.35, "pliers": 0.22, "saw": 0.75, "handsaw": 0.75,
+      "chainsaw": 5.8, "stihl chainsaw": 5.6, "drill": 1.8, "bosch drill": 1.7,
+      "dewalt drill": 1.8, "power drill": 1.8, "angle grinder": 2.4,
+      "tape measure": 0.25, "level": 0.6, "spirit level": 0.6, "chisel": 0.2, "file": 0.25,
+      "axe": 1.8, "hatchet": 0.9, "shovel": 2.1, "spade": 2.2, "rake": 1.4, "hoe": 1.5,
+      "pickaxe": 3.2, "crowbar": 2.0, "wheelbarrow": 18.0, "ladder": 9.5, "step ladder": 6.5,
+      "toolbox": 6.0, "wrench set": 2.5, "soldering iron": 0.18, "multimeter": 0.3,
+      "brick": 2.2, "cinder block": 16.0, "concrete block": 16.0, "tile": 1.5,
+      "plank": 4.5, "wooden plank": 4.5, "log": 25.0, "firewood": 3.0, "pipe": 3.5,
+      "steel pipe": 6.0, "pvc pipe": 1.5, "rope": 1.2, "chain": 4.5, "wire": 0.3,
+      "bag of cement": 50.0, "cement": 50.0, "sandbag": 20.0, "rock": 1.5, "stone": 1.2,
+      "pebble": 0.03, "boulder": 650.0, "gold bar": 12.4, "silver bar": 31.1, "anvil": 75.0,
+      "manhole cover": 55.0, "fire hydrant": 85.0, "traffic cone": 3.2, "stop sign": 8.5,
+      "mailbox": 6.0, "parking meter": 24.0, "vending machine": 310.0, "atm": 450.0,
+      "safe": 140.0, "tire": 10.5, "michelin tire": 10.8, "car tire": 10.5, "wheel": 18.0,
+      "engine": 165.0, "car engine": 165.0, "generator": 45.0, "solar panel": 20.0,
+      "wind turbine": 160000.0,
 
-      // Humans & Body Parts
-      "baby": 3.5, "newborn": 3.4, "infant": 7.0, "toddler": 13.0, "child": 30.0,
-      "kid": 30.0, "boy": 40.0, "girl": 38.0, "teenager": 58.0, "human": 75.0,
-      "person": 75.0, "adult": 75.0, "man": 82.0, "woman": 68.0, "bodybuilder": 105.0,
-      "sumo wrestler": 165.0, "astronaut": 150.0, "knight": 110.0, "skeleton": 10.5,
-      "skull": 1.1, "brain": 1.4, "heart": 0.3, "tooth": 0.002,
+      // Humans & Professions
+      "baby": 3.5, "newborn": 3.4, "toddler": 13.0, "child": 26.0, "kid": 26.0,
+      "teenager": 55.0, "adult": 72.0, "human": 72.0, "person": 72.0, "man": 78.0,
+      "woman": 65.0, "athlete": 76.0, "bodybuilder": 98.0, "sumo wrestler": 165.0,
+      "astronaut": 80.0, "astronaut in spacesuit": 165.0, "skeleton": 10.5, "human brain": 1.35,
+      "human heart": 0.31,
 
-      // Insects, Arachnids & Small Critters
-      "ant": 0.000003, "mosquito": 0.0000025, "fly": 0.000012, "bee": 0.0001, "honeybee": 0.0001,
-      "wasp": 0.00015, "butterfly": 0.0005, "moth": 0.0004, "dragonfly": 0.001, "ladybug": 0.00002,
-      "beetle": 0.002, "cockroach": 0.003, "grasshopper": 0.002, "cricket": 0.001, "spider": 0.005,
-      "tarantula": 0.085, "scorpion": 0.03, "centipede": 0.01, "worm": 0.004, "earthworm": 0.004,
-      "snail": 0.025, "slug": 0.015, "caterpillar": 0.005,
+      // Insects, Arachnids & Invertebrates
+      "ant": 0.000003, "mosquito": 0.0000025, "fly": 0.000012, "housefly": 0.000012,
+      "bee": 0.0001, "honeybee": 0.0001, "wasp": 0.00015, "hornet": 0.0005,
+      "butterfly": 0.0005, "moth": 0.0004, "ladybug": 0.00002, "beetle": 0.002,
+      "goliath beetle": 0.08, "cockroach": 0.003, "grasshopper": 0.002, "cricket": 0.001,
+      "dragonfly": 0.0012, "mantis": 0.005, "praying mantis": 0.005, "caterpillar": 0.004,
+      "worm": 0.004, "earthworm": 0.004, "snail": 0.025, "slug": 0.015, "spider": 0.005,
+      "tarantula": 0.085, "scorpion": 0.03, "centipede": 0.015,
 
       // Birds
-      "hummingbird": 0.004, "sparrow": 0.03, "finch": 0.02, "canary": 0.02, "robin": 0.075,
-      "blue jay": 0.085, "cardinal": 0.045, "woodpecker": 0.1, "parakeet": 0.035, "budgie": 0.035,
-      "cockatiel": 0.09, "parrot": 0.5, "macaw": 1.1, "cockatoo": 0.7, "pigeon": 0.35,
-      "dove": 0.17, "crow": 0.5, "raven": 1.2, "magpie": 0.22, "seagull": 0.8,
-      "pelican": 7.0, "puffin": 0.4, "toucan": 0.6, "kingfisher": 0.04, "owl": 1.5,
-      "barn owl": 0.5, "snowy owl": 2.0, "hawk": 1.1, "falcon": 1.0, "peregrine falcon": 0.9,
-      "eagle": 4.5, "bald eagle": 4.8, "golden eagle": 5.0, "vulture": 7.5, "condor": 11.0,
-      "chicken": 2.2, "hen": 2.0, "rooster": 3.0, "duck": 1.4, "goose": 4.5,
-      "swan": 11.0, "flamingo": 2.8, "stork": 3.5, "heron": 2.2, "crane": 5.5,
-      "peacock": 4.8, "pheasant": 1.2, "quail": 0.15, "kiwi bird": 2.5, "penguin": 15.0,
-      "emperor penguin": 35.0, "emu": 40.0, "cassowary": 50.0, "ostrich": 115.0,
+      "hummingbird": 0.004, "sparrow": 0.028, "finch": 0.02, "canary": 0.022,
+      "robin": 0.075, "blue jay": 0.085, "cardinal": 0.045, "woodpecker": 0.09,
+      "kingfisher": 0.04, "swallow": 0.02, "pigeon": 0.35, "dove": 0.25, "crow": 0.5,
+      "raven": 1.2, "magpie": 0.22, "seagull": 0.8, "parrot": 0.4, "budgie": 0.035,
+      "cockatoo": 0.65, "macaw": 1.1, "owl": 1.4, "barn owl": 0.5, "snowy owl": 2.0,
+      "hawk": 1.1, "falcon": 0.9, "peregrine falcon": 0.95, "eagle": 4.5, "bald eagle": 4.8,
+      "golden eagle": 5.2, "vulture": 7.5, "condor": 11.5, "pelican": 6.5, "stork": 3.5,
+      "heron": 2.1, "flamingo": 2.8, "swan": 11.0, "goose": 4.5, "duck": 1.2,
+      "chicken": 2.2, "rooster": 2.8, "hen": 2.0, "peacock": 4.8, "pheasant": 1.3,
+      "turkey bird": 8.0, "penguin": 25.0, "emperor penguin": 32.0, "kiwi bird": 2.4,
+      "emu": 38.0, "cassowary": 48.0, "ostrich": 115.0,
 
-      // Mammals (Pets, Farm & Wild)
-      "mouse": 0.025, "hamster": 0.12, "gerbil": 0.08, "rat": 0.35, "guinea pig": 1.0,
-      "chinchilla": 0.6, "ferret": 1.2, "rabbit": 2.2, "bunny": 1.8, "hare": 3.8,
-      "squirrel": 0.5, "chipmunk": 0.1, "hedgehog": 0.8, "porcupine": 12.0, "mole": 0.1,
-      "bat": 0.03, "fruit bat": 1.0, "flying fox": 1.2, "cat": 4.5, "kitten": 1.2,
-      "maine coon": 9.5, "dog": 22.0, "puppy": 4.0, "chihuahua": 2.2, "pug": 7.5,
-      "beagle": 11.0, "bulldog": 23.0, "poodle": 20.0, "labrador": 30.0, "golden retriever": 32.0,
-      "husky": 24.0, "german shepherd": 35.0, "rottweiler": 48.0, "great dane": 65.0,
-      "fox": 6.5, "red fox": 6.5, "arctic fox": 4.5, "fennec fox": 1.3, "raccoon": 7.5,
-      "skunk": 3.2, "opossum": 3.5, "badger": 11.0, "honey badger": 12.0, "wolverine": 16.0,
-      "otter": 9.0, "sea otter": 30.0, "beaver": 20.0, "platypus": 1.7, "echidna": 4.5,
-      "koala": 9.0, "wombat": 28.0, "kangaroo": 60.0, "wallaby": 15.0, "tasmanian devil": 8.5,
-      "sloth": 5.5, "armadillo": 6.0, "anteater": 35.0, "lemur": 2.5, "monkey": 8.0,
-      "macaque": 9.0, "baboon": 25.0, "gibbon": 7.0, "chimpanzee": 48.0, "bonobo": 40.0,
-      "orangutan": 65.0, "gorilla": 160.0, "silverback gorilla": 180.0, "goat": 45.0,
-      "sheep": 65.0, "lamb": 15.0, "pig": 120.0, "piglet": 6.0, "wild boar": 100.0,
-      "warthog": 80.0, "deer": 80.0, "fawn": 15.0, "reindeer": 120.0, "caribou": 130.0,
-      "elk": 320.0, "moose": 450.0, "antelope": 55.0, "gazelle": 25.0, "impala": 55.0,
-      "wildebeest": 200.0, "alpaca": 65.0, "llama": 150.0, "donkey": 220.0, "mule": 400.0,
-      "pony": 200.0, "horse": 500.0, "zebra": 320.0, "cow": 640.0, "bull": 900.0,
-      "ox": 850.0, "buffalo": 750.0, "water buffalo": 800.0, "bison": 820.0, "yak": 500.0,
-      "camel": 550.0, "dromedary": 500.0, "wolf": 42.0, "gray wolf": 45.0, "coyote": 15.0,
-      "jackal": 11.0, "hyena": 55.0, "lynx": 20.0, "bobcat": 11.0, "ocelot": 12.0,
-      "cheetah": 50.0, "leopard": 60.0, "snow leopard": 42.0, "jaguar": 85.0, "cougar": 68.0,
-      "puma": 68.0, "mountain lion": 68.0, "lion": 190.0, "lioness": 130.0, "tiger": 220.0,
-      "bengal tiger": 220.0, "siberian tiger": 260.0, "panther": 65.0, "panda": 115.0,
-      "giant panda": 115.0, "red panda": 5.0, "sun bear": 50.0, "black bear": 140.0,
-      "brown bear": 280.0, "grizzly bear": 360.0, "polar bear": 450.0, "giraffe": 1190.0,
-      "hippo": 1850.0, "hippopotamus": 1850.0, "rhino": 2300.0, "rhinoceros": 2300.0,
-      "tapir": 250.0, "okapi": 260.0, "elephant": 5500.0, "african elephant": 6000.0,
-      "asian elephant": 4000.0, "mammoth": 6500.0, "woolly mammoth": 6500.0,
+      // Mammals
+      "mouse animal": 0.025, "hamster": 0.12, "gerbil": 0.08, "rat": 0.35,
+      "guinea pig": 0.95, "squirrel": 0.5, "chipmunk": 0.1, "hedgehog": 0.8,
+      "mole": 0.11, "bat": 0.03, "flying fox": 1.1, "rabbit": 2.0, "hare": 3.8,
+      "ferret": 1.2, "weasel": 0.2, "otter": 9.0, "sea otter": 30.0, "beaver": 20.0,
+      "porcupine": 12.0, "armadillo": 6.5, "sloth": 5.5, "anteater": 35.0,
+      "platypus": 1.5, "echidna": 4.5, "opossum": 3.2, "raccoon": 7.5, "skunk": 3.0,
+      "badger": 11.0, "wolverine": 16.0, "meerkat": 0.75, "mongoose": 1.5,
+      "cat": 4.5, "kitten": 1.2, "maine coon": 8.0, "dog": 20.0, "puppy": 4.0,
+      "chihuahua": 2.2, "pug": 7.5, "beagle": 10.5, "french bulldog": 11.5,
+      "corgi": 12.5, "poodle": 22.0, "border collie": 18.0, "husky": 24.0,
+      "golden retriever": 31.0, "labrador": 32.0, "german shepherd": 35.0,
+      "rottweiler": 48.0, "doberman": 38.0, "great dane": 68.0, "st bernard": 82.0,
+      "fox": 6.5, "red fox": 6.5, "arctic fox": 4.0, "coyote": 14.0, "jackal": 10.0,
+      "wolf": 42.0, "gray wolf": 44.0, "hyena": 55.0, "lynx": 18.0, "bobcat": 10.0,
+      "ocelot": 11.5, "cheetah": 52.0, "leopard": 60.0, "snow leopard": 45.0,
+      "jaguar": 85.0, "cougar": 68.0, "puma": 68.0, "mountain lion": 68.0,
+      "lion": 190.0, "lioness": 130.0, "tiger": 220.0, "bengal tiger": 220.0,
+      "siberian tiger": 260.0, "monkey": 8.0, "baboon": 24.0, "mandrill": 30.0,
+      "gibbon": 7.0, "chimpanzee": 50.0, "bonobo": 39.0, "orangutan": 75.0,
+      "gorilla": 160.0, "silverback gorilla": 180.0, "koala": 9.5, "wombat": 28.0,
+      "tasmanian devil": 8.5, "kangaroo": 65.0, "wallaby": 16.0, "deer": 90.0,
+      "fawn": 15.0, "reindeer": 120.0, "caribou": 130.0, "elk": 310.0, "moose": 520.0,
+      "antelope": 55.0, "gazelle": 25.0, "impala": 55.0, "wildebeest": 210.0,
+      "zebra": 320.0, "donkey": 210.0, "mule": 380.0, "pony": 220.0, "horse": 500.0,
+      "racehorse": 480.0, "clydesdale": 880.0, "goat": 55.0, "sheep": 75.0, "lamb": 18.0,
+      "ram": 95.0, "pig": 140.0, "piglet": 8.0, "wild boar": 110.0, "cow": 650.0,
+      "calf": 90.0, "bull": 950.0, "ox": 850.0, "buffalo": 750.0, "water buffalo": 800.0,
+      "bison": 820.0, "yak": 550.0, "llama": 150.0, "alpaca": 65.0, "camel": 550.0,
+      "giraffe": 1150.0, "panda": 105.0, "giant panda": 105.0, "red panda": 5.0,
+      "black bear": 140.0, "brown bear": 320.0, "grizzly bear": 360.0, "polar bear": 450.0,
+      "hippo": 1800.0, "hippopotamus": 1800.0, "rhino": 2200.0, "rhinoceros": 2200.0,
+      "white rhino": 2400.0, "elephant": 5200.0, "asian elephant": 4200.0,
+      "african elephant": 6000.0, "african bush elephant": 6000.0, "mammoth": 6500.0,
 
-      // Marine Life, Amphibians & Reptiles
-      "frog": 0.05, "tree frog": 0.015, "bullfrog": 0.5, "toad": 0.1, "salamander": 0.04,
-      "axolotl": 0.12, "newt": 0.01, "gecko": 0.05, "chameleon": 0.15, "lizard": 0.2,
-      "iguana": 4.0, "monitor lizard": 15.0, "komodo dragon": 85.0, "snake": 1.5,
-      "cobra": 4.0, "king cobra": 6.5, "rattlesnake": 2.0, "viper": 1.5, "python": 35.0,
-      "boa constrictor": 18.0, "anaconda": 70.0, "green anaconda": 80.0, "turtle": 2.0,
-      "box turtle": 0.5, "tortoise": 25.0, "galapagos tortoise": 250.0, "sea turtle": 160.0,
-      "alligator": 230.0, "crocodile": 450.0, "saltwater crocodile": 650.0, "goldfish": 0.1,
-      "betta fish": 0.01, "guppy": 0.002, "clownfish": 0.08, "sardine": 0.05, "anchovy": 0.02,
-      "herring": 0.25, "trout": 1.2, "salmon": 4.5, "cod": 6.0, "catfish": 8.0,
-      "bass": 2.5, "carp": 5.0, "eel": 2.5, "electric eel": 20.0, "piranha": 1.0,
-      "barracuda": 9.0, "tuna": 120.0, "bluefin tuna": 250.0, "swordfish": 180.0, "marlin": 220.0,
-      "seahorse": 0.015, "pufferfish": 1.2, "angelfish": 0.15, "koi": 3.5, "stingray": 45.0,
-      "manta ray": 1350.0, "shark": 400.0, "hammerhead shark": 230.0, "tiger shark": 500.0,
-      "great white shark": 900.0, "basking shark": 4500.0, "whale shark": 19000.0,
-      "shrimp": 0.02, "prawn": 0.03, "crab": 0.6, "king crab": 4.5, "lobster": 1.2,
-      "crayfish": 0.08, "clam": 0.15, "oyster": 0.1, "mussel": 0.05, "scallop": 0.12,
-      "starfish": 0.3, "sea urchin": 0.25, "jellyfish": 1.5, "box jellyfish": 2.0,
-      "octopus": 15.0, "giant pacific octopus": 70.0, "squid": 5.0, "giant squid": 275.0,
-      "cuttlefish": 3.0, "seal": 110.0, "harbor seal": 90.0, "elephant seal": 2200.0,
-      "sea lion": 280.0, "walrus": 1000.0, "manatee": 480.0, "dugong": 350.0,
-      "dolphin": 180.0, "bottlenose dolphin": 200.0, "porpoise": 60.0, "narwhal": 950.0,
-      "beluga whale": 1350.0, "orca": 4500.0, "killer whale": 4500.0, "humpback whale": 30000.0,
-      "sperm whale": 41000.0, "whale": 60000.0, "blue whale": 140000.0,
+      // Reptiles, Amphibians & Dinosaurs
+      "frog": 0.04, "bullfrog": 0.5, "tree frog": 0.015, "toad": 0.08,
+      "salamander": 0.05, "axolotl": 0.12, "newt": 0.02, "gecko": 0.04,
+      "chameleon": 0.15, "iguana": 4.0, "lizard": 0.1, "monitor lizard": 15.0,
+      "komodo dragon": 80.0, "snake": 1.5, "cobra": 4.5, "king cobra": 7.5,
+      "rattlesnake": 1.8, "viper": 1.2, "boa constrictor": 18.0, "python": 45.0,
+      "reticulated python": 75.0, "anaconda": 95.0, "green anaconda": 110.0,
+      "turtle": 1.5, "sea turtle": 160.0, "leatherback turtle": 450.0, "tortoise": 12.0,
+      "galapagos tortoise": 250.0, "alligator": 240.0, "crocodile": 480.0,
+      "saltwater crocodile": 650.0, "nile crocodile": 500.0,
+      "velociraptor": 15.0, "stegosaurus": 3500.0, "triceratops": 8000.0,
+      "tyrannosaurus": 8500.0, "t-rex": 8500.0, "trex": 8500.0, "brachiosaurus": 45000.0,
 
-      // Dinosaurs & Prehistoric
-      "velociraptor": 15.0, "compsognathus": 3.0, "pterodactyl": 25.0, "triceratops": 8000.0,
-      "stegosaurus": 5000.0, "ankylosaurus": 6000.0, "spinosaurus": 7500.0, "t-rex": 7500.0,
-      "tyrannosaurus": 7500.0, "brachiosaurus": 45000.0, "diplodocus": 15000.0,
+      // Marine Life & Fish
+      "goldfish": 0.05, "betta fish": 0.01, "clownfish": 0.08, "sardine": 0.04,
+      "anchovy": 0.02, "herring": 0.25, "mackerel": 0.6, "trout": 1.5, "bass": 2.2,
+      "carp": 4.5, "catfish": 12.0, "salmon": 4.5, "cod": 8.0, "halibut": 25.0,
+      "tuna": 180.0, "bluefin tuna": 250.0, "swordfish": 220.0, "marlin": 300.0,
+      "barracuda": 18.0, "piranha": 0.8, "eel": 2.5, "moray eel": 12.0, "electric eel": 20.0,
+      "seahorse": 0.015, "pufferfish": 0.9, "angelfish": 0.15, "stingray": 45.0,
+      "manta ray": 1400.0, "jellyfish": 0.5, "starfish": 0.2, "sea urchin": 0.3,
+      "clam": 0.15, "oyster": 0.1, "mussel": 0.05, "scallop": 0.12,
+      "crab animal": 0.8, "king crab": 4.5, "hermit crab": 0.15, "crayfish": 0.08,
+      "octopus": 6.0, "giant pacific octopus": 45.0, "squid": 2.0, "giant squid": 275.0,
+      "cuttlefish": 1.5, "nautilus": 0.8, "shark": 900.0, "hammerhead shark": 280.0,
+      "tiger shark": 550.0, "bull shark": 210.0, "great white shark": 1100.0,
+      "basking shark": 4500.0, "whale shark": 18000.0, "megalodon": 50000.0,
+      "seal": 110.0, "harbor seal": 95.0, "elephant seal": 2400.0, "sea lion": 280.0,
+      "walrus": 1100.0, "manatee": 480.0, "dugong": 320.0, "dolphin": 180.0,
+      "bottlenose dolphin": 220.0, "porpoise": 60.0, "narwhal": 1200.0, "beluga": 1350.0,
+      "orca": 4500.0, "killer whale": 4500.0, "whale": 35000.0, "minke whale": 7500.0,
+      "humpback whale": 30000.0, "gray whale": 28000.0, "sperm whale": 42000.0,
+      "fin whale": 65000.0, "blue whale": 140000.0,
 
-      // Vehicles, Aircraft, Watercraft & Space
-      "unicycle": 6.0, "bicycle": 12.0, "bike": 12.0, "cycle": 12.0, "mountain bike": 14.0, "road bike": 8.5,
-      "e-bike": 22.0, "scooter": 4.5, "electric scooter": 14.0, "vespa": 115.0, "moped": 95.0,
-      "motorcycle": 200.0, "motorbike": 190.0, "dirt bike": 110.0, "harley": 300.0,
-      "atv": 250.0, "quad bike": 250.0, "golf cart": 420.0, "go-kart": 90.0, "rickshaw": 90.0,
-      "auto rickshaw": 350.0, "tuk tuk": 350.0, "smart car": 880.0, "fiat 500": 980.0,
-      "mini cooper": 1200.0, "car": 1450.0, "sedan": 1480.0, "hatchback": 1200.0,
-      "coupe": 1400.0, "sports car": 1450.0, "supercar": 1400.0, "ferrari": 1450.0,
-      "lamborghini": 1550.0, "porsche": 1480.0, "tesla": 1900.0, "suv": 2100.0,
-      "jeep": 1950.0, "minivan": 2050.0, "pickup truck": 2450.0, "truck": 2500.0,
-      "van": 2650.0, "delivery van": 2650.0, "hummer": 3000.0, "limousine": 2800.0,
-      "rv": 5500.0, "camper": 4500.0, "forklift": 3900.0, "tractor": 4200.0,
-      "ambulance": 4600.0, "garbage truck": 12000.0, "school bus": 11200.0, "bus": 11500.0,
-      "double decker bus": 13500.0, "fire truck": 14500.0, "semi truck": 16000.0,
-      "dump truck": 15000.0, "cement mixer": 24000.0, "bulldozer": 22000.0, "excavator": 20000.0,
-      "crane": 35000.0, "steamroller": 10000.0, "tank": 55000.0, "train": 150000.0,
-      "locomotive": 120000.0, "subway car": 38000.0, "tram": 30000.0, "sailboat": 2500.0,
-      "jet ski": 320.0, "motorboat": 1200.0, "speedboat": 1500.0, "fishing boat": 1000.0,
-      "yacht": 25000.0, "ferry": 500000.0, "submarine": 2000000.0, "cruise ship": 100000000.0,
-      "aircraft carrier": 100000000.0, "hang glider": 32.0, "paraglider": 12.0, "hot air balloon": 450.0,
-      "cessna": 750.0, "private jet": 12000.0, "helicopter": 2500.0, "fighter jet": 15000.0,
-      "airplane": 80000.0, "aeroplane": 80000.0, "airliner": 80000.0, "jet": 35000.0,
-      "jumbo jet": 183500.0, "biplane": 650.0, "glider": 300.0,
-      "boeing 737": 41000.0, "boeing 747": 183500.0, "airbus a380": 277000.0,
-      "blimp": 9000.0, "satellite": 1500.0, "rover": 900.0, "space shuttle": 78000.0,
-      "rocket": 500000.0, "iss": 420000.0, "space station": 420000.0,
+      // Plants, Flowers & Trees
+      "leaf": 0.002, "blade of grass": 0.0002, "clover": 0.0005, "petal": 0.0003,
+      "flower": 0.025, "rose": 0.03, "tulip": 0.025, "daisy": 0.01, "lily": 0.04,
+      "orchid": 0.06, "lotus": 0.15, "sunflower": 0.35, "cactus": 2.5, "saguaro cactus": 1800.0,
+      "fern": 0.6, "bush": 15.0, "shrub": 18.0, "bonsai": 3.5, "houseplant": 2.5,
+      "bamboo": 8.0, "palm tree": 650.0, "apple tree": 450.0, "pine tree": 1200.0,
+      "oak tree": 4500.0, "banyan tree": 18000.0, "redwood": 450000.0, "sequoia": 900000.0,
+      "tree": 1800.0, "pinecone": 0.12, "acorn": 0.004, "seed": 0.0005,
 
-      // Weapons & Armor (Historical/Sporting)
-      "arrow": 0.03, "bow": 1.2, "crossbow": 3.5, "dagger": 0.4, "sword": 1.4,
-      "katana": 1.1, "spear": 2.0, "shield": 4.5, "armor": 22.0, "bullet": 0.01,
-      "pistol": 0.9, "rifle": 3.8, "cannon": 1200.0, "cannonball": 5.5, "catapult": 1500.0,
+      // Vehicles, Motorcycles, Cars & Trucks (Brands + Specific Models)
+      "skateboard deck": 1.3, "scooter": 4.2, "kick scooter": 4.2, "electric scooter": 14.5,
+      "xiaomi scooter": 14.2, "segway": 48.0, "unicycle": 5.5, "bicycle": 12.0,
+      "bike": 12.0, "cycle": 12.0, "hero cycle": 14.5, "trek bike": 11.2,
+      "road bike": 8.2, "mountain bike": 13.8, "bmx": 11.2, "ebike": 22.0, "e-bike": 22.0,
+      "tricycle": 9.0, "moped": 85.0, "vespa": 115.0, "honda activa": 106.0,
+      "tvs jupiter": 107.0, "ola s1": 116.0, "ather 450x": 111.0,
+      "motorcycle": 195.0, "motorbike": 195.0, "dirt bike": 108.0, "sportbike": 195.0,
+      "bajaj pulsar": 144.0, "hero splendor": 112.0,
+      "harley": 310.0, "harley davidson": 310.0, "royal enfield": 195.0, "royal enfield classic 350": 195.0,
+      "yamaha": 185.0, "kawasaki": 195.0, "ducati": 188.0, "ktm": 165.0, "suzuki": 190.0,
+      "rickshaw": 340.0, "auto rickshaw": 360.0, "tuk tuk": 360.0, "golf cart": 430.0,
+      "quad bike": 280.0, "atv": 290.0, "snowmobile": 240.0, "jet ski": 340.0,
+      "go kart": 85.0, "formula 1 car": 798.0, "f1 car": 798.0, "indycar": 740.0,
+      "smart car": 880.0, "mini cooper": 1240.0, "fiat 500": 1020.0, "maruti alto": 760.0,
+      "maruti swift": 920.0, "maruti": 1050.0, "tata nano": 635.0, "tata nexon": 1280.0,
+      "tata harrier": 1680.0, "tata": 1350.0, "mahindra thar": 1750.0, "mahindra scorpio": 1850.0,
+      "mahindra": 1700.0, "hyundai i20": 1080.0, "hyundai creta": 1290.0, "hyundai": 1350.0,
+      "kia seltos": 1310.0, "kia": 1420.0, "nissan": 1480.0, "nissan gt-r": 1752.0,
+      "subaru": 1520.0, "mazda": 1430.0, "volvo": 1840.0,
+      "honda civic": 1345.0, "honda civic 2025": 1345.0, "honda accord": 1490.0, "honda city": 1140.0,
+      "honda cr-v": 1620.0, "honda": 1350.0,
+      "toyota corolla": 1340.0, "toyota corolla 2025": 1340.0, "toyota camry": 1560.0,
+      "toyota prius": 1410.0, "toyota rav4": 1640.0, "toyota fortuner": 2135.0,
+      "toyota fortuner 2025": 2135.0, "toyota land cruiser": 2580.0, "toyota hilux": 2080.0,
+      "toyota": 1450.0,
+      "ford fiesta": 1160.0, "ford focus": 1320.0, "ford mustang": 1720.0,
+      "ford f150": 2150.0, "ford f-150": 2150.0, "ford bronco": 2050.0, "ford": 1650.0,
+      "chevrolet": 1650.0, "chevy": 1650.0, "corvette": 1530.0, "camaro": 1680.0,
+      "volkswagen golf": 1310.0, "vw golf": 1310.0, "volkswagen beetle": 1280.0, "volkswagen": 1400.0,
+      "bmw 3 series": 1580.0, "bmw m3": 1730.0, "bmw m3 competition": 1730.0,
+      "bmw m5": 2435.0, "bmw x5": 2240.0, "bmw": 1680.0,
+      "mercedes": 1720.0, "mercedes-benz": 1720.0, "mercedes c-class": 1650.0,
+      "mercedes s-class": 2090.0, "mercedes g-wagon": 2485.0, "g-wagon": 2485.0,
+      "audi a4": 1540.0, "audi r8": 1660.0, "audi q7": 2260.0, "audi": 1650.0,
+      "porsche 911": 1515.0, "porsche 911 gt3 rs": 1450.0, "porsche taycan": 2295.0,
+      "porsche cayenne": 2130.0, "porsche": 1620.0,
+      "ferrari": 1480.0, "ferrari 488": 1475.0, "ferrari sf90": 1570.0, "ferrari sf90 stradale": 1570.0,
+      "lamborghini": 1560.0, "lamborghini huracan": 1422.0, "lamborghini aventador": 1575.0,
+      "lamborghini revuelto": 1772.0, "bugatti": 1950.0, "bugatti chiron": 1995.0,
+      "bugatti veyron": 1888.0, "mclaren": 1380.0, "mclaren 720s": 1419.0, "koenigsegg": 1395.0,
+      "rolls royce": 2560.0, "rolls-royce phantom": 2560.0, "bentley": 2280.0,
+      "tesla": 1850.0, "tesla model 3": 1765.0, "tesla model y": 1979.0,
+      "tesla model s": 2069.0, "tesla model s plaid": 2162.0, "tesla model x": 2352.0,
+      "cybertruck": 3025.0, "tesla cybertruck": 3025.0, "rivian r1t": 3240.0,
+      "jeep": 1820.0, "jeep wrangler": 1880.0, "land rover": 2280.0, "range rover": 2450.0,
+      "car": 1450.0, "hatchback": 1150.0, "sedan": 1450.0, "coupe": 1480.0,
+      "convertible": 1520.0, "sports car": 1450.0, "supercar": 1480.0, "hypercar": 1650.0,
+      "suv": 1950.0, "crossover": 1580.0, "minivan": 2050.0, "van": 2100.0,
+      "pickup": 2250.0, "pickup truck": 2250.0, "limousine": 2950.0, "taxi": 1480.0,
+      "police car": 1750.0, "ambulance": 3800.0, "rv": 6500.0, "camper": 4800.0,
+      "bus": 11500.0, "school bus": 11200.0, "double decker bus": 12600.0, "coach": 13500.0,
+      "truck": 7500.0, "delivery truck": 6800.0, "dump truck": 14500.0, "garbage truck": 15000.0,
+      "fire truck": 18500.0, "semi truck": 8500.0, "tractor trailer": 16000.0,
+      "tractor": 4200.0, "john deere tractor": 5400.0, "bulldozer": 22000.0,
+      "caterpillar bulldozer": 24500.0, "excavator": 24000.0, "crane": 48000.0,
+      "steamroller": 11000.0, "forklift": 3900.0,
+      "train": 450000.0, "subway car": 36000.0, "tram": 28000.0, "locomotive": 125000.0,
+      "bullet train": 420000.0, "shinkansen": 440000.0,
 
-      // Buildings, Landmarks & Celestial Bodies
-      "shed": 600.0, "igloo": 1800.0, "tiny house": 4500.0, "cabin": 15000.0, "house": 75000.0,
-      "mansion": 350000.0, "barn": 45000.0, "church": 500000.0, "castle": 25000000.0,
-      "skyscraper": 200000000.0, "pyramid": 5900000000.0, "eiffel tower": 10100000.0,
-      "statue of liberty": 204000.0, "moon": 7.35e22, "earth": 5.97e24, "sun": 1.99e30
+      // Military Tanks & Armored Vehicles
+      "humvee": 2680.0, "armored car": 8500.0, "apc": 16000.0,
+      "bmp-3": 18700.0, "bradley": 27600.0, "bradley fighting vehicle": 27600.0,
+      "light tank": 25000.0, "tank": 62000.0, "main battle tank": 64000.0,
+      "t-72": 41500.0, "t-90": 46500.0, "t-90m": 48000.0, "k2 black panther": 55000.0,
+      "m1 abrams": 62000.0, "m1a2 abrams": 66800.0, "leopard 2": 62300.0, "leopard 2a7": 66500.0,
+      "challenger 2": 64000.0, "merkava": 65000.0, "merkava mk.4": 65000.0,
+      "arjun": 68600.0, "arjun mk.1a": 68600.0,
+
+      // Aircraft, Helicopters & Watercraft
+      "paper airplane": 0.005, "glider": 260.0, "ultralight": 180.0, "cessna": 760.0,
+      "cessna 172": 767.0, "biplane": 920.0, "private jet": 14500.0, "gulfstream": 22000.0,
+      "helicopter": 2800.0, "apache": 5165.0, "apache ah-64": 5165.0,
+      "black hawk": 5220.0, "chinook": 11148.0, "ch-47 chinook": 11148.0,
+      "fighter jet": 13500.0, "f-16": 8570.0, "f-16 fighting falcon": 8570.0,
+      "f-22": 19700.0, "f-22 raptor": 19700.0, "f-35": 13290.0, "f-35 lightning ii": 13290.0,
+      "su-30": 18400.0, "sukhoi su-30mki": 18400.0, "rafale": 9850.0, "dassault rafale": 9850.0,
+      "mig-29": 11000.0, "tejas": 6560.0, "bomber": 78000.0, "b-2 spirit": 71700.0, "b-52": 83250.0,
+      "c-130 hercules": 34400.0, "c-17 globemaster": 128100.0,
+      "airplane": 80000.0, "aeroplane": 80000.0, "airliner": 80000.0, "jet": 65000.0,
+      "airbus a320": 42600.0, "airbus a350": 142400.0, "airbus a380": 277000.0,
+      "boeing 737": 41413.0, "boeing 747": 183500.0, "boeing 747-400": 183500.0,
+      "boeing 747-8": 220128.0, "jumbo jet": 183500.0, "boeing 777": 145150.0,
+      "boeing 787": 128850.0, "boeing 787-9": 128850.0, "concorde": 78700.0,
+      "hot air balloon": 450.0, "blimp": 8500.0, "zeppelin": 110000.0,
+      "rowboat": 55.0, "dinghy": 45.0, "sailboat": 3500.0, "speedboat": 1800.0,
+      "boat": 2500.0, "fishing boat": 12000.0, "yacht": 45000.0, "superyacht": 1800000.0,
+      "ferry": 3500000.0, "tugboat": 350000.0, "submarine": 2400000.0,
+      "nuclear submarine": 18000000.0, "destroyer": 9200000.0, "battleship": 45000000.0,
+      "cruise ship": 110000000.0, "cargo ship": 85000000.0, "container ship": 150000000.0,
+      "aircraft carrier": 100000000.0, "titanic": 52310000.0,
+
+      // Weapons & Armor
+      "arrow": 0.025, "bullet": 0.01, "grenade": 0.4, "dagger": 0.45,
+      "sword": 1.3, "katana": 1.15, "longsword": 1.5, "greatsword": 3.2,
+      "spear": 2.0, "bow": 1.1, "crossbow": 3.4, "shield": 4.5, "armor": 22.0,
+      "suit of armor": 24.0, "pistol": 0.95, "handgun": 0.95, "revolver": 1.1,
+      "rifle": 3.6, "ak-47": 3.47, "m4 carbine": 2.9, "sniper rifle": 6.8,
+      "shotgun": 3.4, "machine gun": 11.5, "cannon": 1400.0, "missile": 1200.0,
+
+      // Space, Landmarks, Planets, Stars & Black Holes
+      "sputnik": 83.6, "sputnik 1": 83.6, "voyager 1": 721.9, "perseverance rover": 1025.0,
+      "curiosity rover": 899.0, "james webb telescope": 6161.0, "hubble": 11110.0,
+      "satellite": 1500.0, "starlink satellite": 260.0, "apollo command module": 5560.0,
+      "space shuttle": 78000.0, "iss": 419725.0, "international space station": 419725.0,
+      "falcon 9": 549054.0, "rocket": 550000.0, "saturn v": 2970000.0, "starship": 5000000.0,
+      "statue of liberty": 204116.0, "eiffel tower": 10100000.0, "big ben": 13760.0,
+      "taj mahal": 1200000000.0, "great pyramid": 5900000000.0,
+      "meteorite": 15.0, "asteroid": 1000000000000.0, "comet": 50000000000000.0,
+      "pluto": 1.309e22, "moon": 7.342e22, "mercury": 3.285e23, "mars": 6.39e23,
+      "venus": 4.867e24, "earth": 5.972e24, "planet earth": 5.972e24,
+      "uranus": 8.681e25, "neptune": 1.024e26, "saturn": 5.683e26, "jupiter": 1.898e27,
+      "proxima centauri": 2.428e29, "sun": 1.989e30, "star": 1.989e30,
+      "sirius": 4.018e30, "sirius a": 4.018e30, "betelgeuse": 3.28e31,
+      "cygnus x-1": 4.22e31, "black hole": 1e31, "sagittarius a": 8.55e36,
+      "sagittarius a*": 8.55e36, "ton 618": 1.3e41
     };
 
-    // Reject purely abstract / non-physical concepts
     const ABSTRACT_WORDS = new Set([
-      "love", "hate", "time", "happiness", "sadness", "anger", "fear", "joy", "hope",
-      "peace", "freedom", "justice", "truth", "lie", "lies", "knowledge", "wisdom",
-      "thought", "thoughts", "idea", "ideas", "dream", "dreams", "memory", "memories",
-      "soul", "spirit", "mind", "luck", "karma", "destiny", "fate", "infinity",
-      "nothing", "everything", "emptiness", "silence", "noise", "music", "beauty",
-      "trust", "honesty", "courage", "patience", "stress", "anxiety", "depression",
-      "homework", "math", "science", "history", "language", "word", "number", "gravity"
+      "idea", "concept", "thought", "dream", "memory", "memories", "time", "future", "past",
+      "present", "eternity", "infinity", "luck", "fate", "destiny", "karma", "soul", "spirit",
+      "mind", "consciousness", "wisdom", "knowledge", "intelligence", "stupidity", "truth", "lie",
+      "lies", "honesty", "justice", "freedom", "liberty", "peace", "war", "chaos", "order",
+      "hope", "faith", "trust", "doubt", "fear", "courage", "bravery", "cowardice", "pride",
+      "shame", "guilt", "regret", "sorrow", "sadness", "grief", "depression", "anxiety", "stress",
+      "anger", "rage", "hatred", "hate", "jealousy", "envy", "greed", "lust", "gluttony", "sloth",
+      "love", "affection", "romance", "friendship", "kindness", "mercy", "patience", "joy",
+      "happiness", "pleasure", "pain", "agony", "boredom", "loneliness", "nostalgia", "wonder",
+      "magic", "miracle", "curse", "blessing", "sin", "virtue", "honor", "glory", "fame",
+      "power", "wealth", "poverty", "success", "failure", "victory", "defeat", "effort",
+      "homework", "math", "algebra", "calculus", "physics", "history", "music", "art", "beauty",
+      "silence", "noise", "darkness", "shadow", "void", "nothing", "everything", "gravity"
     ]);
 
-    const FOOD_KEYWORDS = [
-      "apple", "banana", "orange", "mandarin", "tangerine", "lemon", "lime", "grapefruit",
-      "grape", "strawberry", "blueberry", "raspberry", "blackberry", "cherry", "peach",
-      "plum", "apricot", "pear", "mango", "pineapple", "watermelon", "melon", "cantaloupe",
-      "papaya", "coconut", "kiwi", "pomegranate", "avocado", "fig", "date", "guava",
-      "lychee", "jackfruit", "durian", "dragonfruit", "potato", "tomato", "onion", "garlic",
-      "ginger", "carrot", "cucumber", "zucchini", "eggplant", "brinjal", "pepper", "capsicum",
-      "chili", "jalapeno", "broccoli", "cauliflower", "cabbage", "lettuce", "spinach", "corn",
-      "mushroom", "pumpkin", "squash", "radish", "beetroot", "turnip", "pea", "bean",
-      "almond", "walnut", "cashew", "peanut", "pistachio", "egg", "sugar", "salt", "flour",
-      "butter", "cheese", "honey", "oil", "milk", "yogurt", "curd", "ice cream", "chocolate",
-      "candy", "bread", "toast", "baguette", "croissant", "donut", "muffin", "cupcake",
-      "cookie", "biscuit", "cake", "pie", "pancake", "waffle", "pizza", "burger", "hot dog",
-      "sandwich", "sub", "taco", "burrito", "nachos", "fries", "chips", "popcorn", "sushi",
-      "ramen", "noodles", "pasta", "spaghetti", "lasagna", "steak", "sausage", "bacon", "ham",
-      "turkey", "chicken", "curry", "biryani", "dal", "samosa", "dosa", "idli", "naan",
-      "roti", "chapati", "paratha", "rice", "soup", "salad", "cereal", "oatmeal", "water",
-      "soda", "coke", "pepsi", "coffee", "tea", "juice", "beer", "wine", "whiskey"
-    ];
-
     function singularizeWord(w) {
-      if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
-      if (w.endsWith('ves') && w.length > 4) return w.slice(0, -3) + 'f';
-      if (w.endsWith('oes') && w.length > 4) return w.slice(0, -2);
-      if ((w.endsWith('ches') || w.endsWith('shes') || w.endsWith('xes') || w.endsWith('zes')) && w.length > 4) {
+      if (w.endsWith("ies") && w.length > 4) return w.slice(0, -3) + "y";
+      if (w.endsWith("ves") && w.length > 4) return w.slice(0, -3) + "f";
+      if (w.endsWith("es") && w.length > 3 && (w.endsWith("ches") || w.endsWith("shes") || w.endsWith("xes") || w.endsWith("zes") || w.endsWith("sses") || w.endsWith("oes"))) {
         return w.slice(0, -2);
       }
-      if (w.endsWith('s') && !w.endsWith('ss') && !w.endsWith('us') && w.length > 3) {
+      if (w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us") && !w.endsWith("is") && w.length > 2) {
         return w.slice(0, -1);
       }
       return w;
     }
 
     function isAbstractConcept(rawName) {
-      const clean = rawName.toLowerCase().trim().replace(/[^\w\s-]/g, '');
-      if (!clean) return true;
-      if (OBJECT_WEIGHTS[clean] || OBJECT_WEIGHTS[singularizeWord(clean)]) return false;
-      const tokens = clean.split(/\s+/);
-      return tokens.every(t => ABSTRACT_WORDS.has(t));
+      const cleaned = rawName.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "");
+      if (!cleaned) return true;
+      if (OBJECT_WEIGHTS[cleaned] !== undefined) return false;
+      const tokens = cleaned.split(/\s+/);
+      if (tokens.length === 1) {
+        return ABSTRACT_WORDS.has(tokens[0]) || ABSTRACT_WORDS.has(singularizeWord(tokens[0]));
+      }
+      const hasConcreteToken = tokens.some(t => OBJECT_WEIGHTS[t] !== undefined || OBJECT_WEIGHTS[singularizeWord(t)] !== undefined);
+      if (hasConcreteToken) return false;
+      return tokens.some(t => ABSTRACT_WORDS.has(t));
     }
 
-    function resolveObjectWeight(rawName) {
-      const clean = rawName.toLowerCase().trim().replace(/[^\w\s-]/g, '');
-      if (!clean) return null;
+    function resolveAbstractWeight(rawName) {
+      const cleaned = rawName.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "");
+      if (ABSTRACT_WEIGHTS[cleaned] !== undefined) return ABSTRACT_WEIGHTS[cleaned];
 
-      // 1. Direct exact match
-      if (OBJECT_WEIGHTS[clean] !== undefined) return OBJECT_WEIGHTS[clean];
+      const yearMatch = cleaned.match(/^(\d+)\s+years?\s+(?:of\s+)?(.+)$/);
+      if (yearMatch) {
+        const yrs = parseFloat(yearMatch[1]);
+        const base = resolveAbstractWeight(yearMatch[2]);
+        return Math.round(yrs * base * 100) / 100;
+      }
 
-      // 2. Singularized match
-      const singular = singularizeWord(clean);
-      if (OBJECT_WEIGHTS[singular] !== undefined) return OBJECT_WEIGHTS[singular];
+      const keys = Object.keys(ABSTRACT_WEIGHTS).sort((a, b) => b.length - a.length);
+      for (const k of keys) {
+        if (cleaned.includes(k)) return ABSTRACT_WEIGHTS[k];
+      }
 
-      // 3. Size/descriptor prefix adjustment
-      let sizeMult = 1.0;
-      let stripped = clean;
-      const prefixes = [
-        { re: /^(tiny|mini|miniature|toy|pocket)\s+/, mult: 0.12 },
-        { re: /^(baby|small|little|young)\s+/, mult: 0.35 },
-        { re: /^(big|large|heavy|fat|adult)\s+/, mult: 1.35 },
-        { re: /^(giant|huge|massive|jumbo|mega)\s+/, mult: 2.5 }
+      let hash = 0;
+      for (let i = 0; i < cleaned.length; i++) {
+        hash = ((hash << 5) - hash) + cleaned.charCodeAt(i);
+        hash |= 0;
+      }
+      const buckets = [45, 120, 320, 650, 950, 1500, 2750, 4200, 8500];
+      return buckets[Math.abs(hash) % buckets.length];
+    }
+
+    function resolveObjectWeight(rawName, allowAbstract = false) {
+      if (allowAbstract && isAbstractConcept(rawName)) {
+        return resolveAbstractWeight(rawName);
+      }
+
+      let cleaned = rawName.toLowerCase().trim().replace(/[^a-z0-9\s.*-]/g, "");
+      if (OBJECT_WEIGHTS[cleaned] === undefined) {
+        cleaned = cleaned.replace(/\b(19\d\d|20[0-2]\d)\b/g, "").replace(/\s+/g, " ").trim();
+      }
+
+      if (OBJECT_WEIGHTS[cleaned] !== undefined) return OBJECT_WEIGHTS[cleaned];
+
+      // Liquid volume prefixes (e.g. "10 liters of honey", "5l mercury")
+      const literMatch = cleaned.match(/^(\d+(?:\.\d+)?)\s*(?:liters?|litres?|l)\s+(?:of\s+)?(.+)$/);
+      if (literMatch) {
+        const liters = parseFloat(literMatch[1]);
+        const baseW = resolveObjectWeight(literMatch[2], allowAbstract);
+        return Number((liters * baseW).toPrecision(4));
+      }
+
+      // Size prefix multipliers
+      const sizePrefixes = [
+        { prefix: "tiny ", mult: 0.25 },
+        { prefix: "mini ", mult: 0.35 },
+        { prefix: "baby ", mult: 0.2 },
+        { prefix: "small ", mult: 0.6 },
+        { prefix: "big ", mult: 1.6 },
+        { prefix: "large ", mult: 1.8 },
+        { prefix: "huge ", mult: 2.5 },
+        { prefix: "giant ", mult: 3.5 }
       ];
-      for (const p of prefixes) {
-        if (p.re.test(stripped)) {
-          sizeMult *= p.mult;
-          stripped = stripped.replace(p.re, '').trim();
+      for (const sp of sizePrefixes) {
+        if (cleaned.startsWith(sp.prefix)) {
+          const rest = cleaned.slice(sp.prefix.length).trim();
+          const baseW = resolveObjectWeight(rest, allowAbstract);
+          return Math.max(0.0001, Number((baseW * sp.mult).toPrecision(4)));
         }
       }
-      if (OBJECT_WEIGHTS[stripped] !== undefined) {
-        return Number((OBJECT_WEIGHTS[stripped] * sizeMult).toFixed(4));
-      }
-      const strippedSingular = singularizeWord(stripped);
-      if (OBJECT_WEIGHTS[strippedSingular] !== undefined) {
-        return Number((OBJECT_WEIGHTS[strippedSingular] * sizeMult).toFixed(4));
-      }
 
-      // 4. Word-boundary match against known objects (longest phrase wins)
-      let bestMatch = null;
-      let bestLen = 0;
-      const checkForms = [stripped, strippedSingular];
-      for (const form of checkForms) {
-        for (const [key, w] of Object.entries(OBJECT_WEIGHTS)) {
-          const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const pattern = new RegExp(`(^|\\s)${escapedKey}s?($|\\s)`);
-          if (pattern.test(form) && key.length > bestLen) {
-            bestMatch = w * sizeMult;
-            bestLen = key.length;
-          }
+      // Singularized full phrase
+      const words = cleaned.split(/\s+/);
+      const singularPhrase = words.map((w, idx) => idx === words.length - 1 ? singularizeWord(w) : w).join(" ");
+      if (OBJECT_WEIGHTS[singularPhrase] !== undefined) return OBJECT_WEIGHTS[singularPhrase];
+
+      // Longest word-boundary match
+      const keys = Object.keys(OBJECT_WEIGHTS).sort((a, b) => b.length - a.length);
+      for (const k of keys) {
+        const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(`\\b${escaped}s?\\b`, "i");
+        if (regex.test(cleaned)) {
+          return OBJECT_WEIGHTS[k];
         }
       }
-      if (bestMatch !== null) return Number(bestMatch.toFixed(4));
 
-      // 5. Realistic everyday object fallback (0.15 kg to 8 kg) for unlisted concrete items
-      const h = hashString(strippedSingular);
-      const buckets = [0.15, 0.35, 0.65, 1.2, 2.5, 4.5, 8.0];
-      return Number((buckets[h % buckets.length] * sizeMult).toFixed(4));
-    }
-
-    function isFoodItem(name) {
-      const lower = name.toLowerCase();
-      return FOOD_KEYWORDS.some(k => lower.includes(k));
-    }
-
-    // 3. Deterministic PRNG & Strict IST (UTC+5:30) Daily Epoch (#0 = Dec 3, 2026)
-    const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
-    const EPOCH_DEC_3_2026_UTC = Date.UTC(2026, 11, 3, 0, 0, 0); // Dec 3, 2026 = Daily #0
-
-    function hashString(str) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
+      // Fallback realistic everyday object mass bucket
+      let hash = 0;
+      for (let i = 0; i < cleaned.length; i++) {
+        hash = ((hash << 5) - hash) + cleaned.charCodeAt(i);
+        hash |= 0;
       }
-      return h >>> 0;
+      const fallbackBuckets = [0.15, 0.35, 0.65, 1.2, 2.5, 4.8, 8.5, 12.0];
+      return fallbackBuckets[Math.abs(hash) % fallbackBuckets.length];
     }
 
-    function mulberry32(seed) {
-      return function() {
-        let t = seed += 0x6D2B79F5;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    function formatMass(kg) {
+      if (kg >= 1e24) return `${kg.toExponential(3)} kg`;
+      if (kg >= 1e12) return `${(kg / 1e12).toExponential(2)} Gt (${kg.toExponential(2)} kg)`;
+      if (kg >= 1000) return `${Number((kg / 1000).toFixed(2)).toLocaleString()} t (${Math.round(kg).toLocaleString()} kg)`;
+      if (kg >= 1) return `${Number(kg.toFixed(2)).toLocaleString()} kg`;
+      if (kg >= 0.001) return `${Number((kg * 1000).toFixed(1))} g`;
+      return `${Number((kg * 1e6).toFixed(1))} mg`;
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(s / 60)).padStart(2, "0");
+      const r = String(s % 60).padStart(2, "0");
+      return `${m}:${r}`;
+    }
+
+    // 3. Deterministic IST Daily Puzzle Generator (#000 = Dec 3, 2026)
+    function getISTDateInfo() {
+      const now = new Date();
+      const istOffsetMs = 5.5 * 60 * 60 * 1000;
+      const istNow = new Date(now.getTime() + istOffsetMs);
+      const y = istNow.getUTCFullYear();
+      const m = istNow.getUTCMonth();
+      const d = istNow.getUTCDate();
+
+      const epochMidnightUTC = Date.UTC(2026, 11, 3, 0, 0, 0);
+      const todayMidnightUTC = Date.UTC(y, m, d, 0, 0, 0);
+      const dayIndex = Math.max(0, Math.floor((todayMidnightUTC - epochMidnightUTC) / 86400000));
+      const dateKey = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+      const nextMidnightISTinRealUTC = Date.UTC(y, m, d + 1, 0, 0, 0) - istOffsetMs;
+      const msUntilReset = Math.max(0, nextMidnightISTinRealUTC - now.getTime());
+
+      return { dayIndex, dateKey, msUntilReset };
+    }
+
+    function seededRandom(seed) {
+      let s = (seed + 1) * 2654435761;
+      return function () {
+        s = (s ^ (s >>> 15)) * 2246822519;
+        s = (s ^ (s >>> 13)) * 3266489917;
+        return ((s ^ (s >>> 16)) >>> 0) / 4294967296;
       };
     }
 
-    function getTodayDateInfo() {
-      const nowIst = new Date(Date.now() + IST_OFFSET_MS);
-      const y = nowIst.getUTCFullYear();
-      const m = nowIst.getUTCMonth();
-      const d = nowIst.getUTCDate();
-      const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const todayMidnightUtc = Date.UTC(y, m, d, 0, 0, 0);
-      const puzzleNumber = Math.max(0, Math.floor((todayMidnightUtc - EPOCH_DEC_3_2026_UTC) / 86400000));
-      return { dateStr, puzzleNumber };
-    }
+    function generatePuzzle(mode, difficulty, seedNum) {
+      const rng = seededRandom(seedNum);
 
-    // 4. Safe Storage, Player Callsign & Leaderboard Integrity
-    const SafeStorage = {
-      get(key) {
-        try { return localStorage.getItem(key); } catch { return null; }
-      },
-      set(key, val) {
-        try { localStorage.setItem(key, val); } catch {}
-      }
-    };
-
-    function computeRunSignature(rec) {
-      const payload = `OW26|${rec.dateStr}|${rec.score}|${rec.accuracy}|${rec.clockStr}`;
-      return hashString(payload).toString(36);
-    }
-
-    const PlayerStore = {
-      getName() {
-        const saved = SafeStorage.get('oddweight_player_name');
-        return (saved && saved.trim()) ? saved.trim().slice(0, 18) : 'YOU';
-      },
-      setName(rawName) {
-        const cleaned = (rawName || '').trim().slice(0, 18) || 'YOU';
-        SafeStorage.set('oddweight_player_name', cleaned);
-        const dailyRun = this.getDailyRun();
-        if (dailyRun) {
-          dailyRun.name = cleaned;
-          dailyRun.sig = computeRunSignature(dailyRun);
-          SafeStorage.set('oddweight_daily_run_v1', JSON.stringify(dailyRun));
-        }
-        const latestRun = this.getLatestRun();
-        if (latestRun) {
-          latestRun.name = cleaned;
-          latestRun.sig = computeRunSignature(latestRun);
-          SafeStorage.set('oddweight_latest_run_v1', JSON.stringify(latestRun));
-        }
-        return cleaned;
-      },
-      saveRun(runRecord) {
-        runRecord.sig = computeRunSignature(runRecord);
-        SafeStorage.set('oddweight_latest_run_v1', JSON.stringify(runRecord));
-        if (runRecord.isDaily) {
-          const existing = this.getDailyRun();
-          if (!existing || existing.dateStr !== runRecord.dateStr) {
-            SafeStorage.set('oddweight_daily_run_v1', JSON.stringify(runRecord));
-          }
-        }
-      },
-      getDailyRun() {
-        try {
-          const info = getTodayDateInfo();
-          const parsed = JSON.parse(SafeStorage.get('oddweight_daily_run_v1'));
-          if (!parsed || parsed.dateStr !== info.dateStr) return null;
-          if (parsed.sig !== computeRunSignature(parsed)) return null;
-          return parsed;
-        } catch {
-          return null;
-        }
-      },
-      getLatestRun() {
-        try {
-          const parsed = JSON.parse(SafeStorage.get('oddweight_latest_run_v1'));
-          if (!parsed || parsed.sig !== computeRunSignature(parsed)) return null;
-          return parsed;
-        } catch {
-          return null;
-        }
-      }
-    };
-
-    const StatsStore = {
-      get() {
-        try {
-          return JSON.parse(SafeStorage.get('oddweight_stats_v1')) || { streak: 0, lastCompletedDate: null };
-        } catch {
-          return { streak: 0, lastCompletedDate: null };
-        }
-      },
-      recordDailyWin(dateStr) {
-        const data = this.get();
-        if (data.lastCompletedDate === dateStr) return data.streak;
-        const istYesterday = new Date(Date.now() + IST_OFFSET_MS - 86400000);
-        const yStr = `${istYesterday.getUTCFullYear()}-${String(istYesterday.getUTCMonth() + 1).padStart(2, '0')}-${String(istYesterday.getUTCDate()).padStart(2, '0')}`;
-        data.streak = (data.lastCompletedDate === yStr) ? data.streak + 1 : 1;
-        data.lastCompletedDate = dateStr;
-        SafeStorage.set('oddweight_stats_v1', JSON.stringify(data));
-        return data.streak;
-      }
-    };
-
-    // 5. Challenge Generator
-    function generateChallenge({ isDaily, difficulty }) {
-      const dateInfo = getTodayDateInfo();
-      const seedStr = isDaily
-        ? `ODDWEIGHT_IST_${dateInfo.dateStr}`
-        : `PRACTICE_${difficulty}_${Date.now()}_${Math.random()}`;
-      const rng = mulberry32(hashString(seedStr));
-
-      const base = SPECIMEN_POOL[Math.floor(rng() * SPECIMEN_POOL.length)];
-      let targetName = base.name;
-      let targetWeight = base.weight;
-      let clue = base.clue;
-      let modifierBadge = null;
-
-      // 38% chance of physical modifier
-      if (rng() < 0.38) {
-        const mod = MODIFIERS[Math.floor(rng() * MODIFIERS.length)];
-        targetName = `${mod.label} ${targetName}`;
-        targetWeight = Number((targetWeight * mod.mult).toFixed(2));
-        modifierBadge = mod.badge;
+      // Select Specimen Pool by Difficulty
+      let pool = SPECIMEN_POOL;
+      let isCosmic = false;
+      if (mode === "practice" && difficulty === "hard" && rng() < 0.65) {
+        pool = COSMIC_SPECIMEN_POOL;
+        isCosmic = true;
+      } else if (mode === "practice" && difficulty === "expert" && rng() < 0.5) {
+        pool = ABSTRACT_SPECIMEN_POOL;
       }
 
-      let rightPanMultiplier = 1.0;
-      let maxTypes = Infinity;
-      let maxTotalQty = Infinity;
-      let foodOnly = false;
-      let isMystery = false;
-      let ruleText = "Standard 1:1 beam ratio. Any object allowed.";
+      const base = pool[Math.floor(rng() * pool.length)];
 
-      const modeTier = isDaily ? "daily" : difficulty;
+      // Physical modifiers (skip on astronomical bodies so planets/stars stay realistic)
+      let modifier = null;
+      if (!isCosmic && (difficulty === "medium" || difficulty === "hard" || difficulty === "expert" || (mode === "daily" && rng() < 0.35))) {
+        modifier = MODIFIERS[Math.floor(rng() * MODIFIERS.length)];
+      }
 
-      if (modeTier === "normal" || modeTier === "daily") {
-        const roll = rng();
-        if (roll < 0.22) {
-          isMystery = true;
-          const low = Math.round(targetWeight * 0.65);
-          const high = Math.round(targetWeight * 1.40);
-          targetName = "Unidentified Sealed Specimen";
-          clue = `Acoustic density scan indicates mass between ${low.toLocaleString()} kg and ${high.toLocaleString()} kg.`;
-          ruleText = "Mystery Specimen: Deduce mass via sensor bounds & test weighs.";
-        } else if (roll < 0.40) {
-          maxTypes = 3;
-          ruleText = "Maximum 3 distinct object types allowed on the right pan.";
-        } else if (roll < 0.55) {
-          foodOnly = true;
-          ruleText = "Dietary Calibration: Only edible food items allowed.";
-        }
-      } else if (modeTier === "hard") {
-        if (rng() < 0.55) {
-          rightPanMultiplier = 1.5;
-          ruleText = "Amplified Right Pan: Right pan mass is multiplied by 1.5×.";
-        } else {
-          maxTypes = 3;
-          isMystery = true;
-          const low = Math.round(targetWeight * 0.70);
-          const high = Math.round(targetWeight * 1.35);
-          targetName = "Classified Heavy Crate";
-          clue = `Estimated sensor envelope: ${low.toLocaleString()} kg – ${high.toLocaleString()} kg.`;
-          ruleText = "Mystery Specimen + Maximum 3 object types.";
-        }
-      } else if (modeTier === "expert") {
+      const finalName = modifier ? `${modifier.label} ${base.name}` : base.name;
+      const finalWeight = isCosmic
+        ? base.weight
+        : Math.round(base.weight * (modifier ? modifier.mult : 1) * 100) / 100;
+
+      // Calibration rule
+      let rule = { type: "standard", ratio: 1.0, text: "Standard 1:1 beam ratio. Any physical object allowed." };
+      if (mode === "practice" && difficulty === "expert") {
+        const expRatio = rng() < 0.5 ? 1.25 : 0.8;
+        rule = {
+          type: "expert_free",
+          ratio: expRatio,
+          text: `Expert Protocol (${expRatio.toFixed(2)}× leverage): Physical & abstract concepts unlocked!`
+        };
+      } else if (mode === "practice" && difficulty === "medium") {
         if (rng() < 0.5) {
-          rightPanMultiplier = 0.75;
-          maxTypes = 3;
-          ruleText = "Dampened Right Pan (0.75× leverage) + Max 3 object types.";
+          rule = { type: "max_types", ratio: 1.0, maxTypes: 4, text: "Medium Protocol: Maximum of 4 distinct object types allowed." };
         } else {
-          maxTotalQty = 12;
-          isMystery = true;
-          const low = Math.round(targetWeight * 0.75);
-          const high = Math.round(targetWeight * 1.30);
-          targetName = "Anomalous Lead Container";
-          clue = `Calibrated sensor range: ${low.toLocaleString()} kg – ${high.toLocaleString()} kg.`;
-          ruleText = "Mystery Specimen + Maximum 12 total items across all types.";
+          rule = { type: "ratio", ratio: 1.25, text: "Medium Leverage: Counterweights exert 1.25× right-arm leverage." };
+        }
+      } else if (difficulty === "hard" || (mode === "daily" && rng() < 0.4)) {
+        const roll = rng();
+        if (roll < 0.5) {
+          rule = { type: "ratio", ratio: 1.5, text: "Hard Leverage: Counterweights exert 1.50× right-arm leverage." };
+        } else if (roll < 0.8 && !isCosmic) {
+          rule = { type: "max_types", ratio: 1.0, maxTypes: 3, text: "Precision Cap: Maximum of 3 distinct object types allowed." };
+        } else {
+          rule = { type: "ratio", ratio: 0.75, text: "Dampened Arm: Counterweights exert 0.75× right-arm leverage." };
         }
       }
 
       return {
-        isDaily,
-        dateStr: dateInfo.dateStr,
-        puzzleNumber: dateInfo.puzzleNumber,
-        mode: isDaily ? `DAILY #${String(dateInfo.puzzleNumber).padStart(3, '0')}` : `PRACTICE (${difficulty.toUpperCase()})`,
-        difficultyLabel: isDaily ? "[ DAILY STANDARD ]" : `[ ${difficulty.toUpperCase()} ]`,
-        targetName,
-        targetWeight,
-        clue,
-        modifierBadge,
-        rightPanMultiplier,
-        maxTypes,
-        maxTotalQty,
-        foodOnly,
-        isMystery,
-        ruleText,
-        maxTests: 6
+        name: finalName,
+        clue: base.clue,
+        targetWeight: finalWeight,
+        modifierBadge: modifier ? modifier.badge : (isCosmic ? "CELESTIAL BODY" : null),
+        difficultyLabel: mode === "daily" ? "DAILY CALIBRATION" : difficulty.toUpperCase(),
+        rule,
+        allowAbstract: mode === "practice" && difficulty === "expert"
       };
     }
 
-    // 6. Game State & DOM References
+    // 4. Shared Leaderboard & Local Persistence
+    const KV_BUCKET = "oddweight_global_daily_v1";
+    const STORAGE_KEYS = {
+      theme: "oddweight_theme",
+      playerName: "oddweight_player_name",
+      streak: "oddweight_streak",
+      lastCompletedDate: "oddweight_last_date",
+      dailyStatePrefix: "oddweight_daily_state_",
+      localBoardPrefix: "oddweight_lb_"
+    };
+
+    function getPlayerName() {
+      return localStorage.getItem(STORAGE_KEYS.playerName) || "YOU";
+    }
+
+    function setPlayerName(name) {
+      const clean = (name || "").trim().slice(0, 18) || "YOU";
+      localStorage.setItem(STORAGE_KEYS.playerName, clean);
+      document.getElementById("activePlayerBadge").textContent = clean;
+      document.getElementById("lbNameInput").value = clean === "YOU" ? "" : clean;
+      document.getElementById("resNameInput").value = clean === "YOU" ? "" : clean;
+      return clean;
+    }
+
+    function getLocalBoard(dateKey) {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.localBoardPrefix + dateKey) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalBoard(dateKey, list) {
+      localStorage.setItem(STORAGE_KEYS.localBoardPrefix + dateKey, JSON.stringify(list));
+    }
+
+    function mergeBoardEntries(existing, incoming) {
+      const map = new Map();
+      [...existing, ...incoming].forEach(entry => {
+        if (!entry || !entry.name) return;
+        const key = entry.name.toLowerCase();
+        const prev = map.get(key);
+        if (!prev || entry.score > prev.score || (entry.score === prev.score && entry.accuracy > prev.accuracy)) {
+          map.set(key, entry);
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => b.score - a.score || b.accuracy - a.accuracy);
+    }
+
+    async function syncDailyScoreToCloud(dateKey, entry) {
+      const localMerged = mergeBoardEntries(getLocalBoard(dateKey), [entry]);
+      saveLocalBoard(dateKey, localMerged);
+
+      try {
+        const url = `https://kvdb.io/A9x7kP2mQ8vR4nL9wT3z/${KV_BUCKET}_${dateKey}`;
+        let remote = [];
+        const getRes = await fetch(url);
+        if (getRes.ok) {
+          remote = await getRes.json();
+          if (!Array.isArray(remote)) remote = [];
+        }
+        const combined = mergeBoardEntries(remote, localMerged).slice(0, 50);
+        saveLocalBoard(dateKey, combined);
+        await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(combined)
+        });
+        return combined;
+      } catch {
+        return localMerged;
+      }
+    }
+
+    async function fetchCloudLeaderboard(dateKey) {
+      const local = getLocalBoard(dateKey);
+      try {
+        const url = `https://kvdb.io/A9x7kP2mQ8vR4nL9wT3z/${KV_BUCKET}_${dateKey}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const remote = await res.json();
+          if (Array.isArray(remote)) {
+            const combined = mergeBoardEntries(local, remote);
+            saveLocalBoard(dateKey, combined);
+            return { list: combined, live: true };
+          }
+        }
+      } catch {
+        // Fallback to local board
+      }
+      return { list: local, live: false };
+    }
+
+    // 5. Application State & DOM References
     const state = {
-      isDaily: true,
-      difficulty: 'normal',
-      challenge: null,
-      items: [], // { name, qty, unitWeight }
-      testsRemaining: 6,
-      testHistory: [],
-      timeLeft: 150,
-      timerId: null,
+      mode: "daily",
+      difficulty: "normal",
+      practiceSeed: Math.floor(Math.random() * 100000),
+      puzzle: null,
       roundStarted: false,
-      gameOver: false,
-      currentAngle: 0,
-      targetAngle: 0
+      roundLocked: false,
+      timeLeft: 150,
+      timerInterval: null,
+      testsRemaining: 6,
+      testLogs: [],
+      placedItems: [],
+      lastTiltDeg: 0,
+      lastResult: null
     };
 
     const dom = {
-      dailyModeBtn: document.getElementById('dailyModeBtn'),
-      practiceModeBtn: document.getElementById('practiceModeBtn'),
-      difficultySelect: document.getElementById('difficultySelect'),
-      editionSubtitle: document.getElementById('editionSubtitle'),
-      dailyMetaBar: document.getElementById('dailyMetaBar'),
-      dailyPuzzleLabel: document.getElementById('dailyPuzzleLabel'),
-      streakCount: document.getElementById('streakCount'),
-      activePlayerBadge: document.getElementById('activePlayerBadge'),
-      editPlayerBadgeBtn: document.getElementById('editPlayerBadgeBtn'),
-      nextDailyCountdown: document.getElementById('nextDailyCountdown'),
-      targetName: document.getElementById('targetName'),
-      targetClue: document.getElementById('targetClue'),
-      modifierBadge: document.getElementById('modifierBadge'),
-      difficultyBadge: document.getElementById('difficultyBadge'),
-      timerDisplay: document.getElementById('timerDisplay'),
-      newPracticeBtn: document.getElementById('newPracticeBtn'),
-      ruleText: document.getElementById('ruleText'),
-      itemCapCounter: document.getElementById('itemCapCounter'),
-      scaleReadout: document.getElementById('scaleReadout'),
-      panRatioReadout: document.getElementById('panRatioReadout'),
-      scaleBeamGroup: document.getElementById('scaleBeamGroup'),
-      leftPanGroup: document.getElementById('leftPanGroup'),
-      rightPanGroup: document.getElementById('rightPanGroup'),
-      rightPanBlocks: document.getElementById('rightPanBlocks'),
-      startRoundBtn: document.getElementById('startRoundBtn'),
-      testScaleBtn: document.getElementById('testScaleBtn'),
-      testCountBadge: document.getElementById('testCountBadge'),
-      clearPanBtn: document.getElementById('clearPanBtn'),
-      submitBtn: document.getElementById('submitBtn'),
-      lockConfirmBar: document.getElementById('lockConfirmBar'),
-      cancelLockBtn: document.getElementById('cancelLockBtn'),
-      confirmLockBtn: document.getElementById('confirmLockBtn'),
-      testConfirmBar: document.getElementById('testConfirmBar'),
-      testConfirmText: document.getElementById('testConfirmText'),
-      cancelTestBtn: document.getElementById('cancelTestBtn'),
-      confirmTestBtn: document.getElementById('confirmTestBtn'),
-      addItemForm: document.getElementById('addItemForm'),
-      itemNameInput: document.getElementById('itemNameInput'),
-      itemQtyInput: document.getElementById('itemQtyInput'),
-      feedbackMsg: document.getElementById('feedbackMsg'),
-      placedTypeCount: document.getElementById('placedTypeCount'),
-      placedItemsList: document.getElementById('placedItemsList'),
-      testLogSection: document.getElementById('testLogSection'),
-      testLogSummary: document.getElementById('testLogSummary'),
-      testLogList: document.getElementById('testLogList'),
-      // Modals
-      resultsModal: document.getElementById('resultsModal'),
-      closeResultsBtn: document.getElementById('closeResultsBtn'),
-      modalMode: document.getElementById('modalMode'),
-      modalTitle: document.getElementById('modalTitle'),
-      resScore: document.getElementById('resScore'),
-      resAccuracy: document.getElementById('resAccuracy'),
-      resRank: document.getElementById('resRank'),
-      resStats: document.getElementById('resStats'),
-      resTargetName: document.getElementById('resTargetName'),
-      resTargetWeight: document.getElementById('resTargetWeight'),
-      resPlayerWeight: document.getElementById('resPlayerWeight'),
-      resItemList: document.getElementById('resItemList'),
-      resultsNameForm: document.getElementById('resultsNameForm'),
-      resNameInput: document.getElementById('resNameInput'),
-      resNameSavedHint: document.getElementById('resNameSavedHint'),
-      openLeaderboardFromResBtn: document.getElementById('openLeaderboardFromResBtn'),
-      playPracticeAfterBtn: document.getElementById('playPracticeAfterBtn'),
-      leaderboardBtn: document.getElementById('leaderboardBtn'),
-      leaderboardModal: document.getElementById('leaderboardModal'),
-      closeLeaderboardBtn: document.getElementById('closeLeaderboardBtn'),
-      lbSubtitle: document.getElementById('lbSubtitle'),
-      lbNameForm: document.getElementById('lbNameForm'),
-      lbNameInput: document.getElementById('lbNameInput'),
-      lbNameSavedHint: document.getElementById('lbNameSavedHint'),
-      leaderboardList: document.getElementById('leaderboardList'),
-      scalesBtn: document.getElementById('scalesBtn'),
-      scalesModal: document.getElementById('scalesModal'),
-      closeScalesBtn: document.getElementById('closeScalesBtn'),
-      helpBtn: document.getElementById('helpBtn'),
-      helpModal: document.getElementById('helpModal'),
-      closeHelpBtn: document.getElementById('closeHelpBtn'),
-      startPlayingBtn: document.getElementById('startPlayingBtn'),
-      feedbackBtn: document.getElementById('feedbackBtn'),
-      feedbackModal: document.getElementById('feedbackModal'),
-      closeFeedbackBtn: document.getElementById('closeFeedbackBtn'),
-      feedbackForm: document.getElementById('feedbackForm'),
-      feedbackCategory: document.getElementById('feedbackCategory'),
-      feedbackMessage: document.getElementById('feedbackMessage'),
-      feedbackStatus: document.getElementById('feedbackStatus'),
-      feedbackSubmitBtn: document.getElementById('feedbackSubmitBtn'),
-      themeToggleBtn: document.getElementById('themeToggleBtn')
+      dailyModeBtn: document.getElementById("dailyModeBtn"),
+      practiceModeBtn: document.getElementById("practiceModeBtn"),
+      difficultySelect: document.getElementById("difficultySelect"),
+      editionSubtitle: document.getElementById("editionSubtitle"),
+      dailyPuzzleLabel: document.getElementById("dailyPuzzleLabel"),
+      streakCount: document.getElementById("streakCount"),
+      nextDailyCountdown: document.getElementById("nextDailyCountdown"),
+      targetName: document.getElementById("targetName"),
+      targetClue: document.getElementById("targetClue"),
+      modifierBadge: document.getElementById("modifierBadge"),
+      difficultyBadge: document.getElementById("difficultyBadge"),
+      timerDisplay: document.getElementById("timerDisplay"),
+      startRoundBtn: document.getElementById("startRoundBtn"),
+      newPracticeBtn: document.getElementById("newPracticeBtn"),
+      ruleText: document.getElementById("ruleText"),
+      itemCapCounter: document.getElementById("itemCapCounter"),
+      scaleReadout: document.getElementById("scaleReadout"),
+      panRatioReadout: document.getElementById("panRatioReadout"),
+      scaleBeamGroup: document.getElementById("scaleBeamGroup"),
+      leftPanGroup: document.getElementById("leftPanGroup"),
+      rightPanGroup: document.getElementById("rightPanGroup"),
+      rightPanBlocks: document.getElementById("rightPanBlocks"),
+      testScaleBtn: document.getElementById("testScaleBtn"),
+      testCountBadge: document.getElementById("testCountBadge"),
+      clearPanBtn: document.getElementById("clearPanBtn"),
+      submitBtn: document.getElementById("submitBtn"),
+      lockConfirmBar: document.getElementById("lockConfirmBar"),
+      cancelLockBtn: document.getElementById("cancelLockBtn"),
+      confirmLockBtn: document.getElementById("confirmLockBtn"),
+      testConfirmBar: document.getElementById("testConfirmBar"),
+      testConfirmText: document.getElementById("testConfirmText"),
+      cancelTestBtn: document.getElementById("cancelTestBtn"),
+      confirmTestBtn: document.getElementById("confirmTestBtn"),
+      addItemForm: document.getElementById("addItemForm"),
+      itemNameInput: document.getElementById("itemNameInput"),
+      itemQtyInput: document.getElementById("itemQtyInput"),
+      placeItemBtn: document.getElementById("placeItemBtn"),
+      feedbackMsg: document.getElementById("feedbackMsg"),
+      placedTypeCount: document.getElementById("placedTypeCount"),
+      placedItemsList: document.getElementById("placedItemsList"),
+      testLogSection: document.getElementById("testLogSection"),
+      testLogSummary: document.getElementById("testLogSummary"),
+      testLogList: document.getElementById("testLogList"),
+      resultsModal: document.getElementById("resultsModal"),
+      closeResultsBtn: document.getElementById("closeResultsBtn"),
+      leaderboardModal: document.getElementById("leaderboardModal"),
+      closeLeaderboardBtn: document.getElementById("closeLeaderboardBtn"),
+      scalesModal: document.getElementById("scalesModal"),
+      closeScalesBtn: document.getElementById("closeScalesBtn"),
+      helpModal: document.getElementById("helpModal"),
+      closeHelpBtn: document.getElementById("closeHelpBtn"),
+      startPlayingBtn: document.getElementById("startPlayingBtn"),
+      feedbackModal: document.getElementById("feedbackModal"),
+      closeFeedbackBtn: document.getElementById("closeFeedbackBtn")
     };
 
-    // 7. Helper Functions
-    function formatWeight(kg) {
-      if (kg >= 1000) return `${kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg`;
-      if (kg >= 1) return `${Number(kg.toFixed(2))} kg`;
-      if (kg >= 0.001) return `${Number((kg * 1000).toFixed(1))} g`;
-      return `${Number((kg * 1000000).toFixed(1))} mg`;
-    }
-
-    function formatClock(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    function showFeedback(msg, isError = false) {
+    function showInlineFeedback(msg, isError = true) {
       dom.feedbackMsg.textContent = msg;
-      dom.feedbackMsg.classList.remove('hidden');
-      dom.feedbackMsg.style.borderColor = isError ? 'var(--accent)' : 'var(--rule-soft)';
-      dom.feedbackMsg.style.color = isError ? 'var(--accent)' : 'var(--ink)';
+      dom.feedbackMsg.classList.remove("hidden");
+      dom.feedbackMsg.style.color = isError ? "var(--accent)" : "var(--phosphor)";
+      clearTimeout(showInlineFeedback._t);
+      showInlineFeedback._t = setTimeout(() => dom.feedbackMsg.classList.add("hidden"), 4200);
     }
 
-    function hideFeedback() {
-      dom.feedbackMsg.classList.add('hidden');
+    function getEffectiveRightMass() {
+      const raw = state.placedItems.reduce((sum, item) => sum + item.qty * item.unitWeight, 0);
+      return raw * (state.puzzle ? state.puzzle.rule.ratio : 1);
     }
 
-    function getEffectiveRightWeight() {
-      const raw = state.items.reduce((sum, item) => sum + item.qty * item.unitWeight, 0);
-      return raw * (state.challenge ? state.challenge.rightPanMultiplier : 1);
-    }
+    function updateBeamAngle(deg) {
+      state.lastTiltDeg = deg;
+      dom.scaleBeamGroup.style.transition = "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)";
+      dom.leftPanGroup.style.transition = "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)";
+      dom.rightPanGroup.style.transition = "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)";
 
-    function getTotalQtyCount() {
-      return state.items.reduce((sum, item) => sum + item.qty, 0);
-    }
-
-    // 8. Smooth Physics Beam Animation Loop
-    function animateScaleLoop() {
-      const diff = state.targetAngle - state.currentAngle;
-      if (Math.abs(diff) > 0.02) {
-        state.currentAngle += diff * 0.14;
-      } else {
-        state.currentAngle = state.targetAngle;
-      }
-      const a = state.currentAngle.toFixed(2);
-      dom.scaleBeamGroup.setAttribute('transform', `rotate(${a} 320 64)`);
-      dom.leftPanGroup.setAttribute('transform', `translate(125, 64) rotate(${-a})`);
-      dom.rightPanGroup.setAttribute('transform', `translate(515, 64) rotate(${-a})`);
-      requestAnimationFrame(animateScaleLoop);
-    }
-
-    // 9. UI Rendering & Specimen Sealing
-    function renderSpecimenHeader() {
-      const ch = state.challenge;
-      if (!ch) return;
-
-      if (!state.roundStarted && !state.gameOver) {
-        dom.targetName.textContent = "CLASSIFIED SPECIMEN";
-        dom.targetClue.textContent = "Click ARE YOU READY? START to unseal today's specimen and begin the 02:30 chronometer.";
-        dom.modifierBadge.classList.add('hidden');
-        dom.difficultyBadge.textContent = "[ SEALED ]";
-        dom.ruleText.textContent = "Specimen parameters locked until round start.";
-        return;
-      }
-
-      dom.targetName.textContent = ch.targetName;
-      dom.targetClue.textContent = ch.clue;
-      dom.difficultyBadge.textContent = ch.difficultyLabel;
-      dom.ruleText.textContent = ch.ruleText;
-
-      if (ch.modifierBadge) {
-        dom.modifierBadge.textContent = ch.modifierBadge;
-        dom.modifierBadge.classList.remove('hidden');
-      } else {
-        dom.modifierBadge.classList.add('hidden');
-      }
+      dom.scaleBeamGroup.setAttribute("transform", `rotate(${deg} 320 64)`);
+      dom.leftPanGroup.setAttribute("transform", `translate(125, 64) rotate(${-deg})`);
+      dom.rightPanGroup.setAttribute("transform", `translate(515, 64) rotate(${-deg})`);
     }
 
     function renderPlacedItems() {
-      const ch = state.challenge;
-      dom.placedTypeCount.textContent = state.items.length;
+      dom.placedTypeCount.textContent = String(state.placedItems.length);
+      const totalItems = state.placedItems.reduce((s, i) => s + i.qty, 0);
 
-      // Update rule cap indicator
-      if (ch.maxTypes !== Infinity) {
-        dom.itemCapCounter.textContent = `TYPES: ${state.items.length}/${ch.maxTypes}`;
-      } else if (ch.maxTotalQty !== Infinity) {
-        dom.itemCapCounter.textContent = `ITEMS: ${getTotalQtyCount()}/${ch.maxTotalQty}`;
+      if (state.puzzle && state.puzzle.rule.maxQty) {
+        dom.itemCapCounter.textContent = `${totalItems} / ${state.puzzle.rule.maxQty} ITEMS`;
+      } else if (state.puzzle && state.puzzle.rule.maxTypes) {
+        dom.itemCapCounter.textContent = `${state.placedItems.length} / ${state.puzzle.rule.maxTypes} TYPES`;
       } else {
-        dom.itemCapCounter.textContent = "";
+        dom.itemCapCounter.textContent = `${totalItems.toLocaleString()} ITEMS`;
       }
 
-      // Render text labels on the right SVG pan (no blocks)
-      dom.rightPanBlocks.innerHTML = '';
-      const visibleItems = state.items.slice(0, 5);
-      visibleItems.forEach((item, idx) => {
-        const y = 84 - idx * 14;
-        const label = `${item.qty}× ${item.name}`.toUpperCase();
-        const truncated = label.length > 18 ? label.slice(0, 17) + '…' : label;
+      dom.rightPanBlocks.innerHTML = "";
+      const visibleBlocks = state.placedItems.slice(-4);
+      visibleBlocks.forEach((item, idx) => {
+        const y = 74 - idx * 17;
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", "-44");
+        rect.setAttribute("y", String(y));
+        rect.setAttribute("width", "88");
+        rect.setAttribute("height", "15");
+        rect.setAttribute("fill", "var(--bg-surface)");
+        rect.setAttribute("stroke", "var(--ink)");
+        rect.setAttribute("stroke-width", "1.2");
 
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', '-48');
-        rect.setAttribute('y', String(y - 9));
-        rect.setAttribute('width', '96');
-        rect.setAttribute('height', '12');
-        rect.setAttribute('fill', 'var(--bg-surface)');
-        rect.setAttribute('stroke', 'var(--ink)');
-        rect.setAttribute('stroke-width', '1');
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", "0");
+        txt.setAttribute("y", String(y + 10.5));
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", "8");
+        txt.setAttribute("font-weight", "700");
+        txt.setAttribute("fill", "var(--ink)");
+        const label = `${item.qty}× ${item.name}`.slice(0, 15).toUpperCase();
+        txt.textContent = label;
+
         dom.rightPanBlocks.appendChild(rect);
-
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', '0');
-        text.setAttribute('y', String(y));
-        text.setAttribute('text-anchor', 'middle');
-        text.setAttribute('font-size', '7.5');
-        text.setAttribute('font-weight', '700');
-        text.setAttribute('fill', 'var(--ink)');
-        text.textContent = truncated;
-        dom.rightPanBlocks.appendChild(text);
+        dom.rightPanBlocks.appendChild(txt);
       });
 
-      if (state.items.length === 0) {
+      if (state.placedItems.length === 0) {
         dom.placedItemsList.innerHTML = `<span class="text-xs italic text-[var(--ink-muted)]">Right pan is empty. Place objects above to counterbalance the specimen.</span>`;
         return;
       }
 
-      dom.placedItemsList.innerHTML = '';
-      state.items.forEach((item, index) => {
-        const chip = document.createElement('div');
-        chip.className = 'inline-flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--bg-inset)] px-2 py-1 text-xs font-semibold';
+      dom.placedItemsList.innerHTML = "";
+      state.placedItems.forEach((item, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "inline-flex items-center gap-2 border border-[var(--rule)] bg-[var(--bg-inset)] px-2.5 py-1 text-xs font-medium";
         chip.innerHTML = `
-          <button type="button" data-action="dec" data-idx="${index}" class="px-1.5 py-0.5 border border-[var(--rule-soft)] bg-[var(--bg-surface)] hover:bg-[var(--ink)] hover:text-[var(--bg-paper)] font-mono-lab leading-none" title="Decrease quantity">-</button>
-          <span class="font-mono-lab">${item.qty}&times;</span>
-          <span>${escapeHtml(item.name)}</span>
-          <button type="button" data-action="inc" data-idx="${index}" class="px-1.5 py-0.5 border border-[var(--rule-soft)] bg-[var(--bg-surface)] hover:bg-[var(--ink)] hover:text-[var(--bg-paper)] font-mono-lab leading-none" title="Increase quantity">+</button>
-          <button type="button" data-action="rem" data-idx="${index}" class="ml-1 text-[var(--accent)] font-bold hover:opacity-75" title="Remove item">&times;</button>
+          <span class="font-bold font-mono-lab">${item.qty.toLocaleString()}&times;</span>
+          <span>${item.name}</span>
+          ${!state.roundLocked ? `<button type="button" data-idx="${idx}" class="ml-1 text-[var(--ink-muted)] hover:text-[var(--accent)] font-bold" title="Remove">&times;</button>` : ""}
         `;
+        const delBtn = chip.querySelector("button");
+        if (delBtn) {
+          delBtn.addEventListener("click", () => {
+            state.placedItems.splice(idx, 1);
+            renderPlacedItems();
+          });
+        }
         dom.placedItemsList.appendChild(chip);
       });
     }
 
-    function renderTestLog() {
-      dom.testLogSummary.textContent = `${state.testHistory.length}/${state.challenge.maxTests} USED`;
-      if (state.testHistory.length === 0) {
-        dom.testLogSection.classList.add('hidden');
+    function renderTestLogs() {
+      dom.testCountBadge.textContent = `${state.testsRemaining} LEFT`;
+      dom.testLogSummary.textContent = `${6 - state.testsRemaining}/6 USED`;
+      if (state.testLogs.length === 0) {
+        dom.testLogSection.classList.add("hidden");
         return;
       }
-      dom.testLogSection.classList.remove('hidden');
-      dom.testLogList.innerHTML = state.testHistory.map((entry, idx) => `
-        <div class="flex items-center justify-between text-[11px] px-2 py-1 bg-[var(--bg-inset)] border border-[var(--rule-soft)]">
-          <span class="truncate pr-2"><strong>#${idx + 1}:</strong> ${escapeHtml(entry.summary)}</span>
-          <span class="font-bold shrink-0 ${entry.isBalanced ? 'text-[var(--phosphor)]' : 'text-[var(--brass)]'}">${entry.verdict}</span>
-        </div>
-      `).join('');
+      dom.testLogSection.classList.remove("hidden");
+      dom.testLogList.innerHTML = "";
+      state.testLogs.slice().reverse().forEach(entry => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between text-[11px] bg-[var(--bg-inset)] border border-[var(--rule-soft)] px-2.5 py-1";
+        row.innerHTML = `
+          <span class="font-mono-lab text-[var(--ink-muted)]">TEST #${entry.num} (${entry.itemsSummary})</span>
+          <span class="font-bold" style="color:${entry.color}">${entry.verdict}</span>
+        `;
+        dom.testLogList.appendChild(row);
+      });
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    function updateControlLocks() {
+      const active = state.roundStarted && !state.roundLocked;
+      dom.itemNameInput.disabled = !active;
+      dom.itemQtyInput.disabled = !active;
+      dom.placeItemBtn.disabled = !active;
+      dom.clearPanBtn.disabled = !active;
+      dom.submitBtn.disabled = !active;
+      dom.testScaleBtn.disabled = !active || state.testsRemaining <= 0;
     }
 
-    // 10. Round Lifecycle: Start, Timer, Test Weigh, Final Lock
-    function startRound() {
-      if (state.roundStarted || state.gameOver) return;
-      state.roundStarted = true;
-      dom.startRoundBtn.classList.add('hidden');
-      renderSpecimenHeader();
+    function executeTestWeigh() {
+      if (!state.roundStarted || state.roundLocked || state.testsRemaining <= 0) return;
+      state.testsRemaining -= 1;
 
-      state.timerId = setInterval(() => {
-        state.timeLeft--;
-        dom.timerDisplay.textContent = formatClock(Math.max(0, state.timeLeft));
+      const target = state.puzzle.targetWeight;
+      const right = getEffectiveRightMass();
+      const diffRatio = (right - target) / target;
+
+      let verdict = "";
+      let color = "var(--ink)";
+      let tilt = 0;
+
+      if (Math.abs(diffRatio) <= 0.02) {
+        verdict = "EQUILIBRIUM (±2% LOCK ZONE)";
+        color = "var(--phosphor)";
+        tilt = 0;
+      } else if (diffRatio < -0.5) {
+        verdict = "SEVERELY LIGHT — ADD MUCH MORE MASS";
+        color = "var(--accent)";
+        tilt = -16;
+      } else if (diffRatio < -0.15) {
+        verdict = "MODERATELY LIGHT — RIGHT PAN RISING";
+        color = "var(--brass)";
+        tilt = -10;
+      } else if (diffRatio < 0) {
+        verdict = "SLIGHTLY LIGHT — CLOSE TO BALANCE";
+        color = "var(--brass)";
+        tilt = -4;
+      } else if (diffRatio > 0.5) {
+        verdict = "SEVERELY HEAVY — REMOVE MASS";
+        color = "var(--accent)";
+        tilt = 16;
+      } else if (diffRatio > 0.15) {
+        verdict = "MODERATELY HEAVY — RIGHT PAN DROPPING";
+        color = "var(--brass)";
+        tilt = 10;
+      } else {
+        verdict = "SLIGHTLY HEAVY — CLOSE TO BALANCE";
+        color = "var(--brass)";
+        tilt = 4;
+      }
+
+      updateBeamAngle(tilt);
+      dom.scaleReadout.textContent = `[ ${verdict} ]`;
+      dom.scaleReadout.style.color = color;
+
+      const totalItems = state.placedItems.reduce((s, i) => s + i.qty, 0);
+      state.testLogs.push({
+        num: 6 - state.testsRemaining,
+        itemsSummary: `${totalItems.toLocaleString()} items`,
+        verdict,
+        color
+      });
+
+      renderTestLogs();
+      updateControlLocks();
+    }
+
+    function openResultsModal(res) {
+      if (!res) return;
+      const { dayIndex } = getISTDateInfo();
+      document.getElementById("modalMode").textContent = res.mode === "daily" ? `DAILY #${String(dayIndex).padStart(3, "0")}` : "PRACTICE RUN";
+      document.getElementById("modalTitle").textContent = res.score >= 95 ? "PRECISION EQUILIBRIUM" : res.score >= 70 ? "CALIBRATION COMPLETE" : "BALANCE LOGGED";
+      document.getElementById("resScore").textContent = String(res.score);
+      document.getElementById("resAccuracy").textContent = `${res.accuracy.toFixed(1)}%`;
+      document.getElementById("resRank").textContent = res.rank ? `Rank #${res.rank}` : "Unranked";
+      document.getElementById("resStats").textContent = formatClock(res.timeRemaining);
+      document.getElementById("resTargetName").textContent = res.targetName;
+      document.getElementById("resTargetWeight").textContent = formatMass(res.targetWeight);
+      document.getElementById("resPlayerWeight").textContent = formatMass(res.playerWeight);
+
+      const listEl = document.getElementById("resItemList");
+      listEl.innerHTML = "";
+      if (!res.items || res.items.length === 0) {
+        listEl.innerHTML = `<div class="p-2.5 text-[var(--ink-muted)] italic">No counterweights placed on right pan.</div>`;
+      } else {
+        res.items.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between px-3 py-2 bg-[var(--bg-surface)]";
+          row.innerHTML = `
+            <span><strong>${item.qty.toLocaleString()}&times;</strong> ${item.name} <span class="text-[var(--ink-muted)]">(@ ${formatMass(item.unitWeight)})</span></span>
+            <span class="font-mono-lab font-bold">${formatMass(item.qty * item.unitWeight)}</span>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById("resNameInput").value = getPlayerName() === "YOU" ? "" : getPlayerName();
+      document.getElementById("resNameSavedHint").classList.add("hidden");
+      dom.resultsModal.classList.remove("hidden");
+    }
+
+    async function finalizeRound(reason = "locked") {
+      if (state.roundLocked) return;
+      state.roundLocked = true;
+      clearInterval(state.timerInterval);
+      dom.lockConfirmBar.classList.add("hidden");
+      dom.testConfirmBar.classList.add("hidden");
+      updateControlLocks();
+      renderPlacedItems();
+
+      const target = state.puzzle.targetWeight;
+      const effectiveRight = getEffectiveRightMass();
+      const relErr = Math.abs(effectiveRight - target) / target;
+      const accuracy = Math.max(0, Math.min(100, (1 - relErr) * 100));
+
+      let score = Math.round(accuracy);
+      if (relErr <= 0.02) score = 100;
+      if (effectiveRight === 0) score = 0;
+
+      const finalTilt = effectiveRight === 0 ? -18 : Math.max(-18, Math.min(18, ((effectiveRight - target) / target) * 20));
+      updateBeamAngle(finalTilt);
+      dom.scaleReadout.textContent = reason === "timeout" ? "[ TIME EXPIRED — LOCKED ]" : "[ FINAL BALANCE LOCKED ]";
+
+      const { dayIndex, dateKey } = getISTDateInfo();
+      const resultObj = {
+        mode: state.mode,
+        score,
+        accuracy,
+        timeRemaining: state.timeLeft,
+        targetName: state.puzzle.name,
+        targetWeight: target,
+        playerWeight: effectiveRight,
+        items: state.placedItems.map(i => ({ ...i })),
+        rank: null
+      };
+      state.lastResult = resultObj;
+
+      if (state.mode === "daily") {
+        const lastDate = localStorage.getItem(STORAGE_KEYS.lastCompletedDate);
+        let streak = parseInt(localStorage.getItem(STORAGE_KEYS.streak) || "0", 10);
+        if (lastDate !== dateKey) {
+          streak += 1;
+          localStorage.setItem(STORAGE_KEYS.streak, String(streak));
+          localStorage.setItem(STORAGE_KEYS.lastCompletedDate, dateKey);
+        }
+        dom.streakCount.textContent = String(streak);
+
+        localStorage.setItem(STORAGE_KEYS.dailyStatePrefix + dateKey, JSON.stringify({
+          completed: true,
+          result: resultObj
+        }));
+
+        const playerName = getPlayerName();
+        const board = await syncDailyScoreToCloud(dateKey, {
+          name: playerName,
+          score,
+          accuracy: Number(accuracy.toFixed(1)),
+          dayIndex
+        });
+        const idx = board.findIndex(e => e.name.toLowerCase() === playerName.toLowerCase());
+        if (idx !== -1) resultObj.rank = idx + 1;
+      }
+
+      openResultsModal(resultObj);
+    }
+
+    function startChronometer() {
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (!state.roundStarted || state.roundLocked) return;
+        state.timeLeft -= 1;
+        dom.timerDisplay.textContent = formatClock(state.timeLeft);
         if (state.timeLeft <= 20) {
-          dom.timerDisplay.classList.add('timer-urgent');
+          dom.timerDisplay.classList.add("timer-urgent");
         }
         if (state.timeLeft <= 0) {
-          clearInterval(state.timerId);
-          finalizeRound(true);
+          finalizeRound("timeout");
         }
       }, 1000);
     }
 
-    function executeTestWeigh() {
-      if (state.gameOver) return;
-      if (!state.roundStarted) startRound();
-      if (state.testsRemaining <= 0) {
-        showFeedback("All 6 test weighs expended. Lock Final Balance when ready.", true);
+    function loadRound() {
+      clearInterval(state.timerInterval);
+      const { dayIndex, dateKey } = getISTDateInfo();
+
+      dom.dailyPuzzleLabel.textContent = `DAILY #${String(dayIndex).padStart(3, "0")}`;
+      dom.streakCount.textContent = localStorage.getItem(STORAGE_KEYS.streak) || "0";
+
+      if (state.mode === "daily") {
+        const savedDailyRaw = localStorage.getItem(STORAGE_KEYS.dailyStatePrefix + dateKey);
+        if (savedDailyRaw) {
+          try {
+            const saved = JSON.parse(savedDailyRaw);
+            if (saved && saved.completed && saved.result) {
+              state.puzzle = generatePuzzle("daily", "normal", dayIndex);
+              state.roundStarted = true;
+              state.roundLocked = true;
+              state.placedItems = saved.result.items || [];
+              state.lastResult = saved.result;
+              dom.targetName.textContent = state.puzzle.name;
+              dom.targetClue.textContent = state.puzzle.clue;
+              dom.difficultyBadge.textContent = `[ ${state.puzzle.difficultyLabel} ]`;
+              dom.ruleText.textContent = state.puzzle.rule.text;
+              dom.panRatioReadout.textContent = `RATIO 1.00 : ${state.puzzle.rule.ratio.toFixed(2)}`;
+              dom.startRoundBtn.textContent = "VIEW DAILY RESULTS →";
+              dom.startRoundBtn.classList.remove("hidden");
+              dom.timerDisplay.textContent = formatClock(saved.result.timeRemaining);
+              dom.scaleReadout.textContent = "[ DAILY EDITION COMPLETED ]";
+              renderPlacedItems();
+              updateControlLocks();
+              return;
+            }
+          } catch {
+            // Proceed to fresh load
+          }
+        }
+      }
+
+      const seed = state.mode === "daily" ? dayIndex : state.practiceSeed;
+      const diff = state.mode === "daily" ? "normal" : state.difficulty;
+      state.puzzle = generatePuzzle(state.mode, diff, seed);
+      state.roundStarted = false;
+      state.roundLocked = false;
+      state.timeLeft = 150;
+      state.testsRemaining = 6;
+      state.testLogs = [];
+      state.placedItems = [];
+      state.lastResult = null;
+
+      dom.timerDisplay.classList.remove("timer-urgent");
+      dom.timerDisplay.textContent = "02:30";
+      dom.targetName.textContent = "SEALED SPECIMEN // READY TO UNSEAL";
+      dom.targetClue.textContent = "Press the red START button to unseal the left-pan specimen and begin the 150-second clock.";
+      dom.difficultyBadge.textContent = `[ ${state.puzzle.difficultyLabel} ]`;
+      dom.modifierBadge.classList.add("hidden");
+      dom.ruleText.textContent = state.puzzle.rule.text;
+      dom.panRatioReadout.textContent = `RATIO 1.00 : ${state.puzzle.rule.ratio.toFixed(2)}`;
+      dom.scaleReadout.textContent = "[ AWAITING START ]";
+      dom.scaleReadout.style.color = "var(--ink)";
+
+      dom.startRoundBtn.textContent = "ARE YOU READY? START →";
+      dom.startRoundBtn.classList.remove("hidden");
+      dom.newPracticeBtn.classList.toggle("hidden", state.mode !== "practice");
+      dom.lockConfirmBar.classList.add("hidden");
+      dom.testConfirmBar.classList.add("hidden");
+
+      updateBeamAngle(0);
+      renderPlacedItems();
+      renderTestLogs();
+      updateControlLocks();
+    }
+
+    function unsealAndStartRound() {
+      if (state.roundLocked && state.lastResult) {
+        openResultsModal(state.lastResult);
+        return;
+      }
+      if (state.roundStarted) return;
+
+      state.roundStarted = true;
+      dom.startRoundBtn.classList.add("hidden");
+      dom.targetName.textContent = state.puzzle.name;
+      dom.targetClue.textContent = state.puzzle.clue;
+      if (state.puzzle.modifierBadge) {
+        dom.modifierBadge.textContent = state.puzzle.modifierBadge;
+        dom.modifierBadge.classList.remove("hidden");
+      }
+      dom.scaleReadout.textContent = "[ LIVE — PLACE COUNTERWEIGHTS ]";
+      updateControlLocks();
+      startChronometer();
+      dom.itemNameInput.focus();
+    }
+
+    async function renderLeaderboardModal() {
+      const { dayIndex, dateKey } = getISTDateInfo();
+      document.getElementById("lbSubtitle").textContent = `Daily #${String(dayIndex).padStart(3, "0")} Standings`;
+      const statusEl = document.getElementById("lbSyncStatus");
+      const listEl = document.getElementById("leaderboardList");
+
+      statusEl.textContent = "SYNCING LIVE STANDINGS...";
+      const { list, live } = await fetchCloudLeaderboard(dateKey);
+      statusEl.textContent = live ? "LIVE CLOUD STANDINGS SYNCED" : "LOCAL DEVICE STANDINGS";
+
+      listEl.innerHTML = "";
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="p-3 text-[var(--ink-muted)] italic">No daily scores logged yet. Complete today's calibration to claim #1!</div>`;
         return;
       }
 
-      state.testsRemaining--;
-      dom.testCountBadge.textContent = `${state.testsRemaining} LEFT`;
-      if (state.testsRemaining === 0) dom.testScaleBtn.disabled = true;
-
-      const targetW = state.challenge.targetWeight;
-      const rightW = getEffectiveRightWeight();
-      const ratio = rightW / targetW;
-
-      let verdict = "";
-      let angle = 0;
-      let isBalanced = false;
-
-      if (Math.abs(1 - ratio) <= 0.02) {
-        verdict = "EQUILIBRIUM (±2%)";
-        angle = 0;
-        isBalanced = true;
-      } else if (ratio < 1) {
-        verdict = ratio < 0.5 ? "SEVERELY LIGHT (LEFT LOW)" : "SLIGHTLY LIGHT (LEFT LOW)";
-        angle = Math.max(-16, -16 * (1 - ratio));
-      } else {
-        verdict = ratio > 1.8 ? "SEVERELY HEAVY (RIGHT LOW)" : "SLIGHTLY HEAVY (RIGHT LOW)";
-        angle = Math.min(16, 14 * Math.min(1.5, ratio - 1));
-      }
-
-      state.targetAngle = angle;
-      dom.scaleReadout.textContent = `[ ${verdict} ]`;
-      dom.scaleReadout.style.color = isBalanced ? 'var(--phosphor)' : 'var(--accent)';
-
-      const summary = state.items.length === 0
-        ? "Empty pan"
-        : state.items.map(i => `${i.qty}× ${i.name}`).join(', ');
-      state.testHistory.push({ summary, verdict, isBalanced });
-      renderTestLog();
-    }
-
-    function finalizeRound(timedOut = false) {
-      if (state.gameOver) return;
-      state.gameOver = true;
-      clearInterval(state.timerId);
-      dom.lockConfirmBar.classList.add('hidden');
-      dom.testConfirmBar.classList.add('hidden');
-      dom.startRoundBtn.classList.add('hidden');
-
-      const ch = state.challenge;
-      const targetW = ch.targetWeight;
-      const playerW = getEffectiveRightWeight();
-
-      // Calculate accuracy & score (0 to 100)
-      const relError = Math.abs(playerW - targetW) / targetW;
-      const accuracy = Math.max(0, Math.min(100, (1 - relError) * 100));
-      let score = Math.round(accuracy);
-      if (accuracy >= 98) score = Math.min(100, score + 2);
-
-      // Tilt scale to true physical balance on reveal
-      const ratio = playerW / targetW;
-      if (Math.abs(1 - ratio) <= 0.02) {
-        state.targetAngle = 0;
-        dom.scaleReadout.textContent = "[ LOCKED: EQUILIBRIUM ]";
-        dom.scaleReadout.style.color = "var(--phosphor)";
-      } else if (ratio < 1) {
-        state.targetAngle = Math.max(-18, -18 * (1 - ratio));
-        dom.scaleReadout.textContent = "[ LOCKED: UNDERWEIGHT ]";
-      } else {
-        state.targetAngle = Math.min(18, 16 * Math.min(1.5, ratio - 1));
-        dom.scaleReadout.textContent = "[ LOCKED: OVERWEIGHT ]";
-      }
-
-      const elapsed = 150 - Math.max(0, state.timeLeft);
-      const clockStr = formatClock(elapsed);
-      const testsUsed = ch.maxTests - state.testsRemaining;
-
-      const runRecord = {
-        isDaily: ch.isDaily,
-        dateStr: ch.dateStr,
-        puzzleNumber: ch.puzzleNumber,
-        mode: ch.mode,
-        name: PlayerStore.getName(),
-        score,
-        accuracy: Number(accuracy.toFixed(1)),
-        clockStr,
-        testsUsed,
-        maxTests: ch.maxTests,
-        targetName: ch.targetName,
-        targetWeight: targetW,
-        playerWeight: Number(playerW.toFixed(3)),
-        items: state.items.map(i => ({ ...i })),
-        timedOut
-      };
-
-      PlayerStore.saveRun(runRecord);
-      if (ch.isDaily) {
-        const newStreak = StatsStore.recordDailyWin(ch.dateStr);
-        dom.streakCount.textContent = newStreak;
-      }
-
-      openResultsModal(runRecord);
-    }
-
-    function openResultsModal(rec) {
-      dom.modalMode.textContent = rec.mode;
-      dom.modalTitle.textContent = rec.timedOut ? "TIME EXPIRED — LOCKED" : "CALIBRATION COMPLETE";
-      dom.resScore.textContent = rec.score;
-      dom.resAccuracy.textContent = `${rec.accuracy.toFixed(1)}%`;
-      dom.resStats.textContent = `${rec.clockStr} • ${rec.testsUsed}/${rec.maxTests} tests`;
-      dom.resTargetName.textContent = rec.targetName;
-      dom.resTargetWeight.textContent = formatWeight(rec.targetWeight);
-      dom.resPlayerWeight.textContent = formatWeight(rec.playerWeight);
-      dom.resNameInput.value = PlayerStore.getName() === 'YOU' ? '' : PlayerStore.getName();
-      dom.resNameSavedHint.classList.add('hidden');
-
-      const standings = buildLeaderboardEntries();
-      const myIdx = standings.findIndex(s => s.isUser);
-      dom.resRank.textContent = myIdx >= 0 ? `Rank #${myIdx + 1} on Board` : "Recorded";
-
-      if (!rec.items || rec.items.length === 0) {
-        dom.resItemList.innerHTML = `<div class="p-2.5 text-[var(--ink-muted)] italic">No counterweights placed.</div>`;
-      } else {
-        dom.resItemList.innerHTML = rec.items.map(item => `
-          <div class="flex items-center justify-between px-3 py-2 bg-[var(--bg-surface)]">
-            <span><strong>${item.qty}&times;</strong> ${escapeHtml(item.name)} <span class="text-[var(--ink-muted)]">(@ ${formatWeight(item.unitWeight)})</span></span>
-            <span class="font-mono-lab font-bold">${formatWeight(item.qty * item.unitWeight)}</span>
-          </div>
-        `).join('');
-      }
-
-      dom.resultsModal.classList.remove('hidden');
-    }
-
-    // 11. Daily Leaderboard (Zero Bots — Real Player Runs Only)
-    function buildLeaderboardEntries() {
-      const entries = [];
-      const dailyRun = PlayerStore.getDailyRun();
-      const latestRun = PlayerStore.getLatestRun();
-      const chosen = dailyRun || latestRun;
-      if (chosen) {
-        entries.push({
-          name: PlayerStore.getName(),
-          score: chosen.score,
-          accuracy: chosen.accuracy,
-          clockStr: chosen.clockStr,
-          modeTag: chosen.isDaily ? 'DAILY' : 'PRACTICE',
-          isUser: true
-        });
-      }
-      return entries.sort((a, b) => b.score - a.score || b.accuracy - a.accuracy);
-    }
-
-    function renderLeaderboard() {
-      const info = getTodayDateInfo();
-      dom.lbSubtitle.textContent = `Daily #${String(info.puzzleNumber).padStart(3, '0')} Standings`;
-      dom.lbNameInput.value = PlayerStore.getName() === 'YOU' ? '' : PlayerStore.getName();
-      dom.lbNameSavedHint.classList.add('hidden');
-
-      const entries = buildLeaderboardEntries();
-      if (entries.length === 0) {
-        dom.leaderboardList.innerHTML = `
-          <div class="p-4 text-center text-[var(--ink-muted)] italic">
-            No daily calibrations logged yet for Daily #${String(info.puzzleNumber).padStart(3, '0')}. Complete today's challenge to claim Rank #1!
-          </div>
-        `;
-        return;
-      }
-
-      dom.leaderboardList.innerHTML = entries.map((e, i) => `
-        <div class="flex items-center justify-between px-3 py-2.5 ${e.isUser ? 'bg-[var(--bg-inset)] font-bold' : 'bg-[var(--bg-surface)]'}">
-          <div class="flex items-center gap-2.5">
-            <span class="font-mono-lab text-[var(--ink-muted)]">#${i + 1}</span>
-            <span>${escapeHtml(e.name)}</span>
-            <span class="text-[9px] px-1 py-0.5 border border-[var(--rule-soft)] uppercase">${e.modeTag}</span>
+      const me = getPlayerName().toLowerCase();
+      list.forEach((entry, idx) => {
+        const isMe = entry.name.toLowerCase() === me;
+        const row = document.createElement("div");
+        row.className = `flex items-center justify-between px-3 py-2.5 ${isMe ? "bg-[var(--bg-inset)] font-bold" : "bg-[var(--bg-surface)]"}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="font-mono-lab text-[var(--ink-muted)]">#${idx + 1}</span>
+            <span>${entry.name}</span>
+            <span class="px-1 py-0.5 text-[9px] border border-[var(--rule-soft)] uppercase">DAILY</span>
           </div>
           <div class="font-mono-lab">
-            <span>${e.score} PTS</span>
-            <span class="text-[var(--ink-muted)] ml-1">(${e.accuracy}%)</span>
+            <strong>${entry.score} PTS</strong> <span class="text-[var(--ink-muted)]">(${Number(entry.accuracy).toFixed(1)}%)</span>
           </div>
-        </div>
-      `).join('');
+        `;
+        listEl.appendChild(row);
+      });
     }
 
-    // 12. Load / Switch Challenge
-    function loadChallenge() {
-      clearInterval(state.timerId);
-      state.items = [];
-      state.testHistory = [];
-      state.timeLeft = 150;
-      state.roundStarted = false;
-      state.gameOver = false;
-      state.currentAngle = 0;
-      state.targetAngle = 0;
+    // 6. Initialize Event Listeners & Boot
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+        document.getElementById("themeToggleBtn").textContent = "Light";
+      }
 
-      dom.timerDisplay.textContent = "02:30";
-      dom.timerDisplay.classList.remove('timer-urgent');
-      dom.lockConfirmBar.classList.add('hidden');
-      dom.testConfirmBar.classList.add('hidden');
-      hideFeedback();
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        localStorage.setItem(STORAGE_KEYS.theme, isDark ? "dark" : "light");
+        document.getElementById("themeToggleBtn").textContent = isDark ? "Light" : "Dark";
+      });
 
-      const info = getTodayDateInfo();
-      dom.dailyPuzzleLabel.textContent = `DAILY #${String(info.puzzleNumber).padStart(3, '0')}`;
-      dom.streakCount.textContent = StatsStore.get().streak;
-      dom.activePlayerBadge.textContent = PlayerStore.getName();
+      setPlayerName(getPlayerName());
 
-      if (state.isDaily) {
+      dom.dailyModeBtn.addEventListener("click", () => {
+        state.mode = "daily";
         dom.dailyModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider bg-[var(--ink)] text-[var(--bg-paper)] transition-colors";
         dom.practiceModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors";
-        dom.difficultySelect.classList.add('hidden');
-        dom.newPracticeBtn.classList.add('hidden');
+        dom.difficultySelect.classList.add("hidden");
         dom.editionSubtitle.textContent = "// DAILY EDITION";
+        loadRound();
+      });
 
-        // Check if today's IST Daily is already locked/completed
-        const completedDaily = PlayerStore.getDailyRun();
-        if (completedDaily) {
-          state.challenge = generateChallenge({ isDaily: true, difficulty: 'normal' });
-          state.gameOver = true;
-          state.roundStarted = true;
-          dom.startRoundBtn.classList.add('hidden');
-          dom.testScaleBtn.disabled = true;
-          dom.submitBtn.disabled = true;
-          dom.clearPanBtn.disabled = true;
-          dom.scaleReadout.textContent = `[ DAILY COMPLETED • ${completedDaily.score}/100 PTS ]`;
-          dom.scaleReadout.style.color = "var(--phosphor)";
-          dom.panRatioReadout.textContent = `RATIO 1.00 : ${state.challenge.rightPanMultiplier.toFixed(2)}`;
-          renderSpecimenHeader();
-          renderPlacedItems();
-          renderTestLog();
-          openResultsModal(completedDaily);
-          return;
-        }
-      } else {
+      dom.practiceModeBtn.addEventListener("click", () => {
+        state.mode = "practice";
         dom.practiceModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider bg-[var(--ink)] text-[var(--bg-paper)] transition-colors";
         dom.dailyModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors";
-        dom.difficultySelect.classList.remove('hidden');
-        dom.newPracticeBtn.classList.remove('hidden');
+        dom.difficultySelect.classList.remove("hidden");
         dom.editionSubtitle.textContent = "// PRACTICE LAB";
-      }
+        loadRound();
+      });
 
-      state.challenge = generateChallenge({ isDaily: state.isDaily, difficulty: state.difficulty });
-      state.testsRemaining = state.challenge.maxTests;
+      dom.difficultySelect.addEventListener("change", (e) => {
+        state.difficulty = e.target.value;
+        state.practiceSeed = Math.floor(Math.random() * 100000);
+        loadRound();
+      });
 
-      dom.startRoundBtn.classList.remove('hidden');
-      dom.testScaleBtn.disabled = false;
-      dom.submitBtn.disabled = false;
-      dom.clearPanBtn.disabled = false;
-      dom.testCountBadge.textContent = `${state.testsRemaining} LEFT`;
-      dom.scaleReadout.textContent = "[ AWAITING TEST WEIGH ]";
-      dom.scaleReadout.style.color = "var(--ink)";
-      dom.panRatioReadout.textContent = `RATIO 1.00 : ${state.challenge.rightPanMultiplier.toFixed(2)}`;
+      dom.newPracticeBtn.addEventListener("click", () => {
+        state.practiceSeed = Math.floor(Math.random() * 100000);
+        loadRound();
+      });
 
-      renderSpecimenHeader();
-      renderPlacedItems();
-      renderTestLog();
-    }
+      dom.startRoundBtn.addEventListener("click", unsealAndStartRound);
 
-    // 13. IST Midnight Countdown Clock (12:00 AM IST = 18:30 UTC)
-    function updateIstCountdown() {
-      const nowMs = Date.now();
-      const istNow = new Date(nowMs + IST_OFFSET_MS);
-      const nextMidnightIstInUtc = Date.UTC(
-        istNow.getUTCFullYear(),
-        istNow.getUTCMonth(),
-        istNow.getUTCDate() + 1,
-        0, 0, 0
-      ) - IST_OFFSET_MS;
+      dom.addItemForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!state.roundStarted || state.roundLocked) return;
 
-      const diffSec = Math.max(0, Math.floor((nextMidnightIstInUtc - nowMs) / 1000));
-      const h = Math.floor(diffSec / 3600);
-      const m = Math.floor((diffSec % 3600) / 60);
-      const s = diffSec % 60;
-      dom.nextDailyCountdown.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} IST`;
-    }
+        const rawName = dom.itemNameInput.value.trim();
+        const qty = parseInt(dom.itemQtyInput.value, 10);
+        if (!rawName || isNaN(qty) || qty < 1) return;
 
-    // 14. Theme Management
-    function applyTheme(isDark) {
-      if (isDark) {
-        document.documentElement.classList.add('dark');
-        dom.themeToggleBtn.textContent = 'Light';
-        SafeStorage.set('oddweight_theme', 'dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-        dom.themeToggleBtn.textContent = 'Dark';
-        SafeStorage.set('oddweight_theme', 'light');
-      }
-    }
+        if (!state.puzzle.allowAbstract && isAbstractConcept(rawName)) {
+          showInlineFeedback(`"${rawName}" is an abstract concept. Place a physical object (or switch to Practice → Expert mode)!`);
+          return;
+        }
 
-    // 15. Event Listeners
-    dom.startRoundBtn.addEventListener('click', () => startRound());
+        const existingIdx = state.placedItems.findIndex(i => i.name.toLowerCase() === rawName.toLowerCase());
+        if (existingIdx === -1 && state.puzzle.rule.maxTypes && state.placedItems.length >= state.puzzle.rule.maxTypes) {
+          showInlineFeedback(`Rule Violation: Maximum ${state.puzzle.rule.maxTypes} distinct object types allowed.`);
+          return;
+        }
 
-    dom.dailyModeBtn.addEventListener('click', () => {
-      if (!state.isDaily) {
-        state.isDaily = true;
-        loadChallenge();
-      }
-    });
+        const currentTotalQty = state.placedItems.reduce((s, i) => s + i.qty, 0);
+        if (state.puzzle.rule.maxQty && currentTotalQty + qty > state.puzzle.rule.maxQty) {
+          showInlineFeedback(`Rule Violation: Maximum ${state.puzzle.rule.maxQty} total items allowed on pan.`);
+          return;
+        }
 
-    dom.practiceModeBtn.addEventListener('click', () => {
-      if (state.isDaily) {
-        state.isDaily = false;
-        loadChallenge();
-      }
-    });
+        const unitWeight = resolveObjectWeight(rawName, state.puzzle.allowAbstract);
+        if (existingIdx !== -1) {
+          state.placedItems[existingIdx].qty += qty;
+        } else {
+          state.placedItems.push({ name: rawName, qty, unitWeight });
+        }
 
-    dom.difficultySelect.addEventListener('change', (e) => {
-      state.difficulty = e.target.value;
-      loadChallenge();
-    });
+        dom.itemNameInput.value = "";
+        dom.itemQtyInput.value = "1";
+        renderPlacedItems();
+      });
 
-    dom.newPracticeBtn.addEventListener('click', () => loadChallenge());
-
-    // Add item form
-    dom.addItemForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (state.gameOver) return;
-      if (!state.roundStarted) startRound();
-      hideFeedback();
-
-      const rawName = dom.itemNameInput.value.trim();
-      const qty = Math.max(1, Math.min(1000000, Math.round(Number(dom.itemQtyInput.value) || 1)));
-      dom.itemQtyInput.value = String(qty);
-
-      if (!rawName) return;
-
-      if (isAbstractConcept(rawName)) {
-        showFeedback(`"${rawName}" is an abstract concept with no physical mass. Enter a real-world object.`, true);
-        return;
-      }
-
-      const ch = state.challenge;
-      if (ch.foodOnly && !isFoodItem(rawName)) {
-        showFeedback(`Rule Violation: Only edible food items are allowed in this calibration.`, true);
-        return;
-      }
-
-      const existingIdx = state.items.findIndex(i => i.name.toLowerCase() === rawName.toLowerCase());
-      if (existingIdx === -1 && state.items.length >= ch.maxTypes) {
-        showFeedback(`Rule Violation: Maximum ${ch.maxTypes} distinct object types allowed.`, true);
-        return;
-      }
-
-      if (getTotalQtyCount() + qty > ch.maxTotalQty) {
-        showFeedback(`Rule Violation: Maximum ${ch.maxTotalQty} total items allowed across all types.`, true);
-        return;
-      }
-
-      const unitWeight = resolveObjectWeight(rawName);
-      if (unitWeight === null) return;
-
-      if (existingIdx >= 0) {
-        state.items[existingIdx].qty += qty;
-      } else {
-        state.items.push({ name: rawName, qty, unitWeight });
-      }
-
-      dom.itemNameInput.value = '';
-      dom.itemQtyInput.value = '1';
-      renderPlacedItems();
-    });
-
-    // Shift+Enter shortcut inside inputs triggers Test Weigh confirmation
-    [dom.itemNameInput, dom.itemQtyInput].forEach(inp => {
-      inp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.shiftKey) {
+      dom.itemNameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && e.shiftKey) {
           e.preventDefault();
           dom.testScaleBtn.click();
         }
       });
-    });
 
-    // Placed item +/- and remove delegation
-    dom.placedItemsList.addEventListener('click', (e) => {
-      if (state.gameOver) return;
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const idx = Number(btn.dataset.idx);
-      const action = btn.dataset.action;
-      const item = state.items[idx];
-      if (!item) return;
+      dom.clearPanBtn.addEventListener("click", () => {
+        if (!state.roundStarted || state.roundLocked) return;
+        state.placedItems = [];
+        renderPlacedItems();
+      });
 
-      if (action === 'inc') {
-        if (getTotalQtyCount() + 1 > state.challenge.maxTotalQty) {
-          showFeedback(`Rule Violation: Maximum ${state.challenge.maxTotalQty} total items allowed.`, true);
+      dom.testScaleBtn.addEventListener("click", () => {
+        if (!state.roundStarted || state.roundLocked || state.testsRemaining <= 0) return;
+        dom.lockConfirmBar.classList.add("hidden");
+        dom.testConfirmText.textContent = `WARNING: CONSUME 1 OF ${state.testsRemaining} REMAINING TEST WEIGHS?`;
+        dom.testConfirmBar.classList.remove("hidden");
+      });
+
+      dom.cancelTestBtn.addEventListener("click", () => {
+        dom.testConfirmBar.classList.add("hidden");
+      });
+
+      dom.confirmTestBtn.addEventListener("click", () => {
+        dom.testConfirmBar.classList.add("hidden");
+        executeTestWeigh();
+      });
+
+      dom.submitBtn.addEventListener("click", () => {
+        if (!state.roundStarted || state.roundLocked) return;
+        dom.testConfirmBar.classList.add("hidden");
+        dom.lockConfirmBar.classList.remove("hidden");
+      });
+
+      dom.cancelLockBtn.addEventListener("click", () => {
+        dom.lockConfirmBar.classList.add("hidden");
+      });
+
+      dom.confirmLockBtn.addEventListener("click", () => {
+        finalizeRound("locked");
+      });
+
+      dom.closeResultsBtn.addEventListener("click", () => dom.resultsModal.classList.add("hidden"));
+      document.getElementById("playPracticeAfterBtn").addEventListener("click", () => {
+        dom.resultsModal.classList.add("hidden");
+        dom.practiceModeBtn.click();
+      });
+      document.getElementById("openLeaderboardFromResBtn").addEventListener("click", () => {
+        dom.resultsModal.classList.add("hidden");
+        dom.leaderboardModal.classList.remove("hidden");
+        renderLeaderboardModal();
+      });
+
+      document.getElementById("leaderboardBtn").addEventListener("click", () => {
+        dom.leaderboardModal.classList.remove("hidden");
+        renderLeaderboardModal();
+      });
+      document.getElementById("editPlayerBadgeBtn").addEventListener("click", () => {
+        dom.leaderboardModal.classList.remove("hidden");
+        renderLeaderboardModal();
+      });
+      dom.closeLeaderboardBtn.addEventListener("click", () => dom.leaderboardModal.classList.add("hidden"));
+      document.getElementById("refreshLbBtn").addEventListener("click", renderLeaderboardModal);
+
+      async function handleNameSave(newName, hintEl) {
+        const clean = setPlayerName(newName);
+        hintEl.classList.remove("hidden");
+        setTimeout(() => hintEl.classList.add("hidden"), 2500);
+
+        const { dayIndex, dateKey } = getISTDateInfo();
+        if (state.lastResult && state.lastResult.mode === "daily") {
+          await syncDailyScoreToCloud(dateKey, {
+            name: clean,
+            score: state.lastResult.score,
+            accuracy: Number(state.lastResult.accuracy.toFixed(1)),
+            dayIndex
+          });
+        }
+        renderLeaderboardModal();
+      }
+
+      document.getElementById("lbNameForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleNameSave(document.getElementById("lbNameInput").value, document.getElementById("lbNameSavedHint"));
+      });
+
+      document.getElementById("resultsNameForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleNameSave(document.getElementById("resNameInput").value, document.getElementById("resNameSavedHint"));
+      });
+
+      document.getElementById("copyShareTokenBtn").addEventListener("click", () => {
+        const { dayIndex, dateKey } = getISTDateInfo();
+        const me = getPlayerName();
+        const board = getLocalBoard(dateKey);
+        const myEntry = board.find(e => e.name.toLowerCase() === me.toLowerCase()) || (state.lastResult ? {
+          name: me,
+          score: state.lastResult.score,
+          accuracy: Number(state.lastResult.accuracy.toFixed(1)),
+          dayIndex
+        } : null);
+
+        if (!myEntry) {
+          document.getElementById("lbSyncStatus").textContent = "PLAY TODAY'S DAILY FIRST TO COPY CODE";
           return;
         }
-        item.qty += 1;
-      } else if (action === 'dec') {
-        item.qty -= 1;
-        if (item.qty <= 0) state.items.splice(idx, 1);
-      } else if (action === 'rem') {
-        state.items.splice(idx, 1);
-      }
-      hideFeedback();
-      renderPlacedItems();
-    });
+        const token = "OW1:" + btoa(JSON.stringify(myEntry));
+        const temp = document.createElement("textarea");
+        temp.value = token;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        document.getElementById("lbSyncStatus").textContent = "SCORE CODE COPIED TO CLIPBOARD!";
+      });
 
-    dom.clearPanBtn.addEventListener('click', () => {
-      if (state.gameOver) return;
-      state.items = [];
-      hideFeedback();
-      renderPlacedItems();
-    });
+      document.getElementById("toggleImportTokenBtn").addEventListener("click", () => {
+        document.getElementById("importTokenForm").classList.toggle("hidden");
+      });
 
-    // Test Weigh inline warning confirmation flow
-    dom.testScaleBtn.addEventListener('click', () => {
-      if (state.gameOver || state.testsRemaining <= 0) return;
-      dom.lockConfirmBar.classList.add('hidden');
-      dom.testConfirmText.textContent = `WARNING: CONSUME 1 OF ${state.testsRemaining} REMAINING TEST WEIGHS?`;
-      dom.testConfirmBar.classList.remove('hidden');
-    });
-
-    dom.cancelTestBtn.addEventListener('click', () => {
-      dom.testConfirmBar.classList.add('hidden');
-    });
-
-    dom.confirmTestBtn.addEventListener('click', () => {
-      dom.testConfirmBar.classList.add('hidden');
-      executeTestWeigh();
-    });
-
-    // Lock Final Balance inline warning confirmation flow
-    dom.submitBtn.addEventListener('click', () => {
-      if (state.gameOver) return;
-      dom.testConfirmBar.classList.add('hidden');
-      dom.lockConfirmBar.classList.remove('hidden');
-    });
-
-    dom.cancelLockBtn.addEventListener('click', () => {
-      dom.lockConfirmBar.classList.add('hidden');
-    });
-
-    dom.confirmLockBtn.addEventListener('click', () => {
-      dom.lockConfirmBar.classList.add('hidden');
-      finalizeRound(false);
-    });
-
-    // Modals & Callsign Handlers
-    dom.closeResultsBtn.addEventListener('click', () => dom.resultsModal.classList.add('hidden'));
-    dom.playPracticeAfterBtn.addEventListener('click', () => {
-      dom.resultsModal.classList.add('hidden');
-      state.isDaily = false;
-      loadChallenge();
-    });
-
-    dom.openLeaderboardFromResBtn.addEventListener('click', () => {
-      dom.resultsModal.classList.add('hidden');
-      renderLeaderboard();
-      dom.leaderboardModal.classList.remove('hidden');
-    });
-
-    dom.resultsNameForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const updated = PlayerStore.setName(dom.resNameInput.value);
-      dom.activePlayerBadge.textContent = updated;
-      dom.resNameSavedHint.classList.remove('hidden');
-    });
-
-    dom.leaderboardBtn.addEventListener('click', () => {
-      renderLeaderboard();
-      dom.leaderboardModal.classList.remove('hidden');
-    });
-    dom.editPlayerBadgeBtn.addEventListener('click', () => {
-      renderLeaderboard();
-      dom.leaderboardModal.classList.remove('hidden');
-      dom.lbNameInput.focus();
-    });
-    dom.closeLeaderboardBtn.addEventListener('click', () => dom.leaderboardModal.classList.add('hidden'));
-
-    dom.lbNameForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const updated = PlayerStore.setName(dom.lbNameInput.value);
-      dom.activePlayerBadge.textContent = updated;
-      renderLeaderboard();
-      dom.lbNameSavedHint.classList.remove('hidden');
-    });
-
-    dom.scalesBtn.addEventListener('click', () => dom.scalesModal.classList.remove('hidden'));
-    dom.closeScalesBtn.addEventListener('click', () => dom.scalesModal.classList.add('hidden'));
-
-    dom.helpBtn.addEventListener('click', () => dom.helpModal.classList.remove('hidden'));
-    dom.closeHelpBtn.addEventListener('click', () => dom.helpModal.classList.add('hidden'));
-    dom.startPlayingBtn.addEventListener('click', () => {
-      SafeStorage.set('oddweight_seen_help', '1');
-      dom.helpModal.classList.add('hidden');
-    });
-
-    dom.feedbackBtn.addEventListener('click', () => {
-      dom.feedbackStatus.classList.add('hidden');
-      dom.feedbackModal.classList.remove('hidden');
-      dom.feedbackMessage.focus();
-    });
-    dom.closeFeedbackBtn.addEventListener('click', () => dom.feedbackModal.classList.add('hidden'));
-    dom.feedbackForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const category = dom.feedbackCategory.value;
-      const msg = dom.feedbackMessage.value.trim();
-      if (!msg) return;
-
-      dom.feedbackSubmitBtn.disabled = true;
-      dom.feedbackSubmitBtn.textContent = 'Transmitting...';
-      dom.feedbackStatus.classList.remove('hidden');
-      dom.feedbackStatus.style.color = 'var(--ink-muted)';
-      dom.feedbackStatus.textContent = 'Sending telemetry to creator...';
-
-      try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({
-            access_key: '791fade8-de2a-4f76-91a0-0a11c8a30e15',
-            subject: `[ODD WEIGHT] ${category}`,
-            from_name: PlayerStore.getName(),
-            category,
-            message: msg
-          })
-        });
-        const data = await res.json();
-        if (data.success) {
-          dom.feedbackStatus.style.color = 'var(--phosphor)';
-          dom.feedbackStatus.textContent = '✓ FEEDBACK TRANSMITTED. Thank you, Operator!';
-          dom.feedbackMessage.value = '';
-          setTimeout(() => {
-            dom.feedbackModal.classList.add('hidden');
-            dom.feedbackStatus.classList.add('hidden');
-          }, 1400);
-        } else {
-          throw new Error(data.message || 'Submission failed');
+      document.getElementById("importTokenForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const raw = document.getElementById("importTokenInput").value.trim();
+        if (!raw.startsWith("OW1:")) return;
+        try {
+          const parsed = JSON.parse(atob(raw.slice(4)));
+          const { dateKey } = getISTDateInfo();
+          if (parsed && parsed.name && typeof parsed.score === "number") {
+            await syncDailyScoreToCloud(dateKey, parsed);
+            document.getElementById("importTokenInput").value = "";
+            document.getElementById("importTokenForm").classList.add("hidden");
+            renderLeaderboardModal();
+          }
+        } catch {
+          document.getElementById("lbSyncStatus").textContent = "INVALID SCORE CODE";
         }
-      } catch (err) {
-        dom.feedbackStatus.style.color = 'var(--accent)';
-        dom.feedbackStatus.textContent = 'Transmission failed. Please check your connection and try again.';
-      } finally {
-        dom.feedbackSubmitBtn.disabled = false;
-        dom.feedbackSubmitBtn.textContent = 'Transmit Feedback →';
-      }
+      });
+
+      document.getElementById("scalesBtn").addEventListener("click", () => dom.scalesModal.classList.remove("hidden"));
+      dom.closeScalesBtn.addEventListener("click", () => dom.scalesModal.classList.add("hidden"));
+
+      document.getElementById("helpBtn").addEventListener("click", () => dom.helpModal.classList.remove("hidden"));
+      dom.closeHelpBtn.addEventListener("click", () => dom.helpModal.classList.add("hidden"));
+      dom.startPlayingBtn.addEventListener("click", () => dom.helpModal.classList.add("hidden"));
+
+      document.getElementById("feedbackBtn").addEventListener("click", () => {
+        const currentCallsign = getPlayerName();
+        document.getElementById("feedbackSenderName").value = currentCallsign === "YOU" ? "" : currentCallsign;
+        document.getElementById("feedbackStatus").classList.add("hidden");
+        dom.feedbackModal.classList.remove("hidden");
+      });
+      dom.closeFeedbackBtn.addEventListener("click", () => dom.feedbackModal.classList.add("hidden"));
+
+      document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const statusEl = document.getElementById("feedbackStatus");
+        const submitBtn = document.getElementById("feedbackSubmitBtn");
+        const senderName = document.getElementById("feedbackSenderName").value.trim() || "Anonymous";
+        const category = document.getElementById("feedbackCategory").value;
+        const message = document.getElementById("feedbackMessage").value.trim();
+        if (!message) return;
+
+        submitBtn.disabled = true;
+        statusEl.textContent = "TRANSMITTING TO LAB...";
+        statusEl.style.color = "var(--ink-muted)";
+        statusEl.classList.remove("hidden");
+
+        try {
+          const res = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              access_key: "791fade8-de2a-4f76-91a0-0a11c8a30e15",
+              subject: `[ODD WEIGHT] ${category} — from ${senderName}`,
+              from_name: senderName,
+              sender: senderName,
+              category,
+              message
+            })
+          });
+          const data = await res.json();
+          if (data.success) {
+            statusEl.textContent = "✓ FEEDBACK TRANSMITTED TO CREATOR!";
+            statusEl.style.color = "var(--phosphor)";
+            document.getElementById("feedbackMessage").value = "";
+            setTimeout(() => dom.feedbackModal.classList.add("hidden"), 1500);
+          } else {
+            throw new Error("Submission failed");
+          }
+        } catch {
+          statusEl.textContent = "TRANSMISSION ERROR — PLEASE TRY AGAIN.";
+          statusEl.style.color = "var(--accent)";
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          dom.resultsModal.classList.add("hidden");
+          dom.leaderboardModal.classList.add("hidden");
+          dom.scalesModal.classList.add("hidden");
+          dom.helpModal.classList.add("hidden");
+          dom.feedbackModal.classList.add("hidden");
+        }
+      });
+
+      setInterval(() => {
+        const { msUntilReset } = getISTDateInfo();
+        const totalSec = Math.floor(msUntilReset / 1000);
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSec % 60).padStart(2, "0");
+        dom.nextDailyCountdown.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+
+      loadRound();
     });
-
-    // 16. Boot Instrument
-    window.onload = function () {
-      const savedTheme = SafeStorage.get('oddweight_theme');
-      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        applyTheme(true);
-      } else {
-        applyTheme(false);
-      }
-
-      loadChallenge();
-      updateIstCountdown();
-      setInterval(updateIstCountdown, 1000);
-      requestAnimationFrame(animateScaleLoop);
-
-      if (!SafeStorage.get('oddweight_seen_help')) {
-        dom.helpModal.classList.remove('hidden');
-      }
-    };
   </script>
 </body>
 </html>
