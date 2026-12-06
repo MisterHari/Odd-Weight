@@ -672,7 +672,17 @@
       </div>
 
       <!-- Clean Share Score Button -->
-      <div class="flex items-center justify-between gap-2 pt-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-2">
+          <button id="exportSaveBtn" type="button" class="text-[10px] font-mono-lab underline text-[var(--ink-muted)] hover:text-[var(--ink)]" title="Download permanent backup of your streak & scores">
+            Backup Data
+          </button>
+          <span class="text-[10px] text-[var(--ink-muted)]">•</span>
+          <button id="importSaveBtn" type="button" class="text-[10px] font-mono-lab underline text-[var(--ink-muted)] hover:text-[var(--ink)]" title="Restore backup file">
+            Restore
+          </button>
+          <input id="importSaveFile" type="file" accept=".json" class="hidden" />
+        </div>
         <span id="challengeExchangeMsg" class="text-[10px] font-semibold text-[var(--phosphor)]"></span>
         <button id="copyChallengeCodeBtn" type="button" class="lab-btn lab-btn-ink px-4 py-2 text-xs font-bold uppercase tracking-wider shrink-0 ml-auto">
           Copy My Score
@@ -1335,6 +1345,48 @@
     };
 
     // 6. Natural-Language Object Mass Resolver
+    const SPECIMEN_RESTRICTION_GROUPS = [
+      ["golden retriever", "dog", "puppy", "labrador", "german shepherd", "husky", "poodle", "beagle", "corgi", "pug", "chihuahua", "doberman", "rottweiler", "great dane", "st bernard", "french bulldog", "border collie"],
+      ["bengal tiger", "tiger", "siberian tiger", "lion", "lioness", "leopard", "snow leopard", "jaguar", "cheetah", "panther", "cougar", "puma", "cat", "kitten"],
+      ["great white shark", "shark", "bull shark", "tiger shark", "hammerhead shark", "basking shark", "whale shark", "megalodon"],
+      ["african bush elephant", "african elephant", "asian elephant", "elephant", "mammoth"],
+      ["iphone 16 pro", "iphone 16", "iphone 15", "iphone 17", "iphone", "smartphone", "phone", "mobile", "samsung galaxy", "google pixel"],
+      ["macbook air m4", "macbook air", "macbook pro", "macbook", "laptop", "chromebook", "thinkpad"],
+      ["playstation 5", "ps5", "ps5 pro", "playstation", "xbox", "xbox series x", "console"],
+      ["toyota corolla", "corolla", "honda civic", "porsche 911 gt3 rs", "porsche 911", "porsche", "car", "sedan", "sports car", "coupe", "supercar"],
+      ["arjun mk.1a", "arjun", "tank", "main battle tank", "m1 abrams", "m1a2 abrams", "leopard 2", "t-90", "t-72"],
+      ["boeing 747-400", "boeing 747", "boeing 737", "boeing 777", "boeing 787", "airbus a380", "airbus a320", "airplane", "aeroplane", "airliner", "jet", "jumbo jet"],
+      ["grand piano", "upright piano", "piano", "steinway"],
+      ["bowling ball", "ball"],
+      ["fifa regulation size 5 football", "football", "soccer ball"],
+      ["chicken curry", "curry", "butter chicken"],
+      ["gold bullion bar", "gold bar", "silver bar"],
+      ["earth", "mars", "jupiter", "saturn", "venus", "mercury", "uranus", "neptune", "pluto", "planet"],
+      ["sirius a", "sirius", "betelgeuse", "sun", "star"],
+      ["sagittarius a*", "ton 618", "black hole"],
+      ["the moon", "moon"]
+    ];
+
+    function isRestrictedCounterweight(rawInput, specimenName) {
+      if (!specimenName) return null;
+      const inputClean = rawInput.trim().toLowerCase().replace(/[^a-z0-9\s*.-]/g, "");
+      const inputSingular = singularizeWord(inputClean);
+      const specClean = specimenName.trim().toLowerCase();
+
+      if (specClean.includes(inputClean) && inputClean.length >= 3) {
+        return `Restricted: "${rawInput}" matches today's specimen (${specimenName})! Use a different object to counterbalance.`;
+      }
+
+      for (const group of SPECIMEN_RESTRICTION_GROUPS) {
+        const specMatchesGroup = group.some(term => specClean.includes(term));
+        const inputMatchesGroup = group.some(term => inputClean === term || inputSingular === term || inputClean.includes(term));
+        if (specMatchesGroup && inputMatchesGroup) {
+          return `Restricted: You cannot use "${rawInput}" (same object/species family as "${specimenName}") as a counterweight!`;
+        }
+      }
+      return null;
+    }
+
     function singularizeWord(w) {
       if (OBJECT_WEIGHTS[w] !== undefined) return w;
       if (w.endsWith("ies") && w.length > 4) {
@@ -1558,6 +1610,9 @@
       leaderboardList: document.getElementById("leaderboardList"),
       copyChallengeCodeBtn: document.getElementById("copyChallengeCodeBtn"),
       challengeExchangeMsg: document.getElementById("challengeExchangeMsg"),
+      exportSaveBtn: document.getElementById("exportSaveBtn"),
+      importSaveBtn: document.getElementById("importSaveBtn"),
+      importSaveFile: document.getElementById("importSaveFile"),
 
       scalesBtn: document.getElementById("scalesBtn"),
       scalesModal: document.getElementById("scalesModal"),
@@ -1781,14 +1836,22 @@
 
       dom.placedItemsList.innerHTML = STATE.placedItems.map((item, idx) => `
         <div class="py-2 flex items-center justify-between gap-2">
-          <div class="truncate">
+          <div class="truncate flex-1 min-w-0">
             <span class="font-mono-lab font-bold">${item.qty.toLocaleString()}×</span>
             <span class="font-medium">${escapeHtml(item.name)}</span>
           </div>
           ${STATE.roundLocked ? "" : `
-            <button type="button" data-remove-idx="${idx}" class="text-[10px] font-bold uppercase px-1.5 py-0.5 border border-[var(--rule-soft)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
-              Remove
-            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-dec-idx="${idx}" title="Decrease quantity by 1" class="w-6 h-6 flex items-center justify-center text-xs font-bold border border-[var(--rule)] bg-[var(--bg-inset)] hover:bg-[var(--ink)] hover:text-[var(--bg-paper)] transition-colors">
+                −
+              </button>
+              <button type="button" data-inc-idx="${idx}" title="Increase quantity by 1" class="w-6 h-6 flex items-center justify-center text-xs font-bold border border-[var(--rule)] bg-[var(--bg-inset)] hover:bg-[var(--ink)] hover:text-[var(--bg-paper)] transition-colors">
+                +
+              </button>
+              <button type="button" data-remove-idx="${idx}" title="Remove item" class="ml-1 text-[10px] font-bold uppercase px-1.5 py-1 border border-[var(--rule-soft)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
+                ×
+              </button>
+            </div>
           `}
         </div>
       `).join("");
@@ -1980,38 +2043,22 @@
       dom.resultsModal.classList.remove("hidden");
     }
 
-    // 12. Daily Persistence, Shared Cloud Leaderboard & Score Exchange
-    const CLOUD_BLOB_URL = "https://jsonblob.com/api/jsonBlob/0195a8c4-7e2b-7000-8a1f-9c3d4e5f6a7b";
-    const KV_FALLBACK_URL = "https://kvdb.io/DrG7xP9mK2wL5nQ8vB3j/oddweight_daily_2026";
-
-    function getSavedDailyResult() {
-      try {
-        const raw = localStorage.getItem(`oddweight_daily_${STATE.dailyInfo.dateStr}`);
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function saveDailyResult(entry) {
-      localStorage.setItem(`oddweight_daily_${entry.dateStr}`, JSON.stringify(entry));
-      updateStreak(entry.dateStr);
-      syncDailyScoreToCloud(entry);
-    }
-
-    function updateStreak(todayStr) {
-      const lastDate = localStorage.getItem("oddweight_last_daily_date");
-      let streak = parseInt(localStorage.getItem("oddweight_streak") || "0", 10);
-      if (lastDate !== todayStr) {
-        streak = lastDate ? streak + 1 : 1;
-        localStorage.setItem("oddweight_streak", String(streak));
-        localStorage.setItem("oddweight_last_daily_date", todayStr);
-      }
-      dom.streakCount.textContent = streak;
-    }
-
-    // 12. Daily Persistence & Real-Time Global Standings
+    // 12. Permanent Persistence & Real-Time Global Standings (Never resets across updates)
     const GLOBAL_BOARD_ENDPOINT = "https://kvdb.io/5xQ9mKp2wL8nR4vB7jYc/oddweight_global_v1";
+
+    function migrateLegacyStorage() {
+      try {
+        // Recover callsign or streak from any legacy key prefixes if present
+        if (!localStorage.getItem("oddweight_callsign")) {
+          const legacyName = localStorage.getItem("odd_weight_callsign") || localStorage.getItem("playerCallsign");
+          if (legacyName) localStorage.setItem("oddweight_callsign", legacyName);
+        }
+        if (!localStorage.getItem("oddweight_streak")) {
+          const legacyStreak = localStorage.getItem("odd_weight_streak") || localStorage.getItem("streak");
+          if (legacyStreak) localStorage.setItem("oddweight_streak", legacyStreak);
+        }
+      } catch {}
+    }
 
     function getSavedDailyResult() {
       try {
@@ -2167,6 +2214,8 @@
 
     // 13. Event Listeners & Initialization
     document.addEventListener("DOMContentLoaded", () => {
+      migrateLegacyStorage();
+      STATE.playerCallsign = localStorage.getItem("oddweight_callsign") || "";
       if (localStorage.getItem("oddweight_theme") === "dark") {
         document.documentElement.classList.add("dark");
         dom.themeToggleBtn.textContent = "Light";
@@ -2213,6 +2262,13 @@
         const rawName = dom.objectNameInput.value.trim();
         const qty = Math.max(1, Math.min(1000000, parseInt(dom.objectQtyInput.value, 10) || 1));
 
+        const restrictionError = isRestrictedCounterweight(rawName, STATE.specimen && STATE.specimen.name);
+        if (restrictionError) {
+          dom.inputErrorMsg.textContent = restrictionError;
+          dom.inputErrorMsg.classList.remove("hidden");
+          return;
+        }
+
         const allowAbstract = STATE.mode === "practice" && STATE.difficulty === "expert";
         const resolved = resolveObjectWeight(rawName, allowAbstract);
 
@@ -2240,8 +2296,33 @@
       });
 
       dom.placedItemsList.addEventListener("click", (e) => {
+        if (STATE.roundLocked) return;
+        const incBtn = e.target.closest("[data-inc-idx]");
+        if (incBtn) {
+          const idx = parseInt(incBtn.getAttribute("data-inc-idx"), 10);
+          if (STATE.placedItems[idx]) {
+            STATE.placedItems[idx].qty = Math.min(1000000, STATE.placedItems[idx].qty + 1);
+            renderPlacedItems();
+          }
+          return;
+        }
+
+        const decBtn = e.target.closest("[data-dec-idx]");
+        if (decBtn) {
+          const idx = parseInt(decBtn.getAttribute("data-dec-idx"), 10);
+          if (STATE.placedItems[idx]) {
+            if (STATE.placedItems[idx].qty > 1) {
+              STATE.placedItems[idx].qty -= 1;
+            } else {
+              STATE.placedItems.splice(idx, 1);
+            }
+            renderPlacedItems();
+          }
+          return;
+        }
+
         const btn = e.target.closest("[data-remove-idx]");
-        if (!btn || STATE.roundLocked) return;
+        if (!btn) return;
         const idx = parseInt(btn.getAttribute("data-remove-idx"), 10);
         STATE.placedItems.splice(idx, 1);
         renderPlacedItems();
@@ -2349,6 +2430,50 @@
           dom.challengeExchangeMsg.textContent = "✓ Copied challenge message & link!";
           setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2500);
         });
+      });
+
+      dom.exportSaveBtn.addEventListener("click", () => {
+        const backup = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("oddweight_")) backup[k] = localStorage.getItem(k);
+        }
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `oddweight-backup-${STATE.dailyInfo.dateStr}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        dom.challengeExchangeMsg.textContent = "✓ Backup downloaded!";
+        setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2500);
+      });
+
+      dom.importSaveBtn.addEventListener("click", () => dom.importSaveFile.click());
+      dom.importSaveFile.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            for (const [k, v] of Object.entries(data)) {
+              if (k.startsWith("oddweight_") && typeof v === "string") {
+                localStorage.setItem(k, v);
+              }
+            }
+            STATE.playerCallsign = localStorage.getItem("oddweight_callsign") || "";
+            dom.activePlayerBadge.textContent = STATE.playerCallsign || "YOU";
+            dom.streakCount.textContent = localStorage.getItem("oddweight_streak") || "0";
+            loadLeaderboard();
+            dom.challengeExchangeMsg.textContent = "✓ Data restored!";
+            setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2500);
+          } catch {
+            dom.challengeExchangeMsg.textContent = "Invalid backup file.";
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
       });
 
       // Auto-import friend's score if opened via shared link (?c=OW1:...)
