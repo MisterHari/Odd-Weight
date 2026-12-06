@@ -2,6 +2,8 @@
 
 ODD WEIGHT is a physics-inspired balance puzzle game where you estimate and counterbalance the mass of mystery objects on a mechanical laboratory scale.
 
+👉PLAY IT NOW ::::: https://misterhari.github.io/Odd-Weight/
+
 💡 Where It Came From
 
 The idea was inspired by a simple, everyday childhood habit: balancing a normal ruler across two fingers and sliding them toward the center until it sits perfectly level. ODD WEIGHT turns that tactile sense of equilibrium into a guessing and logic puzzle—replacing a ruler with a brass beam scale and everyday objects, animals, vehicles, and megastructures.
