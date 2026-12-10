@@ -683,10 +683,10 @@
         </div>
       </div>
 
-      <!-- Personal Career Telemetry Strip -->
+      <!-- Personal Career Telemetry Strip (Per-Tab or Combined All) -->
       <div class="grid grid-cols-4 gap-1.5 border border-[var(--rule)] bg-[var(--bg-surface)] p-2.5 text-center font-mono-lab">
         <div>
-          <div class="text-[9px] uppercase tracking-wider text-[var(--ink-muted)]">PLAYED</div>
+          <div id="statPlayedLabel" class="text-[9px] uppercase tracking-wider text-[var(--ink-muted)]">PLAYED</div>
           <div id="statPlayed" class="text-sm sm:text-base font-bold">0</div>
         </div>
         <div class="border-l border-[var(--rule-soft)]">
@@ -914,7 +914,7 @@
       { id: "miniature", label: "MINIATURE (0.15×)", mult: 0.15, desc: "Precision 1:2 scale replica (0.15× mass)." }
     ];
 
-    // 3. Universal Real-World Object-Mass Lexicon (860+ Specific Entries)
+    // 3. Universal Real-World Object-Mass Lexicon
     const OBJECT_WEIGHTS = {
       // Micro, Light, Office & Stationery
       "light": 0.0001, "photon": 0.00001,
@@ -1777,6 +1777,7 @@
       revealSpecimenName: document.getElementById("revealSpecimenName"),
       revealTargetMass: document.getElementById("revealTargetMass"),
       revealRatioNote: document.getElementById("revealRatioNote"),
+      revealRequiredMass: document.getElementById("revealRequiredMass"),
       revealPlayerMass: document.getElementById("revealPlayerMass"),
       revealItemsBreakdown: document.getElementById("revealItemsBreakdown"),
       dailyCallsignBox: document.getElementById("dailyCallsignBox"),
@@ -1819,6 +1820,7 @@
       soundToggleBtn: document.getElementById("soundToggleBtn"),
       themeToggleBtn: document.getElementById("themeToggleBtn"),
 
+      statPlayedLabel: document.getElementById("statPlayedLabel"),
       statPlayed: document.getElementById("statPlayed"),
       statAvgScore: document.getElementById("statAvgScore"),
       statBestAcc: document.getElementById("statBestAcc"),
@@ -2227,6 +2229,7 @@
       dom.revealSpecimenName.textContent = STATE.specimen.name;
       dom.revealTargetMass.textContent = formatMass(targetRaw);
       dom.revealRatioNote.textContent = `${STATE.ratio.toFixed(2)}×`;
+      dom.revealRequiredMass.textContent = formatMass(targetEff);
       dom.revealPlayerMass.textContent = formatMass(playerMass);
 
       if (STATE.placedItems.length === 0) {
@@ -2253,6 +2256,7 @@
           items: STATE.placedItems,
           callsign: STATE.playerCallsign || "Operator"
         });
+        recordCareerStat(score, accuracy, "daily");
       } else {
         dom.dailyCallsignBox.classList.add("hidden");
         dom.nextPracticeBtn.textContent = "Next Round";
@@ -2264,8 +2268,8 @@
           callsign: STATE.playerCallsign || "YOU",
           ts: Date.now()
         });
+        recordCareerStat(score, accuracy, STATE.difficulty);
       }
-      recordCareerStat(score, accuracy);
 
       updateControlsState();
       openResultsModal();
@@ -2298,6 +2302,20 @@
       } catch {
         return null;
       }
+    }
+
+    function getAllSavedDailyResults() {
+      const list = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && /^oddweight_daily_\d{4}-\d{2}-\d{2}$/.test(k)) {
+            const parsed = JSON.parse(localStorage.getItem(k) || "null");
+            if (parsed && typeof parsed.score === "number") list.push(parsed);
+          }
+        }
+      } catch {}
+      return list;
     }
 
     function saveDailyResult(entry) {
@@ -2337,23 +2355,84 @@
       dom.streakCount.textContent = streak;
     }
 
-    function recordCareerStat(score, accuracy) {
+    function recordCareerStat(score, accuracy, bucketKey = "all") {
       try {
-        const stats = JSON.parse(localStorage.getItem("oddweight_career_stats") || '{"played":0,"totalScore":0,"bestAcc":0}');
-        stats.played = (stats.played || 0) + 1;
-        stats.totalScore = (stats.totalScore || 0) + score;
-        stats.bestAcc = Math.max(stats.bestAcc || 0, Number(accuracy.toFixed(1)));
-        localStorage.setItem("oddweight_career_stats", JSON.stringify(stats));
+        const updateBucket = (key) => {
+          const stats = JSON.parse(localStorage.getItem(key) || '{"played":0,"totalScore":0,"bestAcc":0}');
+          stats.played = (stats.played || 0) + 1;
+          stats.totalScore = (stats.totalScore || 0) + score;
+          stats.bestAcc = Math.max(stats.bestAcc || 0, Number(accuracy.toFixed(1)));
+          localStorage.setItem(key, JSON.stringify(stats));
+        };
+        updateBucket("oddweight_stats_all");
+        if (bucketKey && bucketKey !== "all") {
+          updateBucket(`oddweight_stats_${bucketKey}`);
+        }
       } catch {}
     }
 
-    function renderCareerStats() {
+    function getBucketStats(bucketKey) {
       try {
-        const stats = JSON.parse(localStorage.getItem("oddweight_career_stats") || '{"played":0,"totalScore":0,"bestAcc":0}');
+        if (bucketKey === "daily") {
+          const dailyRuns = getAllSavedDailyResults();
+          if (dailyRuns.length > 0) {
+            return {
+              played: dailyRuns.length,
+              totalScore: dailyRuns.reduce((s, r) => s + r.score, 0),
+              bestAcc: Math.max(...dailyRuns.map(r => Number(r.accuracy || 0)))
+            };
+          }
+          const rawDaily = localStorage.getItem("oddweight_stats_daily");
+          if (rawDaily) return JSON.parse(rawDaily);
+          return { played: 0, totalScore: 0, bestAcc: 0 };
+        }
+
+        if (["normal", "medium", "hard", "expert"].includes(bucketKey)) {
+          const runs = getPracticeResults(bucketKey);
+          if (runs.length > 0) {
+            return {
+              played: runs.length,
+              totalScore: runs.reduce((s, r) => s + r.score, 0),
+              bestAcc: Math.max(...runs.map(r => Number(r.accuracy || 0)))
+            };
+          }
+          const rawTier = localStorage.getItem(`oddweight_stats_${bucketKey}`);
+          if (rawTier) return JSON.parse(rawTier);
+          return { played: 0, totalScore: 0, bestAcc: 0 };
+        }
+
+        if (bucketKey === "all") {
+          const dailyRuns = getAllSavedDailyResults();
+          const practiceTiers = ["normal", "medium", "hard", "expert"];
+          const practiceRuns = practiceTiers.flatMap(t => getPracticeResults(t));
+          const combinedRuns = [...dailyRuns, ...practiceRuns];
+
+          if (combinedRuns.length > 0) {
+            return {
+              played: combinedRuns.length,
+              totalScore: combinedRuns.reduce((s, r) => s + r.score, 0),
+              bestAcc: Math.max(...combinedRuns.map(r => Number(r.accuracy || 0)))
+            };
+          }
+
+          const rawAll = localStorage.getItem("oddweight_stats_all");
+          if (rawAll) return JSON.parse(rawAll);
+          const legacy = localStorage.getItem("oddweight_career_stats");
+          if (legacy) return JSON.parse(legacy);
+          return { played: 0, totalScore: 0, bestAcc: 0 };
+        }
+      } catch {}
+      return { played: 0, totalScore: 0, bestAcc: 0 };
+    }
+
+    function renderCareerStats(tabKey = STATE.leaderboardTab) {
+      try {
+        const stats = getBucketStats(tabKey);
         const streak = parseInt(localStorage.getItem("oddweight_streak") || "0", 10);
         const maxStreak = Math.max(streak, parseInt(localStorage.getItem("oddweight_max_streak") || "0", 10));
         const avg = stats.played > 0 ? Math.round(stats.totalScore / stats.played) : 0;
-        dom.statPlayed.textContent = stats.played;
+        dom.statPlayedLabel.textContent = tabKey === "all" ? "TOTAL" : "PLAYED";
+        dom.statPlayed.textContent = stats.played || 0;
         dom.statAvgScore.textContent = avg;
         dom.statBestAcc.textContent = `${Number(stats.bestAcc || 0).toFixed(1)}%`;
         dom.statMaxStreak.textContent = `${maxStreak}D`;
@@ -2433,7 +2512,7 @@
       const tab = STATE.leaderboardTab;
       updateLeaderboardTabStyles();
       dom.lbCallsignInput.value = STATE.playerCallsign;
-      renderCareerStats();
+      renderCareerStats(tab);
 
       if (tab === "daily") {
         dom.leaderboardSubtitle.textContent = "SHARED DAILY TELEMETRY";
@@ -2482,45 +2561,35 @@
       }
 
       if (tab === "all") {
+        const allStats = getBucketStats("all");
         dom.leaderboardSubtitle.textContent = "COMBINED TELEMETRY DOSSIER";
-        dom.leaderboardTitle.textContent = "All Modes Combined Report";
-        dom.leaderboardStatus.firstElementChild.textContent = "DAILY + 4 PRACTICE TIERS SUMMARY";
+        dom.leaderboardTitle.textContent = `All Modes (${allStats.played || 0} Total Games)`;
+        dom.leaderboardStatus.firstElementChild.textContent = "DAILY + 4 PRACTICE TIERS BREAKDOWN";
 
         const tiers = [
-          { key: "daily", label: `DAILY #${pNum}` },
-          { key: "normal", label: "PRACTICE • NORMAL" },
-          { key: "medium", label: "PRACTICE • MEDIUM" },
-          { key: "hard", label: "PRACTICE • HARD" },
-          { key: "expert", label: "PRACTICE • EXPERT" }
+          { key: "daily", label: "DAILY" },
+          { key: "normal", label: "NORMAL" },
+          { key: "medium", label: "MEDIUM" },
+          { key: "hard", label: "HARD" },
+          { key: "expert", label: "EXPERT" }
         ];
 
-        const myDaily = getSavedDailyResult();
         const sectionsHtml = tiers.map(t => {
-          if (t.key === "daily") {
-            if (!myDaily) {
-              return `<div class="px-3 py-2 flex items-center justify-between text-[var(--ink-muted)]"><span>${t.label}</span><span>NOT COMPLETED YET</span></div>`;
-            }
-            return `
-              <div class="px-3 py-2 flex items-center justify-between bg-[var(--bg-surface)] font-bold">
-                <span>${t.label}</span>
-                <span>${myDaily.score} PTS (${Number(myDaily.accuracy).toFixed(1)}%)</span>
-              </div>
-            `;
+          const bStats = getBucketStats(t.key);
+          const count = bStats.played || 0;
+          if (count === 0) {
+            return `<div class="px-3 py-2 flex items-center justify-between text-[var(--ink-muted)]"><span class="font-bold">${t.label}</span><span>0 GAMES</span></div>`;
           }
-          const records = getPracticeResults(t.key);
-          if (records.length === 0) {
-            return `<div class="px-3 py-2 flex items-center justify-between text-[var(--ink-muted)]"><span>${t.label}</span><span>0 ROUNDS</span></div>`;
-          }
-          const best = records[0];
-          const avgPts = Math.round(records.reduce((s, r) => s + r.score, 0) / records.length);
+          const avgPts = Math.round((bStats.totalScore || 0) / count);
+          const bestAcc = Number(bStats.bestAcc || 0).toFixed(1);
           return `
-            <div class="px-3 py-2 flex items-center justify-between">
+            <div class="px-3 py-2 flex items-center justify-between bg-[var(--bg-surface)]">
               <div>
                 <span class="font-bold">${t.label}</span>
-                <span class="text-[10px] text-[var(--ink-muted)]">(${records.length} runs • avg ${avgPts} pts)</span>
+                <span class="text-[10px] text-[var(--ink-muted)]">(${count} ${count === 1 ? "GAME" : "GAMES"} • avg ${avgPts} pts)</span>
               </div>
               <div class="font-bold text-[var(--phosphor)]">
-                BEST: ${best.score} PTS (${Number(best.accuracy).toFixed(1)}%)
+                BEST: ${bestAcc}%
               </div>
             </div>
           `;
@@ -2531,13 +2600,14 @@
       }
 
       const tierUpper = tab.toUpperCase();
+      const tierStats = getBucketStats(tab);
       dom.leaderboardSubtitle.textContent = "LOCAL PRACTICE TELEMETRY";
-      dom.leaderboardTitle.textContent = `${tierUpper} Practice Standings`;
-      dom.leaderboardStatus.firstElementChild.textContent = `${tierUpper} TIER PERSONAL RECORDS`;
+      dom.leaderboardTitle.textContent = `${tierUpper} Practice (${tierStats.played || 0} Games)`;
+      dom.leaderboardStatus.firstElementChild.textContent = `${tierUpper} TIER • ${tierStats.played || 0} GAMES PLAYED`;
 
       const records = getPracticeResults(tab);
       if (records.length === 0) {
-        dom.leaderboardList.innerHTML = `<div class="p-4 text-center text-[var(--ink-muted)]">No ${tierUpper} Practice rounds logged yet. Play a round in Practice → ${tierUpper} to set a record!</div>`;
+        dom.leaderboardList.innerHTML = `<div class="p-4 text-center text-[var(--ink-muted)]">0 games played in ${tierUpper} Practice yet.</div>`;
         return;
       }
 
@@ -2607,6 +2677,7 @@
           const targetEff = getTargetEffectiveMass();
           const delta = playerMass - targetEff;
           dom.revealTargetMass.textContent = formatMass(targetRaw);
+          dom.revealRequiredMass.textContent = formatMass(targetEff);
           dom.revealPlayerMass.textContent = formatMass(playerMass);
           dom.resultDelta.textContent = `${delta >= 0 ? "+" : "-"}${formatMass(Math.abs(delta))}`;
           if (STATE.placedItems.length > 0) {
