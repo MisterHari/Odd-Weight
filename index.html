@@ -22,6 +22,7 @@
       }
     }
   </script>
+  <!-- [STYLE] Theme Variables, Typography, Panel/Button Styles & Animations -->
   <style>
     :root {
       --bg-paper: #F4F1EA;
@@ -51,6 +52,13 @@
       --brass: #E0A842;
       --phosphor: #4ADE80;
       --grid-dot: rgba(226, 221, 208, 0.09);
+    }
+
+    input, textarea, select {
+      color: var(--ink);
+    }
+    input::placeholder, textarea::placeholder {
+      color: var(--ink-muted);
     }
 
     body {
@@ -207,7 +215,7 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-[#D9381E] selection:text-white">
 
-  <!-- TOP MASTHEAD / INSTRUMENT HEADER -->
+  <!-- [UI: HEADER] Top Masthead, Mode/Difficulty/Unit Toggles, Nav Buttons & Daily Meta Bar -->
   <header class="w-full border-b-[1.5px] border-[var(--rule)] bg-[var(--bg-surface)]">
     <div class="max-w-4xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <!-- Brand / Title -->
@@ -285,10 +293,10 @@
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE -->
+  <!-- [UI: WORKSPACE] Main Game Area (Specimen Dossier, Beam Scale, Input Form & Ledger) -->
   <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
 
-    <!-- TOP SPECIMEN DOSSIER & CHRONOMETER -->
+    <!-- [UI: DOSSIER] Left-Pan Specimen Title/Clue, Chronometer, Start/Next Round & Calibration Rules -->
     <section class="lab-panel p-3.5 sm:p-5">
       <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-[var(--rule-soft)]">
         <div class="space-y-1">
@@ -342,7 +350,7 @@
       </div>
     </section>
 
-    <!-- CENTER PRECISION BEAM BALANCE INSTRUMENT -->
+    <!-- [UI: SCALE] Interactive SVG Beam Balance, Equilibrium Feedback & Test/Lock Confirmation Bars -->
     <section id="scaleInstrumentPanel" class="lab-panel p-3 sm:p-5 flex flex-col items-center relative overflow-hidden">
       <!-- Instrument Top Telemetry Readout -->
       <div class="w-full flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-1">
@@ -461,7 +469,7 @@
       </div>
     </section>
 
-    <!-- BOTTOM WORKBENCH: OBJECT INPUT & COUNTERWEIGHT LEDGER -->
+    <!-- [UI: WORKBENCH] Counterweight Input Form, Telemetry History Log & Right-Pan Ledger -->
     <section class="grid grid-cols-1 md:grid-cols-12 gap-4">
       <!-- Left: Add Counterweight Input Form (7 cols) -->
       <div class="md:col-span-7 lab-panel p-3.5 sm:p-4 flex flex-col justify-between gap-3">
@@ -540,7 +548,7 @@
     </section>
   </main>
 
-  <!-- FOOTER -->
+  <!-- [UI: FOOTER] Credits, Repository Link & Send Feedback Button -->
   <footer class="w-full border-t border-[var(--rule-soft)] bg-[var(--bg-surface)] mt-6">
     <div class="max-w-4xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
       <div>
@@ -559,7 +567,7 @@
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- 1. END-OF-ROUND REVEAL & SCORE BREAKDOWN MODAL -->
+  <!-- [MODAL: RESULTS] 1. End-of-Round Reveal, Exact Mass Comparison & Share Card -->
   <div id="resultsModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="lab-panel w-full max-w-xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4">
       <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
@@ -647,7 +655,7 @@
     </div>
   </div>
 
-  <!-- 2. DAILY & PRACTICE LEADERBOARD MODAL -->
+  <!-- [MODAL: LEADERBOARD] 2. Daily & Practice Standings (6 Tabs), Callsign, Career Stats & Hidden Admin Backup -->
   <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="lab-panel w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4">
       <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
@@ -745,7 +753,7 @@
     </div>
   </div>
 
-  <!-- 3. SCALES & CALIBRATION RULES MODAL -->
+  <!-- [MODAL: SCALES] 3. Scale Modes, Leverage Ratios, Modifiers & Difficulty Tiers -->
   <div id="scalesModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="lab-panel w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4">
       <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
@@ -775,7 +783,7 @@
     </div>
   </div>
 
-  <!-- 4. OPERATING MANUAL (?) MODAL -->
+  <!-- [MODAL: HELP] 4. How to Play Operating Manual -->
   <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="lab-panel w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4">
       <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
@@ -797,7 +805,7 @@
     </div>
   </div>
 
-  <!-- 5. SILENT IN-GAME FEEDBACK MODAL (WEB3FORMS) -->
+  <!-- [MODAL: FEEDBACK] 5. In-Game Bug/Weight Correction Form (Web3Forms) -->
   <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="lab-panel w-full max-w-md p-4 sm:p-6 space-y-4">
       <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
@@ -857,7 +865,8 @@
     const LB_TO_KG = 0.45359237;
     const KG_TO_LB = 2.20462262185;
 
-    // 1. Seeded PRNG & Deterministic UTC Daily Engine (#000 = Dec 3, 2026)
+    // [SECTION 1: CORE UTILS] Seeded PRNG, Deterministic UTC Daily Engine (#000 = Dec 3, 2026) & Mass Formatter
+    // [FN: mulberry32] Deterministic seeded pseudo-random number generator for Daily puzzles
     function mulberry32(seed) {
       return function() {
         let t = seed += 0x6D2B79F5;
@@ -867,6 +876,7 @@
       };
     }
 
+    // [FN: getUTCDateInfo] Computes current UTC date string, Daily puzzle #, and ms until next 00:00 UTC reset
     function getUTCDateInfo() {
       const now = new Date();
       const y = now.getUTCFullYear();
@@ -884,6 +894,7 @@
       return { dateStr, puzzleNumber, msUntilReset };
     }
 
+    // [FN: formatMass] Formats kg mass into readable metric (mg/g/kg/t/Yg) or imperial (oz/lb/US tons)
     function formatMass(kg, unit = STATE.unit) {
       if (kg === 0) return unit === "lb" ? "0 lb" : "0 g";
       if (unit === "lb") {
@@ -905,7 +916,7 @@
       return `${(kg * 1e6).toLocaleString(undefined, { maximumFractionDigits: 2 })} mg`;
     }
 
-    // 2. Physical Modifiers
+    // [SECTION 2: MODIFIERS] Physical specimen multipliers (Standard, Waterlogged, Hollow, Brass, Miniature)
     const MODIFIERS = [
       { id: "standard", label: "STANDARD", mult: 1.0, desc: "Standard dry calibration specimen." },
       { id: "waterlogged", label: "WATERLOGGED (+35%)", mult: 1.35, desc: "Saturated with absorbed moisture (+35% mass)." },
@@ -914,7 +925,7 @@
       { id: "miniature", label: "MINIATURE (0.15×)", mult: 0.15, desc: "Precision 1:2 scale replica (0.15× mass)." }
     ];
 
-    // 3. Universal Real-World Object-Mass Lexicon
+    // [SECTION 3: DATA] Universal Real-World Object-Mass Lexicon (OBJECT_WEIGHTS)
     const OBJECT_WEIGHTS = {
       // Micro, Light, Office & Stationery
       "light": 0.0001, "photon": 0.00001,
@@ -1338,9 +1349,275 @@
       "venus": 4.867e24, "earth": 5.972e24, "uranus": 8.681e25, "neptune": 1.024e26,
       "saturn": 5.683e26, "jupiter": 1.898e27, "sun": 1.989e30, "star": 1.989e30,
       "sirius": 4.018e30, "betelgeuse": 3.28e31, "black hole": 1e31, "sagittarius a*": 8.54e36, "ton 618": 1.3e41
+    ,
+
+      // Expanded Catalog (Phones, Consoles, Vehicles, Foods, Tech, Nature, Bulk Buckets)
+      "iphone 4": 0.137, "iphone 5s": 0.112, "iphone 6": 0.129, "iphone 7": 0.138,
+      "iphone 8": 0.148, "iphone x": 0.174, "iphone xr": 0.194, "iphone 11": 0.194,
+      "iphone 12": 0.164, "iphone 12 mini": 0.135, "iphone 13": 0.174, "iphone 13 mini": 0.141,
+      "iphone 14": 0.172, "iphone 14 pro": 0.206, "iphone 14 pro max": 0.24, "iphone se": 0.144,
+      "galaxy s21": 0.169, "galaxy s22": 0.167, "galaxy s23": 0.168, "galaxy s23 ultra": 0.234,
+      "galaxy note 9": 0.201, "pixel 7": 0.197, "pixel 8": 0.187, "pixel 8a": 0.188,
+      "oneplus nord": 0.184, "apple watch ultra": 0.061, "galaxy watch": 0.033, "ipad mini": 0.293,
+      "kindle paperwhite": 0.205, "game boy": 0.3, "game boy advance": 0.14, "nintendo ds": 0.275,
+      "psp": 0.28, "ps vita": 0.26, "ps1": 1.2, "ps2": 2.2,
+      "ps3": 5.0, "xbox 360": 3.5, "xbox one": 3.5, "wii": 1.2,
+      "gamecube": 1.4, "nes": 1.2, "snes": 1.1, "airpods pro": 0.056,
+      "airpods max": 0.385, "hero splendor": 112.0, "honda shine": 114.0, "bajaj pulsar 150": 148.0,
+      "tvs jupiter": 107.0, "tvs apache rtr 160": 138.0, "suzuki access": 104.0, "yamaha r15": 141.0,
+      "yamaha mt-15": 141.0, "ktm duke 200": 159.0, "royal enfield bullet 350": 195.0, "royal enfield himalayan": 196.0,
+      "ola s1 pro": 116.0, "bajaj chetak": 134.0, "kawasaki ninja h2": 238.0, "ducati panigale v4": 198.0,
+      "hayabusa": 264.0, "maruti 800": 650.0, "maruti wagon r": 840.0, "maruti baleno": 940.0,
+      "maruti brezza": 1200.0, "maruti ertiga": 1200.0, "hyundai verna": 1220.0, "kia sonet": 1200.0,
+      "kia seltos": 1350.0, "tata punch": 1030.0, "tata tiago": 1000.0, "tata altroz": 1100.0,
+      "tata safari": 1800.0, "mahindra bolero": 1600.0, "mahindra xuv700": 1900.0, "toyota innova": 1750.0,
+      "hindustan ambassador": 1100.0, "nissan gt-r": 1750.0, "toyota supra": 1540.0, "mazda miata": 1060.0,
+      "bmw m4": 1725.0, "ferrari f40": 1235.0, "lamborghini countach": 1490.0, "mclaren f1": 1138.0,
+      "porsche 918": 1675.0, "rimac nevera": 2300.0, "hummer ev": 4100.0, "ford model t": 600.0,
+      "delorean": 1230.0, "tata ace": 750.0, "ashok leyland truck": 7000.0, "ksrtc bus": 10000.0,
+      "kochi metro coach": 35000.0, "vande bharat train": 430000.0, "shinkansen n700": 700000.0, "spitfire": 2300.0,
+      "boeing 707": 66000.0, "boeing 757": 58000.0, "boeing 767": 80000.0, "airbus a330": 120000.0,
+      "airbus a340": 130000.0, "antonov an-225": 285000.0, "sr-71 blackbird": 30600.0, "ins vikrant": 45000000.0,
+      "ins vikramaditya": 45000000.0, "skylab": 77000.0, "cassini": 5600.0, "new horizons": 478.0,
+      "mangalyaan": 1337.0, "gslv mk3": 640000.0, "pslv": 320000.0, "kurkure": 0.09,
+      "lays packet": 0.052, "parle-g packet": 0.08, "good day packet": 0.075, "dairy milk": 0.05,
+      "5 star": 0.04, "ferrero rocher": 0.0125, "m&m": 0.0009, "gems": 0.001,
+      "frooti": 0.2, "sprite bottle": 0.78, "bisleri bottle": 1.04, "chalk": 0.01,
+      "crayon": 0.008, "marker": 0.02, "highlighter": 0.018, "protractor": 0.015,
+      "compass": 0.04, "calculator": 0.11, "pencil case": 0.15, "globe": 1.2,
+      "whiteboard": 6.0, "blackboard": 15.0, "paper shredder": 7.0, "filing cabinet": 40.0,
+      "photocopier": 75.0, "school desk": 14.0, "yo-yo": 0.06, "fidget spinner": 0.05,
+      "playing dice set": 0.05, "uno deck": 0.11, "jigsaw puzzle": 0.6, "spinning top": 0.04,
+      "water gun": 0.25, "rc car": 1.4, "nerf blaster": 0.9, "hula hoop": 0.7,
+      "carrom board": 9.0, "foosball table": 60.0, "pool table": 350.0, "arcade machine": 120.0,
+      "claw machine": 110.0, "trampoline": 70.0, "swing set": 45.0, "seesaw": 60.0,
+      "bouncy castle": 110.0, "cotton swab": 0.0002, "contact lens": 2.5e-05, "band-aid": 0.0005,
+      "lipstick": 0.025, "razor": 0.04, "nail clipper": 0.03, "perfume bottle": 0.3,
+      "deodorant": 0.15, "thermometer": 0.02, "first aid kit": 1.0, "bathroom scale": 1.8,
+      "walking stick": 0.4, "crutch": 0.6, "wheelchair": 16.0, "hospital bed": 150.0,
+      "puri": 0.025, "vada": 0.05, "pakora": 0.03, "jalebi": 0.03,
+      "gulab jamun": 0.045, "rasgulla": 0.05, "laddu": 0.05, "appam": 0.07,
+      "puttu": 0.15, "parotta": 0.09, "vada pav": 0.15, "pani puri": 0.02,
+      "pav bhaji": 0.4, "thali": 0.9, "halwa": 0.15, "payasam": 0.25,
+      "sadya": 1.5, "banana chips": 0.2, "tender coconut": 1.8, "filter coffee": 0.15,
+      "steel tumbler": 0.1, "tiffin box": 0.5, "pressure cooker whistle": 0.08, "wet grinder": 14.0,
+      "mixie": 4.0, "diya": 0.04, "nilavilakku": 2.0, "chenda": 9.0,
+      "mridangam": 9.5, "snake boat": 6000.0, "macaron": 0.015, "pretzel": 0.06,
+      "baguette": 0.25, "spring roll": 0.06, "nugget": 0.018, "kebab": 0.2,
+      "shawarma": 0.35, "churro": 0.05, "brownie": 0.07, "cheesecake": 1.2,
+      "pho": 0.9, "paella": 2.5, "cheese wheel": 36.0, "watermelon slice": 0.3,
+      "giant pumpkin": 1000.0, "usb cable": 0.03, "phone charger": 0.07, "memory card reader": 0.02,
+      "webcam": 0.16, "stylus": 0.02, "airtag": 0.011, "smart speaker": 0.9,
+      "walkie talkie": 0.25, "pager": 0.09, "floppy disk": 0.02, "cassette tape": 0.045,
+      "vinyl record": 0.14, "walkman": 0.39, "gameboy": 0.3, "typewriter": 6.0,
+      "crt television": 30.0, "ups battery": 9.0, "server rack": 600.0, "supercomputer": 150000.0,
+      "humanoid robot": 60.0, "robot dog": 15.0, "mri scanner": 6000.0, "x-ray machine": 300.0,
+      "cowbell": 0.5, "horseshoe": 0.4, "bird nest": 0.05, "beehive": 30.0,
+      "scarecrow": 8.0, "watering can": 0.9, "lawn mower": 30.0, "plough": 80.0,
+      "hay bale": 25.0, "water tank": 1050.0, "gas cylinder": 30.0, "wheelie bin": 15.0,
+      "park bench": 60.0, "street light": 180.0, "traffic light": 25.0, "phone booth": 350.0,
+      "bus stop shelter": 900.0, "shipping container": 2300.0, "portable toilet": 110.0, "parachute": 11.0,
+      "life jacket": 0.7, "anchor": 100.0, "propeller": 25.0, "church bell": 900.0,
+      "temple bell": 40.0, "flea": 5e-07, "termite": 3e-06, "firefly": 0.00012,
+      "silkworm": 0.004, "leech": 0.008, "hermit thrush": 0.03, "quail": 0.15,
+      "puffin": 0.45, "toucan": 0.6, "albatross": 9.0, "sugar glider": 0.12,
+      "slow loris": 0.7, "lemur": 2.5, "civet": 3.5, "pangolin": 12.0,
+      "capybara": 55.0, "warthog": 80.0, "tapir": 250.0, "okapi": 280.0,
+      "musk ox": 300.0, "gaur": 1000.0, "walrus calf": 60.0, "lion's mane jellyfish": 100.0,
+      "giant squid": 250.0, "ocean sunfish": 1000.0, "compsognathus": 3.0, "dodo": 15.0,
+      "pteranodon": 25.0, "dire wolf": 65.0, "sabertooth tiger": 280.0, "ankylosaurus": 6000.0,
+      "spinosaurus": 7400.0, "woolly rhino": 2500.0, "argentinosaurus": 70000.0, "unicorn": 450.0,
+      "dragon": 8000.0, "yeti": 200.0, "godzilla": 90000000.0, "mjolnir": 19.2,
+      "shopping trolley": 25.0, "baby stroller": 9.0, "hoverboard": 11.0, "bullock cart": 350.0,
+      "tempo": 1500.0, "monster truck": 4500.0, "road roller": 10000.0, "metro train": 230000.0,
+      "drone taxi": 800.0, "jetpack": 40.0, "moon rock": 0.5, "space suit": 127.0,
+      "lunar rover": 210.0, "chandrayaan-3 lander": 1752.0, "parker solar probe": 685.0, "liberty bell": 943.0,
+      "mount rushmore head": 9000000.0, "leaning tower of pisa": 14500000.0, "golden gate bridge": 807000000.0, "hoover dam": 6000000000.0,
+      "iceberg": 1000000000.0, "cloud": 500000.0, "mount everest": 800000000000000.0, "all the oceans": 1.4e+21,
+      "ceres": 9.39e+20, "europa": 4.8e+22, "titan": 1.345e+23, "ganymede": 1.48e+23,
+      "proxima centauri": 2.43e+29, "neutron star": 2.8e+30, "milky way": 3e+42, "observable universe": 1.5e+53,
+      "straw hat": 0.1, "death note": 0.3, "dragon ball": 1.0, "kunai": 0.1,
+      "shuriken": 0.05, "zanpakuto": 1.3, "pokeball": 0.3, "lightsaber": 1.0,
+      "infinity gauntlet": 5.0, "captain america shield": 5.4, "batarang": 0.2, "elder wand": 0.05,
+      "golden snitch": 0.15, "one ring": 0.01, "iron man suit": 102.0, "batmobile": 2500.0,
+      "millennium falcon": 1000000.0, "death star": 2e+18, "nose pin": 0.0005, "anklet": 0.02,
+      "bangle": 0.015, "gold chain": 0.03, "mangalsutra": 0.025, "jhumka": 0.012,
+      "pendant": 0.008, "wedding ring": 0.005, "crown": 1.5, "trophy": 1.2,
+      "medal": 0.15, "cheque book": 0.05, "gold biscuit": 0.1, "diamond": 0.0002,
+      "pearl": 0.0006, "gel pen": 0.01, "fountain pen": 0.03, "mechanical pencil": 0.015,
+      "fevicol bottle": 0.1, "geometry box": 0.2, "drawing board": 1.5, "clipboard": 0.15,
+      "punching machine": 0.4, "rubber stamp": 0.05, "ink pad": 0.08, "carbon paper": 0.005,
+      "chart paper": 0.02, "a4 ream": 2.5, "exam pad": 0.35, "lab record": 0.3,
+      "resistor": 0.00025, "capacitor": 0.001, "transistor": 0.0002, "led": 0.0003,
+      "arduino uno": 0.025, "raspberry pi 5": 0.046, "breadboard": 0.08, "9v battery": 0.045,
+      "button cell": 0.003, "18650 cell": 0.047, "hdmi cable": 0.1, "ethernet cable": 0.08,
+      "cpu cooler": 0.8, "hard disk": 0.45, "transformer brick": 2.0, "spark plug": 0.05,
+      "car key": 0.08, "wiper blade": 0.3, "car mirror": 1.5, "headlight": 3.0,
+      "silencer": 8.0, "alternator": 6.0, "starter motor": 4.0, "brake disc": 7.0,
+      "alloy wheel": 9.0, "truck tire": 55.0, "tractor tire": 120.0, "car battery 12v": 17.0,
+      "bike chain": 0.3, "bike helmet visor": 0.15, "pill": 0.0005, "tablet strip": 0.005,
+      "cough syrup": 0.15, "inhaler": 0.03, "glucometer": 0.06, "bp monitor": 0.35,
+      "oxygen cylinder": 14.0, "human tooth": 0.002, "human eye": 0.0075, "human liver": 1.5,
+      "human kidney": 0.14, "human lung": 0.5, "human skin": 4.0, "human skull": 1.0,
+      "human hand": 0.4, "christmas star": 0.2, "santa hat": 0.08, "christmas ornament": 0.03,
+      "string lights": 0.3, "firecracker": 0.01, "sparkler": 0.015, "onam pookalam": 5.0,
+      "kite spool": 0.1, "ganesh idol": 5.0, "kathakali headgear": 5.0, "elephant caparison": 15.0,
+      "ilathalam": 2.0, "kombu": 1.5, "veena": 7.0, "harmonium": 20.0,
+      "cricket stump": 0.3, "bails": 0.03, "batting gloves": 0.3, "football goal": 90.0,
+      "basketball hoop": 15.0, "tennis net": 12.0, "chess clock": 0.3, "carrom striker": 0.015,
+      "carrom coin": 0.005, "dartboard": 4.0, "dart": 0.024, "skipping counter": 0.1,
+      "boxing ring": 1000.0, "high jump bar": 2.0, "pole vault pole": 4.0, "red brick": 3.0,
+      "hollow block": 18.0, "roof tile": 2.5, "steel rod": 10.0, "glass pane": 12.0,
+      "plywood sheet": 25.0, "granite tile": 8.0, "sand bag": 40.0, "wire mesh": 6.0,
+      "scaffolding pipe": 15.0, "water pipe": 3.0, "wash basin": 12.0, "water pump": 20.0,
+      "ceiling light": 1.0, "solar inverter": 25.0, "raindrop": 5e-05, "hailstone": 0.005,
+      "seashell": 0.05, "coral piece": 0.3, "mango seed": 0.04, "coconut shell": 0.2,
+      "coconut leaf": 2.0, "areca nut": 0.01, "pepper vine": 3.0, "rubber tree": 900.0,
+      "jackfruit tree": 2000.0, "coconut tree": 1000.0, "mango tree": 3000.0, "teak log": 500.0,
+      "sandalwood log": 40.0, "confetti": 0.001, "toothpick": 0.001, "matchstick": 0.001,
+      "safety pin": 0.001, "bobby pin": 0.001, "rubber band": 0.001, "raisin": 0.001,
+      "cornflake": 0.001, "lentil": 0.001, "clove": 0.001, "cardamom": 0.001,
+      "tea leaf": 0.001, "snowflake": 0.001, "feather": 0.001, "thumbtack": 0.001,
+      "needle": 0.001, "staple pin": 0.001, "bindi": 0.001, "sequin": 0.001,
+      "bead": 0.001, "guitar pick": 0.005, "button": 0.005, "zipper": 0.005,
+      "hair clip": 0.005, "hair tie": 0.005, "condiment sachet": 0.005, "tea bag": 0.005,
+      "popsicle stick": 0.005, "straw": 0.005, "paper cup": 0.005, "plectrum": 0.005,
+      "fuse": 0.005, "resistor kit": 0.005, "micro sd card": 0.005, "nano sim": 0.005,
+      "breath mint": 0.005, "chewing gum": 0.005, "pringle": 0.005, "gummy bear": 0.005,
+      "jelly bean": 0.005, "tube of lip balm": 0.02, "glue stick": 0.02, "correction tape": 0.02,
+      "whistle": 0.02, "thimble": 0.02, "golf tee": 0.02, "domino": 0.02,
+      "scrabble tile": 0.02, "poker chip": 0.02, "mahjong tile": 0.02, "house key": 0.02,
+      "car fuse box lid": 0.02, "wine cork": 0.02, "bottle opener": 0.02, "eyeliner": 0.02,
+      "mascara": 0.02, "nail polish": 0.02, "hearing aid": 0.02, "pacifier": 0.02,
+      "shoelace": 0.02, "tennis wristband": 0.05, "sweatband": 0.05, "headband": 0.05,
+      "bow tie": 0.05, "handkerchief": 0.05, "face mask": 0.05, "swim cap": 0.05,
+      "swimming goggles": 0.05, "safety glasses": 0.05, "snorkel mouthpiece": 0.05, "dog tag": 0.05,
+      "stopwatch": 0.05, "compass pin": 0.05, "usb hub": 0.05, "flash drive hub": 0.05,
+      "tv remote battery cover": 0.05, "paintbrush": 0.05, "tube of paint": 0.05, "bookmark set": 0.05,
+      "greeting card": 0.05, "tv remote": 0.1, "car key fob": 0.1, "computer webcam stand": 0.1,
+      "light switch": 0.1, "wall socket": 0.1, "door knob": 0.1, "showerhead": 0.1,
+      "tap aerator": 0.1, "kitchen timer": 0.1, "can opener": 0.1, "peeler": 0.1,
+      "measuring spoons": 0.1, "egg cup": 0.1, "salt shaker": 0.1, "pepper shaker": 0.1,
+      "ice cube tray": 0.1, "lunch napkin stack": 0.1, "pocket notebook": 0.1, "passport": 0.1,
+      "mouse pad": 0.1, "power adapter": 0.15, "flashlight": 0.15, "pocket knife": 0.15,
+      "swiss army knife": 0.15, "harmonica case": 0.15, "soap dish": 0.15, "incense holder": 0.15,
+      "photo album page": 0.15, "paint roller": 0.15, "hand trowel": 0.15, "garden gloves": 0.15,
+      "knee pad": 0.15, "shin guard": 0.15, "swim fins pair lite": 0.15, "lunch bag": 0.15,
+      "neck tie set": 0.15, "wool cap": 0.15, "earmuffs": 0.15, "leg warmers": 0.15,
+      "apron": 0.15, "water glass": 0.2, "soup bowl": 0.2, "saucer set": 0.2,
+      "measuring cup": 0.2, "tea strainer": 0.2, "lemon squeezer": 0.2, "garlic press": 0.2,
+      "pizza cutter": 0.2, "ice cream scoop": 0.2, "honey jar lid": 0.2, "rolling tape dispenser": 0.2,
+      "hole punch": 0.2, "desk calendar": 0.2, "photo frame small": 0.2, "compact camera": 0.2,
+      "action camera": 0.2, "handheld fan": 0.2, "neck pillow": 0.2, "eye massager": 0.2,
+      "electric toothbrush": 0.2, "tumbler": 0.3, "lunch plate": 0.3, "serving spoon set": 0.3,
+      "meat tenderizer": 0.3, "oven mitt pair": 0.3, "apron set": 0.3, "water filter cartridge": 0.3,
+      "external hard drive": 0.3, "wifi extender": 0.3, "streaming stick dock": 0.3, "desk clock": 0.3,
+      "table fan small": 0.3, "jewelry box": 0.3, "piggy bank": 0.3, "plush toy": 0.3,
+      "puppet": 0.3, "kaleidoscope": 0.3, "binoculars small": 0.3, "shaving kit": 0.3,
+      "trimmer kit": 0.3, "jar of pickle": 0.5, "jar of mayonnaise": 0.5, "carton of cream": 0.5,
+      "tub of ice cream": 0.5, "box of cereal": 0.5, "pack of pasta": 0.5, "bag of lentils": 0.5,
+      "tin of tomatoes": 0.5, "bunch of bananas": 0.5, "head of broccoli": 0.5, "bag of chips family": 0.5,
+      "box of chocolates": 0.5, "fruit bowl": 0.5, "loaf pan": 0.5, "mixing bowl": 0.5,
+      "salad spinner": 0.5, "hand blender": 0.5, "clothes iron mini": 0.5, "steam brush": 0.5,
+      "study lamp": 0.5, "bathrobe": 0.8, "cardigan": 0.8, "fleece jacket": 0.8,
+      "raincoat": 0.8, "leather belt set": 0.8, "football boots": 0.8, "cycling shoes": 0.8,
+      "ballet bag": 0.8, "yoga block set": 0.8, "camping lantern": 0.8, "camping stove": 0.8,
+      "binoculars": 0.8, "cordless phone base": 0.8, "laptop stand": 0.8, "desk organizer": 0.8,
+      "makeup kit": 0.8, "toolkit mini": 0.8, "hand vacuum": 0.8, "car jack handle": 0.8,
+      "wall shelf": 0.8, "bag of rice": 1.0, "bag of atta": 1.0, "bag of sugar": 1.0,
+      "bottle of oil": 1.0, "bottle of shampoo large": 1.0, "pack of detergent": 1.0, "carton of milk": 1.0,
+      "bottle of juice": 1.0, "cast iron tawa": 1.0, "idli maker": 1.0, "appachatti": 1.0,
+      "urli": 1.0, "wok": 1.0, "saucepan": 1.0, "casserole dish": 1.0,
+      "water jug": 1.0, "flower vase large": 1.0, "table lamp base": 1.0, "photo album": 1.0,
+      "lever arch file": 1.0, "laptop charger brick set": 1.5, "sandwich maker": 1.5, "hand mixer": 1.5,
+      "juicer jar": 1.5, "steam iron": 1.5, "electric fan heater mini": 1.5, "car dash cam kit": 1.5,
+      "sewing kit box": 1.5, "fishing tackle box": 1.5, "lunch cooler": 1.5, "picnic basket": 1.5,
+      "boom box mini": 1.5, "desk printer tray": 1.5, "wall mirror small": 1.5, "doormat": 1.5,
+      "bath mat": 1.5, "laundry basket": 1.5, "pet carrier": 1.5, "cat scratcher": 1.5,
+      "bird cage": 1.5, "bag of potatoes": 2.0, "bag of onions": 2.0, "fire extinguisher small": 2.0,
+      "induction cooktop": 2.0, "waffle iron": 2.0, "electric grill": 2.0, "water purifier filter": 2.0,
+      "knife block": 2.0, "dumbbell 2kg": 2.0, "ankle weights": 2.0, "boxing gloves pair": 2.0,
+      "cricket pads": 2.0, "hockey kit": 2.0, "camping chair": 2.0, "folding stool": 2.0,
+      "car battery charger": 2.0, "inverter remote unit": 2.0, "paint can small": 2.0, "cement trowel set": 2.0,
+      "garden hose": 2.0, "sewing machine mini": 3.0, "electric sander": 3.0, "circular saw": 3.0,
+      "jigsaw tool": 3.0, "heat gun kit": 3.0, "leaf blower": 3.0, "pressure washer gun": 3.0,
+      "dehumidifier mini": 3.0, "aquarium small": 3.0, "fish tank stand": 3.0, "cat litter bag": 3.0,
+      "dog food bag": 3.0, "baby car seat": 3.0, "high chair": 3.0, "potty seat set": 3.0,
+      "humidifier": 3.0, "air purifier": 3.0, "bread maker": 3.0, "slow cooker": 3.0,
+      "deep fryer": 3.0, "cricket kit bag": 5.0, "golf bag": 5.0, "hiking backpack loaded": 5.0,
+      "cabin bag loaded": 5.0, "christmas tree artificial": 5.0, "standing fan": 5.0, "pedestal fan": 5.0,
+      "window blind": 5.0, "ironing table": 5.0, "shoe rack": 5.0, "wall tv mount": 5.0,
+      "gas stove": 5.0, "mixer grinder": 5.0, "sewing machine": 5.0, "car seat cover set": 5.0,
+      "weight vest": 5.0, "kettlebell 5kg": 5.0, "sack of coal small": 5.0, "water can 5l": 5.0,
+      "paint bucket small": 5.0, "car wheel rim": 8.0, "bicycle trailer": 8.0, "bench grinder": 8.0,
+      "table saw mini": 8.0, "air compressor mini": 8.0, "router table": 8.0, "tool chest": 8.0,
+      "rowing handle set": 8.0, "plastic table": 8.0, "folding table": 8.0, "study chair": 8.0,
+      "bean bag xl": 8.0, "water cooler bottle small": 8.0, "carry cot": 8.0, "dog crate": 8.0,
+      "large suitcase empty set": 8.0, "projector screen": 8.0, "drum throne set": 8.0, "keyboard stand set": 8.0,
+      "guitar amp small": 8.0, "window ac panel": 12.0, "portable ac": 12.0, "portable cooler": 12.0,
+      "wine cooler": 12.0, "mini fridge empty kit": 12.0, "water dispenser": 12.0, "chest of drawers small": 12.0,
+      "kids bed": 12.0, "baby cot mattress set": 12.0, "microwave stand": 12.0, "printer table": 12.0,
+      "side cabinet": 12.0, "shoe cabinet": 12.0, "magazine rack large": 12.0, "barbecue grill": 12.0,
+      "outboard motor small": 12.0, "chainsaw bench": 12.0, "hydraulic jack": 12.0, "welding machine": 12.0,
+      "drill press small": 12.0, "water can 20l": 20.0, "bag of fertilizer": 20.0, "bag of cattle feed": 20.0,
+      "olympic barbell": 20.0, "dumbbell 20kg": 20.0, "rice sack small": 20.0, "sack of onions": 20.0,
+      "tractor wheel hub": 20.0, "car door": 20.0, "car hood": 20.0, "car bumper set": 20.0,
+      "exercise bench": 20.0, "elliptical flywheel": 20.0, "large dog crate": 20.0, "office cupboard": 20.0,
+      "steel almirah shelf": 20.0, "cooler": 20.0, "ceiling projector rig": 20.0, "kids bicycle": 20.0,
+      "wooden crate": 20.0, "car gearbox": 35.0, "motorcycle engine": 35.0, "steel cot": 35.0,
+      "wooden bench": 35.0, "study table": 35.0, "dressing table": 35.0, "tv cabinet": 35.0,
+      "chest freezer mini": 35.0, "industrial fan": 35.0, "air compressor": 35.0, "concrete mixer drum": 35.0,
+      "large television crate": 35.0, "park slide": 35.0, "rowing machine": 35.0, "diwan": 35.0,
+      "plastic water drum": 35.0, "gym locker": 35.0, "vending cart frame": 35.0, "tool cabinet": 35.0,
+      "outdoor ac unit": 35.0, "cross trainer": 60.0, "home gym": 60.0, "massage chair frame": 60.0,
+      "sideboard": 60.0, "large aquarium empty": 60.0, "copier stand": 60.0, "industrial sewing machine": 60.0,
+      "solar water heater": 60.0, "diesel generator small": 60.0, "marble table top": 60.0, "stone grinder large": 60.0,
+      "wooden cupboard": 60.0, "sewage pump": 60.0, "three seater bench": 60.0, "steel desk": 60.0,
+      "drum of diesel small": 60.0, "keg of beer": 60.0, "airport trolley stack": 60.0, "lifeboat engine": 60.0,
+      "telescope mount": 60.0, "oil drum half": 100.0, "jacuzzi empty": 100.0, "massage chair": 100.0,
+      "gun safe": 100.0, "teak cot": 100.0, "granite slab": 100.0, "hand cart": 100.0,
+      "cargo trike": 100.0, "road barrier": 100.0, "concrete pipe small": 100.0, "gravestone": 100.0,
+      "iron gate": 100.0, "atm cabinet": 100.0, "soda fountain": 100.0, "popcorn machine": 100.0,
+      "pinball machine": 100.0, "jukebox": 100.0, "organ": 100.0, "stone idol small": 100.0,
+      "large bronze lamp": 100.0, "full oil drum": 200.0, "small car engine block": 200.0, "pallet of bricks small": 200.0,
+      "juke box cabinet": 200.0, "air hockey table": 200.0, "snooker slate": 200.0, "golf buggy battery pack": 200.0,
+      "elevator counterweight plate": 200.0, "large safe": 200.0, "engine lathe small": 200.0, "milling machine small": 200.0,
+      "walk behind tiller": 200.0, "marble statue": 200.0, "bronze statue small": 200.0, "church organ pipe set": 200.0,
+      "cargo pallet": 200.0, "water boat": 200.0, "transformer small": 200.0, "compressor industrial": 200.0,
+      "bank vault shelf": 200.0, "ibc water tote": 1000.0, "pallet of cement": 1000.0, "hay wagon": 1000.0,
+      "small caravan": 1000.0, "pickup load of sand": 1000.0, "elevator car": 1000.0, "large transformer": 1000.0,
+      "smart fortwo": 1000.0, "microcar": 1000.0, "isetta trike load": 1000.0, "tonne of gravel": 1000.0,
+      "printing press small": 1000.0, "cnc machine small": 1000.0, "fountain": 1000.0, "wooden fishing canoe large": 1000.0,
+      "mini excavator": 1000.0, "skid steer half": 1000.0, "compact tractor": 1000.0, "road sign gantry arm": 1000.0,
+      "large bronze statue": 1000.0, "cnc milling center": 5000.0, "large generator": 5000.0, "delivery van loaded": 5000.0,
+      "mini bus": 5000.0, "food truck": 5000.0, "boat trailer loaded": 5000.0, "wind turbine hub small": 5000.0,
+      "industrial boiler": 5000.0, "shipping container loaded light": 5000.0, "tower clock mechanism": 5000.0, "fire engine pump unit": 5000.0,
+      "armored truck": 5000.0, "cement silo empty": 5000.0, "excavator medium light": 5000.0, "road paver small": 5000.0,
+      "combine header": 5000.0, "limestone block large": 5000.0, "moai small": 5000.0, "stonehenge lintel": 5000.0,
+      "great bell": 5000.0, "loaded truck": 20000.0, "combine harvester": 20000.0, "wheel loader": 20000.0,
+      "motor grader": 20000.0, "city bus loaded": 20000.0, "railway wagon empty": 20000.0, "mobile home": 20000.0,
+      "portable classroom": 20000.0, "wind turbine blade": 20000.0, "concrete beam": 20000.0, "sarsen stone": 20000.0,
+      "large crane truck": 20000.0, "cement mixer truck": 20000.0, "snow plow truck": 20000.0, "large yacht engine": 20000.0,
+      "fuel tanker loaded half": 20000.0, "moai large": 20000.0, "steel girder": 20000.0, "private boat 50ft": 20000.0,
+      "mining loader small": 20000.0, "loaded freight wagon": 100000.0, "mining truck empty": 100000.0, "bridge span small": 100000.0,
+      "large boulder house size": 100000.0, "fishing trawler": 100000.0, "heritage steam train": 100000.0, "tower crane": 100000.0,
+      "tunnel segment stack": 100000.0, "lighthouse lantern house": 100000.0, "water tower full small": 100000.0, "apartment floor slab": 100000.0,
+      "harbor crane arm": 100000.0, "barge empty": 100000.0, "harvester fleet": 100000.0, "small temple": 100000.0,
+      "large church bell tower top": 100000.0, "mobile launcher arm": 100000.0, "pipeline section long": 100000.0, "grain silo full small": 100000.0,
+      "drilling rig": 100000.0, "tunnel boring machine": 1000000.0, "large barge loaded": 1000000.0, "water tower full": 1000000.0,
+      "space launch stack": 1000000.0, "freight train section": 1000000.0, "offshore platform deck small": 1000000.0, "clock tower": 1000000.0,
+      "lighthouse": 1000000.0, "large temple gopuram": 1000000.0, "parking garage floor": 1000000.0, "stadium roof truss": 1000000.0,
+      "school building": 1000000.0, "library building": 1000000.0, "cinema hall": 1000000.0, "supermarket building": 1000000.0,
+      "warehouse": 1000000.0, "petrol station": 1000000.0, "fort wall section": 1000000.0, "dam gate": 1000000.0,
+      "ferris wheel": 1000000.0, "shopping mall": 50000000.0, "hospital complex": 50000000.0, "airport terminal": 50000000.0,
+      "football stadium": 50000000.0, "oil tanker empty": 50000000.0, "offshore oil platform": 50000000.0, "cathedral": 50000000.0,
+      "parliament building": 50000000.0, "museum complex": 50000000.0, "railway station": 50000000.0, "large suspension bridge tower": 50000000.0,
+      "television tower": 50000000.0, "cooling tower": 50000000.0, "nuclear reactor building": 50000000.0, "large lake ferry fleet": 50000000.0,
+      "cn tower section": 50000000.0, "sydney harbour bridge": 50000000.0, "sydney opera house": 50000000.0, "empire state floor stack": 50000000.0,
+      "concrete gravity pier": 50000000.0
     };
 
-    // 4. Expert-Mode Abstract / Metaphysical Weights
+    // [SECTION 4: DATA] Expert-Mode Abstract/Metaphysical Weights (ABSTRACT_WEIGHTS) & Blocklist
     const ABSTRACT_WEIGHTS = {
       "soul": 0.021, "spirit": 0.021, "thought": 0.05, "mind": 1.4,
       "weekend": 5.0, "friday afternoon": 15.0, "luck": 25.0, "peace": 40.0,
@@ -1360,6 +1637,31 @@
       "fate": 4000.0, "destiny": 4500.0, "adulting": 4800.0,
       "true love": 5000.0, "student debt": 9250.0, "unconditional love": 12000.0,
       "infinity": 999999.0
+    ,
+
+      // Expanded Abstract Catalog
+      "free time": 0.001, "new year resolution": 0.01, "attention span": 0.02,
+      "common sense": 0.5, "first crush": 3.0, "payday": 4.0,
+      "snow day": 6.0, "holiday": 8.0, "last slice guilt": 30.0,
+      "butterflies in stomach": 35.0, "phone at 1%": 430.0, "buffering": 510.0,
+      "autocorrect fail": 540.0, "stepping on lego": 700.0, "reply all mistake": 1250.0,
+      "forgot password": 620.0, "waking up before alarm": 660.0, "sunday night": 880.0,
+      "group project": 2600.0, "seen but no reply": 1700.0, "we need to talk": 3100.0,
+      "exam result day": 3300.0, "surprise test": 1900.0, "pop quiz": 1850.0,
+      "read receipts": 900.0, "relatives asking about marks": 4100.0, "kerala monsoon traffic": 3600.0,
+      "mom's full name shout": 5200.0, "dad's silence": 5500.0, "curiosity": 70.0,
+      "gratitude": 140.0, "kindness": 160.0, "friendship": 900.0,
+      "courage": 750.0, "confidence": 320.0, "jealousy": 1150.0,
+      "loneliness": 1650.0, "secrets": 800.0, "apology": 450.0,
+      "forgiveness": 1300.0, "responsibility": 2500.0, "expectations": 2900.0,
+      "homesickness": 1550.0, "mother's love": 15000.0, "goodbye": 2100.0,
+      "silence": 0.0001, "imagination": 90.0, "freedom": 3000.0,
+      "truth": 3400.0, "justice": 3800.0, "knowledge": 2300.0,
+      "wisdom": 4600.0, "history": 7000.0, "the future": 8000.0,
+      "eternity": 500000.0, "one does not simply": 1.0, "plot twist": 340.0,
+      "cringe memory from 2015": 2700.0, "unread emails": 1000.0, "browser with 200 tabs": 1400.0,
+      "unfinished side project": 2000.0, "code that works and you don't know why": 2400.0, "bug on friday evening": 3700.0,
+      "missing semicolon": 1750.0, "production server down": 7500.0
     };
 
     const ABSTRACT_BLOCKLIST = new Set([
@@ -1371,7 +1673,7 @@
       "weekend", "overthinking", "heartbreak", "nostalgia", "patience", "trust"
     ]);
 
-    // 5. Specimen Pools Across Difficulty Tiers
+    // [SECTION 5: DATA] Target Specimen Pools (standard, cosmic, abstract)
     const SPECIMEN_POOLS = {
       standard: [
         { name: "Apple iPhone 16 Pro (128 GB)", mass: 0.199, clue: "Grade-5 titanium chassis smartphone introduced in late 2024." },
@@ -1410,7 +1712,7 @@
       ]
     };
 
-    // 6. Natural-Language Object Mass Resolver
+    // [SECTION 6: RESOLVER] Anti-cheat family check, singularizer & natural-language mass parser
     const SPECIMEN_RESTRICTION_GROUPS = [
       ["golden retriever", "dog", "puppy", "labrador", "german shepherd", "husky", "poodle", "beagle", "corgi", "pug", "chihuahua", "doberman", "rottweiler", "great dane", "st bernard", "french bulldog", "border collie"],
       ["bengal tiger", "tiger", "siberian tiger", "lion", "lioness", "leopard", "snow leopard", "jaguar", "cheetah", "panther", "cougar", "puma", "cat", "kitten"],
@@ -1433,6 +1735,7 @@
       ["the moon", "moon"]
     ];
 
+    // [FN: isRestrictedCounterweight] Blocks player from using the target specimen or same species/family
     function isRestrictedCounterweight(rawInput, specimenName) {
       if (!specimenName) return null;
       const inputClean = rawInput.trim().toLowerCase().replace(/[^a-z0-9\s*.-]/g, "");
@@ -1453,6 +1756,7 @@
       return null;
     }
 
+    // [FN: singularizeWord] Converts plural object names (ies/ves/es/s) to singular lookup keys
     function singularizeWord(w) {
       if (OBJECT_WEIGHTS[w] !== undefined) return w;
       if (w.endsWith("ies") && w.length > 4) {
@@ -1476,6 +1780,7 @@
       return w;
     }
 
+    // [FN: resolveObjectWeight] Parses volumes, lb, stories, durations & size prefixes, then looks up mass
     function resolveObjectWeight(rawInput, allowAbstract = false) {
       let cleaned = rawInput.trim().toLowerCase().replace(/\s+/g, " ");
       if (!cleaned) return { error: "Enter an object name first." };
@@ -1583,7 +1888,7 @@
       return { mass: baseFallback * sizeMult * volumeMultiplier };
     }
 
-    // 7. Application State & DOM References
+    // [SECTION 7: STATE, AUDIO & DOM] Global STATE object, Web Audio SFX engine & cached DOM element map
     const STATE = {
       mode: "daily",
       difficulty: "normal",
@@ -1838,7 +2143,8 @@
       submitFeedbackBtn: document.getElementById("submitFeedbackBtn")
     };
 
-    // 8. Round Setup & Specimen Generator
+    // [SECTION 8: ROUND ENGINE] Round configuration, initialization, timer loop & control state
+    // [FN: generateRoundConfig] Picks specimen, modifier, leverage ratio & type cap for Daily or Practice
     function generateRoundConfig() {
       let rng = Math.random;
       let tier = STATE.difficulty;
@@ -1889,6 +2195,7 @@
       STATE.maxItems = maxItems;
     }
 
+    // [FN: initRound] Resets round state, UI displays, timer & checks if today's Daily is already completed
     function initRound(autoStart = false) {
       clearInterval(STATE.timerInterval);
       generateRoundConfig();
@@ -1972,6 +2279,7 @@
       updateControlsState();
     }
 
+    // [FN: revealSpecimenUI] Displays the left-pan specimen name and clue text
     function revealSpecimenUI() {
       dom.targetName.textContent = STATE.specimen.name;
       dom.targetClue.textContent = STATE.modifier.id !== "standard"
@@ -1979,6 +2287,7 @@
         : STATE.specimen.clue;
     }
 
+    // [FN: startRoundSession] Unseals specimen, enables input & starts 02:30 countdown chronometer
     function startRoundSession() {
       if (STATE.roundStarted || STATE.roundLocked) return;
       STATE.roundStarted = true;
@@ -2010,6 +2319,7 @@
       }, 1000);
     }
 
+    // [FN: updateControlsState] Enables or disables form/action buttons based on round status
     function updateControlsState() {
       const active = STATE.roundStarted && !STATE.roundLocked;
       dom.objectNameInput.disabled = !active;
@@ -2020,15 +2330,18 @@
       dom.clearAllBtn.disabled = !active || STATE.placedItems.length === 0;
     }
 
-    // 9. Counterweight Ledger & SVG Scale Visuals
+    // [SECTION 9: LEDGER & SCALE UI] Mass calculators, right-pan ledger rows & SVG beam rotation
+    // [FN: getPlayerTotalMass] Sums (qty * unitMass) of all items on the right pan
     function getPlayerTotalMass() {
       return STATE.placedItems.reduce((sum, item) => sum + item.qty * item.unitMass, 0);
     }
 
+    // [FN: getTargetEffectiveMass] Computes (specimen.mass * modifier.mult) / ratio
     function getTargetEffectiveMass() {
       return (STATE.specimen.mass * STATE.modifier.mult) / STATE.ratio;
     }
 
+    // [FN: renderPlacedItems] Renders Right Pan Ledger list (+/- /× buttons) and SVG weight blocks
     function renderPlacedItems() {
       const totalItems = STATE.placedItems.reduce((s, it) => s + it.qty, 0);
       dom.totalItemCountHeader.textContent = totalItems.toLocaleString();
@@ -2081,6 +2394,7 @@
       updateControlsState();
     }
 
+    // [FN: setScaleAngle] Rotates SVG beam and counter-rotates pans to stay horizontal
     function setScaleAngle(deg) {
       const clamped = Math.max(-28, Math.min(28, deg));
       dom.beamGroup.style.transform = `rotate(${clamped}deg)`;
@@ -2088,7 +2402,7 @@
       dom.rightPanGroup.style.transform = `rotate(${-clamped}deg)`;
     }
 
-    // 10. Test Weigh Execution (Includes 0.05% Comedic Easter-Egg Animation)
+    // [SECTION 10: TEST WEIGH] Executes a test weigh, logs telemetry & triggers 100% launch easter egg on extreme mismatch
     function executeTestWeigh() {
       if (!STATE.roundStarted || STATE.roundLocked || STATE.testsRemaining <= 0) return;
 
@@ -2135,7 +2449,7 @@
       STATE.testEmojis.push(stepEmoji);
 
       let triggeredYeet = false;
-      if ((ratio > 10 || (ratio < 0.1 && playerMass > 0)) && Math.random() < 0.0005) {
+      if (ratio > 10 || (ratio < 0.1 && playerMass > 0)) {
         triggeredYeet = true;
         dom.scaleInstrumentPanel.classList.remove("animate-scale-shake");
         dom.leftSpecimenGroup.classList.remove("animate-yeet-left");
@@ -2179,7 +2493,7 @@
       updateControlsState();
     }
 
-    // 11. Finalize Round, Score & Reveal
+    // [SECTION 11: SCORING & REVEAL] Locks final balance, computes accuracy/score & populates Results modal
     function finalizeRound(timedOut = false) {
       if (STATE.roundLocked) return;
       STATE.roundLocked = true;
@@ -2279,7 +2593,7 @@
       dom.resultsModal.classList.remove("hidden");
     }
 
-    // 12. Permanent Persistence & Real-Time Global Standings
+    // [SECTION 12: STORAGE & LEADERBOARD] localStorage persistence, streak/stats, cloud sync & 6-tab Rank modal
     const GLOBAL_BOARD_ENDPOINT = "https://kvdb.io/5xQ9mKp2wL8nR4vB7jYc/oddweight_global_v1";
 
     function migrateLegacyStorage() {
@@ -2646,7 +2960,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    // 13. Event Listeners & Initialization
+    // [SECTION 13: EVENTS & BOOT] DOMContentLoaded wiring for all buttons, forms, modals & initial Daily boot
     document.addEventListener("DOMContentLoaded", () => {
       migrateLegacyStorage();
       STATE.playerCallsign = localStorage.getItem("oddweight_callsign") || "";
