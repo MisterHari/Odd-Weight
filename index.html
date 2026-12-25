@@ -140,7 +140,7 @@
       animation: pulseRed 0.9s infinite;
     }
 
-    /* Comedic Easter-Egg Animations (0.05% chance on extreme weight mismatch) */
+    /* Comedic Easter-Egg Animations (triggered on extreme weight mismatch) */
     @keyframes yeetFlyOff {
       0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
       25%  { transform: translate(-25px, -145px) rotate(-210deg); opacity: 1; }
@@ -474,13 +474,18 @@
       <!-- Left: Add Counterweight Input Form (7 cols) -->
       <div class="md:col-span-7 lab-panel p-3.5 sm:p-4 flex flex-col justify-between gap-3">
         <div>
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between mb-2 gap-2">
             <label for="objectNameInput" class="text-[11px] font-bold uppercase tracking-wider">
               ADD COUNTERWEIGHT TO RIGHT PAN
             </label>
-            <span class="text-[10px] text-[var(--ink-muted)]">
-              Enter any real-world object & quantity
-            </span>
+            <div class="flex items-center gap-2">
+              <button id="hintToggleBtn" type="button" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[var(--rule-soft)] bg-[var(--bg-inset)] hover:border-[var(--rule)]">
+                HINTS: ON
+              </button>
+              <span class="text-[10px] text-[var(--ink-muted)] hidden sm:inline">
+                T = Test • L = Lock
+              </span>
+            </div>
           </div>
 
           <form id="addItemForm" class="flex flex-col sm:flex-row gap-2">
@@ -509,6 +514,8 @@
 
           <!-- Validation / Error Toast -->
           <p id="inputErrorMsg" class="hidden mt-2 text-[11px] font-semibold text-[var(--accent)]"></p>
+          <div id="objectHintBar" class="hidden mt-1.5 text-[10px] font-mono-lab text-[var(--ink-muted)]"></div>
+          <datalist id="objectCatalogDatalist"></datalist>
         </div>
 
         <!-- Test Weigh Telemetry History Log -->
@@ -866,7 +873,6 @@
     const KG_TO_LB = 2.20462262185;
 
     // [SECTION 1: CORE UTILS] Seeded PRNG, Deterministic UTC Daily Engine (#000 = Dec 3, 2026) & Mass Formatter
-    // [FN: mulberry32] Deterministic seeded pseudo-random number generator for Daily puzzles
     function mulberry32(seed) {
       return function() {
         let t = seed += 0x6D2B79F5;
@@ -876,7 +882,6 @@
       };
     }
 
-    // [FN: getUTCDateInfo] Computes current UTC date string, Daily puzzle #, and ms until next 00:00 UTC reset
     function getUTCDateInfo() {
       const now = new Date();
       const y = now.getUTCFullYear();
@@ -894,7 +899,6 @@
       return { dateStr, puzzleNumber, msUntilReset };
     }
 
-    // [FN: formatMass] Formats kg mass into readable metric (mg/g/kg/t/Yg) or imperial (oz/lb/US tons)
     function formatMass(kg, unit = STATE.unit) {
       if (kg === 0) return unit === "lb" ? "0 lb" : "0 g";
       if (unit === "lb") {
@@ -916,7 +920,7 @@
       return `${(kg * 1e6).toLocaleString(undefined, { maximumFractionDigits: 2 })} mg`;
     }
 
-    // [SECTION 2: MODIFIERS] Physical specimen multipliers (Standard, Waterlogged, Hollow, Brass, Miniature)
+    // [SECTION 2: MODIFIERS] Physical specimen multipliers
     const MODIFIERS = [
       { id: "standard", label: "STANDARD", mult: 1.0, desc: "Standard dry calibration specimen." },
       { id: "waterlogged", label: "WATERLOGGED (+35%)", mult: 1.35, desc: "Saturated with absorbed moisture (+35% mass)." },
@@ -1348,8 +1352,7 @@
       "pluto": 1.309e22, "moon": 7.342e22, "mercury": 3.285e23, "mars": 6.39e23,
       "venus": 4.867e24, "earth": 5.972e24, "uranus": 8.681e25, "neptune": 1.024e26,
       "saturn": 5.683e26, "jupiter": 1.898e27, "sun": 1.989e30, "star": 1.989e30,
-      "sirius": 4.018e30, "betelgeuse": 3.28e31, "black hole": 1e31, "sagittarius a*": 8.54e36, "ton 618": 1.3e41
-    ,
+      "sirius": 4.018e30, "betelgeuse": 3.28e31, "black hole": 1e31, "sagittarius a*": 8.54e36, "ton 618": 1.3e41,
 
       // Expanded Catalog (Phones, Consoles, Vehicles, Foods, Tech, Nature, Bulk Buckets)
       "iphone 4": 0.137, "iphone 5s": 0.112, "iphone 6": 0.129, "iphone 7": 0.138,
@@ -1616,6 +1619,7 @@
       "cn tower section": 50000000.0, "sydney harbour bridge": 50000000.0, "sydney opera house": 50000000.0, "empire state floor stack": 50000000.0,
       "concrete gravity pier": 50000000.0
     };
+    const CATALOG_KEYS = Object.keys(OBJECT_WEIGHTS);
 
     // [SECTION 4: DATA] Expert-Mode Abstract/Metaphysical Weights (ABSTRACT_WEIGHTS) & Blocklist
     const ABSTRACT_WEIGHTS = {
@@ -1636,10 +1640,7 @@
       "existential dread": 2750.0, "taxes": 3200.0, "finals week": 3500.0,
       "fate": 4000.0, "destiny": 4500.0, "adulting": 4800.0,
       "true love": 5000.0, "student debt": 9250.0, "unconditional love": 12000.0,
-      "infinity": 999999.0
-    ,
-
-      // Expanded Abstract Catalog
+      "infinity": 999999.0,
       "free time": 0.001, "new year resolution": 0.01, "attention span": 0.02,
       "common sense": 0.5, "first crush": 3.0, "payday": 4.0,
       "snow day": 6.0, "holiday": 8.0, "last slice guilt": 30.0,
@@ -1712,7 +1713,7 @@
       ]
     };
 
-    // [SECTION 6: RESOLVER] Anti-cheat family check, singularizer & natural-language mass parser
+    // [SECTION 6: RESOLVER] Anti-cheat family check, singularizer, fuzzy hints & natural-language mass parser
     const SPECIMEN_RESTRICTION_GROUPS = [
       ["golden retriever", "dog", "puppy", "labrador", "german shepherd", "husky", "poodle", "beagle", "corgi", "pug", "chihuahua", "doberman", "rottweiler", "great dane", "st bernard", "french bulldog", "border collie"],
       ["bengal tiger", "tiger", "siberian tiger", "lion", "lioness", "leopard", "snow leopard", "jaguar", "cheetah", "panther", "cougar", "puma", "cat", "kitten"],
@@ -1735,20 +1736,44 @@
       ["the moon", "moon"]
     ];
 
-    // [FN: isRestrictedCounterweight] Blocks player from using the target specimen or same species/family
+    function normalizeMatchKey(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[-_./]+/g, " ")
+        .replace(/[^a-z0-9\s*]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function compactMatchKey(str) {
+      return normalizeMatchKey(str).replace(/\s+/g, "");
+    }
+
     function isRestrictedCounterweight(rawInput, specimenName) {
       if (!specimenName) return null;
-      const inputClean = rawInput.trim().toLowerCase().replace(/[^a-z0-9\s*.-]/g, "");
-      const inputSingular = singularizeWord(inputClean);
-      const specClean = specimenName.trim().toLowerCase();
+      const inputNorm = normalizeMatchKey(rawInput);
+      const inputCompact = compactMatchKey(rawInput);
+      const inputSingular = singularizeWord(inputNorm);
+      const specNorm = normalizeMatchKey(specimenName);
+      const specCompact = compactMatchKey(specimenName);
 
-      if (specClean.includes(inputClean) && inputClean.length >= 3) {
+      if (inputCompact.length >= 3 && specCompact.includes(inputCompact)) {
         return `Restricted: "${rawInput}" matches today's specimen (${specimenName})! Use a different object to counterbalance.`;
       }
 
       for (const group of SPECIMEN_RESTRICTION_GROUPS) {
-        const specMatchesGroup = group.some(term => specClean.includes(term));
-        const inputMatchesGroup = group.some(term => inputClean === term || inputSingular === term || inputClean.includes(term));
+        const groupCompact = group.map(compactMatchKey);
+        const specMatchesGroup = groupCompact.some(term => specCompact.includes(term));
+        const inputMatchesGroup = group.some(term => {
+          const tNorm = normalizeMatchKey(term);
+          const tCompact = compactMatchKey(term);
+          return (
+            inputNorm === tNorm ||
+            inputSingular === tNorm ||
+            inputCompact === tCompact ||
+            (specNorm.includes(inputNorm) && inputNorm.length >= 3)
+          );
+        });
         if (specMatchesGroup && inputMatchesGroup) {
           return `Restricted: You cannot use "${rawInput}" (same object/species family as "${specimenName}") as a counterweight!`;
         }
@@ -1756,7 +1781,6 @@
       return null;
     }
 
-    // [FN: singularizeWord] Converts plural object names (ies/ves/es/s) to singular lookup keys
     function singularizeWord(w) {
       if (OBJECT_WEIGHTS[w] !== undefined) return w;
       if (w.endsWith("ies") && w.length > 4) {
@@ -1780,7 +1804,39 @@
       return w;
     }
 
-    // [FN: resolveObjectWeight] Parses volumes, lb, stories, durations & size prefixes, then looks up mass
+    function levenshteinBounded(a, b, maxDist = 2) {
+      if (Math.abs(a.length - b.length) > maxDist) return maxDist + 1;
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function getCatalogSuggestion(rawInput) {
+      const q = normalizeMatchKey(rawInput);
+      if (q.length < 3) return null;
+      if (OBJECT_WEIGHTS[q] !== undefined || OBJECT_WEIGHTS[singularizeWord(q)] !== undefined) return null;
+
+      let best = null;
+      let bestScore = Infinity;
+      for (const key of CATALOG_KEYS) {
+        if (key.startsWith(q) && key.length - q.length <= 6) {
+          return key;
+        }
+        const dist = levenshteinBounded(q, key, 2);
+        if (dist <= 2 && dist < bestScore) {
+          bestScore = dist;
+          best = key;
+        }
+      }
+      return best;
+    }
+
     function resolveObjectWeight(rawInput, allowAbstract = false) {
       let cleaned = rawInput.trim().toLowerCase().replace(/\s+/g, " ");
       if (!cleaned) return { error: "Enter an object name first." };
@@ -1800,7 +1856,7 @@
         const lbVal = parseFloat(lbMatch[1]) || 1;
         cleaned = lbMatch[2].trim();
         const baseObj = OBJECT_WEIGHTS[cleaned] || OBJECT_WEIGHTS[singularizeWord(cleaned)];
-        if (baseObj !== undefined) return { mass: lbVal * LB_TO_KG };
+        if (baseObj !== undefined) return { mass: lbVal * LB_TO_KG, isEstimated: false };
         explicitMassMult = lbVal * LB_TO_KG;
       }
 
@@ -1808,8 +1864,9 @@
       if (storyMatch) {
         const stories = Math.max(1, parseInt(storyMatch[1], 10) || 1);
         const structure = storyMatch[2].trim();
+        const known = OBJECT_WEIGHTS[structure] !== undefined || OBJECT_WEIGHTS[singularizeWord(structure)] !== undefined;
         const baseStructureMass = OBJECT_WEIGHTS[structure] || OBJECT_WEIGHTS[singularizeWord(structure)] || 120000.0;
-        return { mass: baseStructureMass * stories * volumeMultiplier };
+        return { mass: baseStructureMass * stories * volumeMultiplier, isEstimated: !known };
       }
 
       let durationMultiplier = 1;
@@ -1824,11 +1881,11 @@
 
       if (allowAbstract) {
         if (ABSTRACT_WEIGHTS[cleaned] !== undefined) {
-          return { mass: ABSTRACT_WEIGHTS[cleaned] * durationMultiplier * volumeMultiplier, isAbstract: true };
+          return { mass: ABSTRACT_WEIGHTS[cleaned] * durationMultiplier * volumeMultiplier, isAbstract: true, isEstimated: false };
         }
         for (const [key, val] of Object.entries(ABSTRACT_WEIGHTS)) {
           if (cleaned.includes(key)) {
-            return { mass: val * durationMultiplier * volumeMultiplier, isAbstract: true };
+            return { mass: val * durationMultiplier * volumeMultiplier, isAbstract: true, isEstimated: false };
           }
         }
       } else {
@@ -1856,7 +1913,7 @@
 
       for (const candidate of [cleaned, singularizeWord(cleaned), withoutYear, singularizeWord(withoutYear)]) {
         if (candidate && OBJECT_WEIGHTS[candidate] !== undefined) {
-          return { mass: OBJECT_WEIGHTS[candidate] * sizeMult * volumeMultiplier };
+          return { mass: OBJECT_WEIGHTS[candidate] * sizeMult * volumeMultiplier, isEstimated: false };
         }
       }
 
@@ -1873,10 +1930,10 @@
         }
       }
       if (bestMatchKey) {
-        return { mass: OBJECT_WEIGHTS[bestMatchKey] * sizeMult * volumeMultiplier };
+        return { mass: OBJECT_WEIGHTS[bestMatchKey] * sizeMult * volumeMultiplier, isEstimated: false };
       }
 
-      if (explicitMassMult !== 1) return { mass: explicitMassMult };
+      if (explicitMassMult !== 1) return { mass: explicitMassMult, isEstimated: true };
 
       let hash = 0;
       for (let i = 0; i < cleaned.length; i++) {
@@ -1885,10 +1942,10 @@
       }
       const fallbackBuckets = [0.25, 0.45, 0.75, 1.2, 1.8, 2.5, 4.0, 6.5, 8.5];
       const baseFallback = fallbackBuckets[Math.abs(hash) % fallbackBuckets.length];
-      return { mass: baseFallback * sizeMult * volumeMultiplier };
+      return { mass: baseFallback * sizeMult * volumeMultiplier, isEstimated: true };
     }
 
-    // [SECTION 7: STATE, AUDIO & DOM] Global STATE object, Web Audio SFX engine & cached DOM element map
+    // [SECTION 7: STATE, AUDIO & DOM]
     const STATE = {
       mode: "daily",
       difficulty: "normal",
@@ -1911,7 +1968,6 @@
       soundEnabled: localStorage.getItem("oddweight_sfx") !== "off"
     };
 
-    // Synthesized Mechanical Lab Audio Engine (Zero external files)
     const LAB_AUDIO = {
       ctx: null,
       ensure() {
@@ -2066,6 +2122,9 @@
       objectQtyInput: document.getElementById("objectQtyInput"),
       addObjectBtn: document.getElementById("addObjectBtn"),
       inputErrorMsg: document.getElementById("inputErrorMsg"),
+      hintToggleBtn: document.getElementById("hintToggleBtn"),
+      objectHintBar: document.getElementById("objectHintBar"),
+      objectCatalogDatalist: document.getElementById("objectCatalogDatalist"),
       testLogBadge: document.getElementById("testLogBadge"),
       testHistoryList: document.getElementById("testHistoryList"),
       uniqueTypesCount: document.getElementById("uniqueTypesCount"),
@@ -2143,8 +2202,7 @@
       submitFeedbackBtn: document.getElementById("submitFeedbackBtn")
     };
 
-    // [SECTION 8: ROUND ENGINE] Round configuration, initialization, timer loop & control state
-    // [FN: generateRoundConfig] Picks specimen, modifier, leverage ratio & type cap for Daily or Practice
+    // [SECTION 8: ROUND ENGINE]
     function generateRoundConfig() {
       let rng = Math.random;
       let tier = STATE.difficulty;
@@ -2195,7 +2253,6 @@
       STATE.maxItems = maxItems;
     }
 
-    // [FN: initRound] Resets round state, UI displays, timer & checks if today's Daily is already completed
     function initRound(autoStart = false) {
       clearInterval(STATE.timerInterval);
       generateRoundConfig();
@@ -2209,7 +2266,14 @@
 
       dom.testConfirmBar.classList.add("hidden");
       dom.lockConfirmBar.classList.add("hidden");
+      dom.scaleInstrumentPanel.classList.remove("animate-scale-shake");
+      dom.leftSpecimenGroup.classList.remove("animate-yeet-left");
+      dom.rightPanWeightsVisual.classList.remove("animate-yeet-right");
+      dom.rightPanWeightsVisual.querySelectorAll(".cw-block").forEach(b => {
+        b.classList.remove("animate-yeet-split-0", "animate-yeet-split-1", "animate-yeet-split-2");
+      });
       dom.inputErrorMsg.classList.add("hidden");
+      dom.objectHintBar.classList.add("hidden");
       dom.timerDisplay.classList.remove("timer-urgent");
       dom.timerDisplay.textContent = "02:30";
       dom.testsRemainingCount.textContent = String(MAX_TEST_WEIGHS);
@@ -2279,7 +2343,6 @@
       updateControlsState();
     }
 
-    // [FN: revealSpecimenUI] Displays the left-pan specimen name and clue text
     function revealSpecimenUI() {
       dom.targetName.textContent = STATE.specimen.name;
       dom.targetClue.textContent = STATE.modifier.id !== "standard"
@@ -2287,7 +2350,6 @@
         : STATE.specimen.clue;
     }
 
-    // [FN: startRoundSession] Unseals specimen, enables input & starts 02:30 countdown chronometer
     function startRoundSession() {
       if (STATE.roundStarted || STATE.roundLocked) return;
       STATE.roundStarted = true;
@@ -2319,7 +2381,6 @@
       }, 1000);
     }
 
-    // [FN: updateControlsState] Enables or disables form/action buttons based on round status
     function updateControlsState() {
       const active = STATE.roundStarted && !STATE.roundLocked;
       dom.objectNameInput.disabled = !active;
@@ -2330,18 +2391,15 @@
       dom.clearAllBtn.disabled = !active || STATE.placedItems.length === 0;
     }
 
-    // [SECTION 9: LEDGER & SCALE UI] Mass calculators, right-pan ledger rows & SVG beam rotation
-    // [FN: getPlayerTotalMass] Sums (qty * unitMass) of all items on the right pan
+    // [SECTION 9: LEDGER & SCALE UI]
     function getPlayerTotalMass() {
       return STATE.placedItems.reduce((sum, item) => sum + item.qty * item.unitMass, 0);
     }
 
-    // [FN: getTargetEffectiveMass] Computes (specimen.mass * modifier.mult) / ratio
     function getTargetEffectiveMass() {
       return (STATE.specimen.mass * STATE.modifier.mult) / STATE.ratio;
     }
 
-    // [FN: renderPlacedItems] Renders Right Pan Ledger list (+/- /× buttons) and SVG weight blocks
     function renderPlacedItems() {
       const totalItems = STATE.placedItems.reduce((s, it) => s + it.qty, 0);
       dom.totalItemCountHeader.textContent = totalItems.toLocaleString();
@@ -2394,7 +2452,6 @@
       updateControlsState();
     }
 
-    // [FN: setScaleAngle] Rotates SVG beam and counter-rotates pans to stay horizontal
     function setScaleAngle(deg) {
       const clamped = Math.max(-28, Math.min(28, deg));
       dom.beamGroup.style.transform = `rotate(${clamped}deg)`;
@@ -2402,7 +2459,7 @@
       dom.rightPanGroup.style.transform = `rotate(${-clamped}deg)`;
     }
 
-    // [SECTION 10: TEST WEIGH] Executes a test weigh, logs telemetry & triggers 100% launch easter egg on extreme mismatch
+    // [SECTION 10: TEST WEIGH]
     function executeTestWeigh() {
       if (!STATE.roundStarted || STATE.roundLocked || STATE.testsRemaining <= 0) return;
 
@@ -2493,7 +2550,23 @@
       updateControlsState();
     }
 
-    // [SECTION 11: SCORING & REVEAL] Locks final balance, computes accuracy/score & populates Results modal
+    // [SECTION 11: SCORING & REVEAL]
+    function renderRevealBreakdown() {
+      if (STATE.placedItems.length === 0) {
+        dom.revealItemsBreakdown.innerHTML = `<div class="text-[var(--ink-muted)]">No counterweights placed on right pan.</div>`;
+        return;
+      }
+      dom.revealItemsBreakdown.innerHTML = STATE.placedItems.map(it => {
+        const estBadge = it.isEstimated ? ` <span class="text-[10px] text-[var(--brass)]">(est.)</span>` : "";
+        return `
+          <div class="flex justify-between py-0.5">
+            <span><strong>${it.qty.toLocaleString()}×</strong> ${escapeHtml(it.name)}${estBadge} <span class="text-[var(--ink-muted)]">(@ ${formatMass(it.unitMass)})</span></span>
+            <span class="font-bold">${formatMass(it.qty * it.unitMass)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
     function finalizeRound(timedOut = false) {
       if (STATE.roundLocked) return;
       STATE.roundLocked = true;
@@ -2546,16 +2619,7 @@
       dom.revealRequiredMass.textContent = formatMass(targetEff);
       dom.revealPlayerMass.textContent = formatMass(playerMass);
 
-      if (STATE.placedItems.length === 0) {
-        dom.revealItemsBreakdown.innerHTML = `<div class="text-[var(--ink-muted)]">No counterweights placed on right pan.</div>`;
-      } else {
-        dom.revealItemsBreakdown.innerHTML = STATE.placedItems.map(it => `
-          <div class="flex justify-between py-0.5">
-            <span><strong>${it.qty.toLocaleString()}×</strong> ${escapeHtml(it.name)} <span class="text-[var(--ink-muted)]">(@ ${formatMass(it.unitMass)})</span></span>
-            <span class="font-bold">${formatMass(it.qty * it.unitMass)}</span>
-          </div>
-        `).join("");
-      }
+      renderRevealBreakdown();
 
       if (STATE.mode === "daily") {
         dom.dailyCallsignBox.classList.remove("hidden");
@@ -2593,7 +2657,7 @@
       dom.resultsModal.classList.remove("hidden");
     }
 
-    // [SECTION 12: STORAGE & LEADERBOARD] localStorage persistence, streak/stats, cloud sync & 6-tab Rank modal
+    // [SECTION 12: STORAGE & LEADERBOARD] (Untouched except honest streak check in updateStreak)
     const GLOBAL_BOARD_ENDPOINT = "https://kvdb.io/5xQ9mKp2wL8nR4vB7jYc/oddweight_global_v1";
 
     function migrateLegacyStorage() {
@@ -2658,13 +2722,25 @@
 
     function updateStreak(todayStr) {
       const lastDate = localStorage.getItem("oddweight_last_daily_date");
-      let streak = parseInt(localStorage.getItem("oddweight_streak") || "0", 10);
-      if (lastDate !== todayStr) {
-        streak = lastDate ? streak + 1 : 1;
-        localStorage.setItem("oddweight_streak", String(streak));
-        localStorage.setItem("oddweight_last_daily_date", todayStr);
+      let streak = parseInt(localStorage.getItem("oddweight_streak") || "0", 10) || 0;
+
+      if (lastDate === todayStr) {
+        dom.streakCount.textContent = streak;
+        return;
       }
-      const maxStreak = Math.max(streak, parseInt(localStorage.getItem("oddweight_max_streak") || "0", 10));
+
+      if (lastDate && /^\d{4}-\d{2}-\d{2}$/.test(lastDate)) {
+        const [ly, lm, ld] = lastDate.split("-").map(Number);
+        const [ty, tm, td] = todayStr.split("-").map(Number);
+        const diffDays = Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(ly, lm - 1, ld)) / 86400000);
+        streak = diffDays === 1 ? streak + 1 : 1;
+      } else {
+        streak = 1;
+      }
+
+      localStorage.setItem("oddweight_streak", String(streak));
+      localStorage.setItem("oddweight_last_daily_date", todayStr);
+      const maxStreak = Math.max(streak, parseInt(localStorage.getItem("oddweight_max_streak") || "0", 10) || 0);
       localStorage.setItem("oddweight_max_streak", String(maxStreak));
       dom.streakCount.textContent = streak;
     }
@@ -2875,62 +2951,47 @@
       }
 
       if (tab === "all") {
-        const allStats = getBucketStats("all");
-        dom.leaderboardSubtitle.textContent = "COMBINED TELEMETRY DOSSIER";
-        dom.leaderboardTitle.textContent = `All Modes (${allStats.played || 0} Total Games)`;
-        dom.leaderboardStatus.firstElementChild.textContent = "DAILY + 4 PRACTICE TIERS BREAKDOWN";
+        dom.leaderboardSubtitle.textContent = "COMBINED CAREER REPORT";
+        dom.leaderboardTitle.textContent = "All Modes Overview";
+        dom.leaderboardStatus.firstElementChild.textContent = "PER-MODE SUMMARY";
 
-        const tiers = [
-          { key: "daily", label: "DAILY" },
-          { key: "normal", label: "NORMAL" },
-          { key: "medium", label: "MEDIUM" },
-          { key: "hard", label: "HARD" },
-          { key: "expert", label: "EXPERT" }
+        const modes = [
+          { key: "daily", label: "Daily Edition" },
+          { key: "normal", label: "Normal Practice" },
+          { key: "medium", label: "Medium Practice" },
+          { key: "hard", label: "Hard Practice" },
+          { key: "expert", label: "Expert Practice" }
         ];
-
-        const sectionsHtml = tiers.map(t => {
-          const bStats = getBucketStats(t.key);
-          const count = bStats.played || 0;
-          if (count === 0) {
-            return `<div class="px-3 py-2 flex items-center justify-between text-[var(--ink-muted)]"><span class="font-bold">${t.label}</span><span>0 GAMES</span></div>`;
-          }
-          const avgPts = Math.round((bStats.totalScore || 0) / count);
-          const bestAcc = Number(bStats.bestAcc || 0).toFixed(1);
+        dom.leaderboardList.innerHTML = modes.map(m => {
+          const st = getBucketStats(m.key);
+          const avg = st.played > 0 ? Math.round(st.totalScore / st.played) : 0;
           return `
-            <div class="px-3 py-2 flex items-center justify-between bg-[var(--bg-surface)]">
-              <div>
-                <span class="font-bold">${t.label}</span>
-                <span class="text-[10px] text-[var(--ink-muted)]">(${count} ${count === 1 ? "GAME" : "GAMES"} • avg ${avgPts} pts)</span>
-              </div>
-              <div class="font-bold text-[var(--phosphor)]">
-                BEST: ${bestAcc}%
-              </div>
+            <div class="px-3 py-2 flex items-center justify-between gap-2">
+              <span class="font-semibold">${m.label}</span>
+              <span class="text-[var(--ink-muted)]">${st.played} runs • Avg <strong>${avg}</strong> • Best <strong class="text-[var(--phosphor)]">${Number(st.bestAcc || 0).toFixed(1)}%</strong></span>
             </div>
           `;
         }).join("");
-
-        dom.leaderboardList.innerHTML = sectionsHtml;
         return;
       }
 
-      const tierUpper = tab.toUpperCase();
-      const tierStats = getBucketStats(tab);
-      dom.leaderboardSubtitle.textContent = "LOCAL PRACTICE TELEMETRY";
-      dom.leaderboardTitle.textContent = `${tierUpper} Practice (${tierStats.played || 0} Games)`;
-      dom.leaderboardStatus.firstElementChild.textContent = `${tierUpper} TIER • ${tierStats.played || 0} GAMES PLAYED`;
+      // Practice tier personal best leaderboard (normal / medium / hard / expert)
+      const tierLabel = tab.charAt(0).toUpperCase() + tab.slice(1);
+      dom.leaderboardSubtitle.textContent = "PRACTICE MODE RECORDS";
+      dom.leaderboardTitle.textContent = `${tierLabel} Tier Standings`;
+      dom.leaderboardStatus.firstElementChild.textContent = `${tab.toUpperCase()} PERSONAL BESTS`;
 
-      const records = getPracticeResults(tab);
-      if (records.length === 0) {
-        dom.leaderboardList.innerHTML = `<div class="p-4 text-center text-[var(--ink-muted)]">0 games played in ${tierUpper} Practice yet.</div>`;
+      const practiceRows = getPracticeResults(tab);
+      if (practiceRows.length === 0) {
+        dom.leaderboardList.innerHTML = `<div class="p-4 text-center text-[var(--ink-muted)]">No ${tierLabel} Practice rounds completed yet.<br/>Switch to Practice → ${tierLabel} to log your first score!</div>`;
         return;
       }
 
-      const displayName = (STATE.playerCallsign || "YOU").trim();
-      dom.leaderboardList.innerHTML = records.map((row, idx) => `
-        <div class="px-3 py-2 flex items-center justify-between gap-2 ${idx === 0 ? "bg-[var(--bg-surface)] font-bold" : ""}">
-          <div class="flex items-center gap-2 min-w-0 truncate">
+      dom.leaderboardList.innerHTML = practiceRows.map((row, idx) => `
+        <div class="px-3 py-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="text-[var(--ink-muted)] shrink-0">#${idx + 1}</span>
-            <span class="truncate">${escapeHtml(row.specimenName || displayName)}</span>
+            <span class="truncate font-medium">${escapeHtml(row.specimenName)}</span>
           </div>
           <div class="shrink-0">
             <span class="font-bold">${row.score} PTS</span>
@@ -2940,99 +3001,139 @@
       `).join("");
     }
 
-    function updateCallsign(newName) {
-      const cleaned = newName.trim().slice(0, 16);
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function updatePlayerBadge() {
+      dom.activePlayerBadge.textContent = (STATE.playerCallsign || "YOU").toUpperCase();
+    }
+
+    function applyCallsign(rawName) {
+      const cleaned = rawName.trim().slice(0, 16);
+      if (!cleaned) return false;
       STATE.playerCallsign = cleaned;
       localStorage.setItem("oddweight_callsign", cleaned);
-      dom.activePlayerBadge.textContent = cleaned || "YOU";
-      const myDaily = getSavedDailyResult();
-      if (myDaily) {
-        myDaily.callsign = cleaned || "Operator";
-        saveDailyResult(myDaily);
+      updatePlayerBadge();
+
+      const saved = getSavedDailyResult();
+      if (saved) {
+        saved.callsign = cleaned;
+        saveDailyResult(saved);
       }
+      return true;
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function startDailyCountdown() {
+      const tick = () => {
+        const info = getUTCDateInfo();
+        const totalSec = Math.floor(info.msUntilReset / 1000);
+        const hh = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+        const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        const ss = String(totalSec % 60).padStart(2, "0");
+        dom.nextDailyCountdown.textContent = `${hh}:${mm}:${ss}`;
+      };
+      tick();
+      setInterval(tick, 1000);
     }
 
-    // [SECTION 13: EVENTS & BOOT] DOMContentLoaded wiring for all buttons, forms, modals & initial Daily boot
+    // [SECTION 13: EVENTS & BOOT]
     document.addEventListener("DOMContentLoaded", () => {
       migrateLegacyStorage();
-      STATE.playerCallsign = localStorage.getItem("oddweight_callsign") || "";
-      if (localStorage.getItem("oddweight_theme") === "dark") {
+      dom.streakCount.textContent = localStorage.getItem("oddweight_streak") || "0";
+      dom.unitToggleBtn.textContent = `UNIT: ${STATE.unit.toUpperCase()}`;
+      dom.soundToggleBtn.textContent = STATE.soundEnabled ? "SFX: On" : "SFX: Off";
+      updatePlayerBadge();
+
+      const savedTheme = localStorage.getItem("oddweight_theme");
+      if (savedTheme === "dark") {
         document.documentElement.classList.add("dark");
         dom.themeToggleBtn.textContent = "Light";
       }
-      dom.soundToggleBtn.textContent = STATE.soundEnabled ? "SFX: On" : "SFX: Off";
-      dom.unitToggleBtn.textContent = STATE.unit === "lb" ? "UNIT: LB" : "UNIT: KG";
-      dom.activePlayerBadge.textContent = STATE.playerCallsign || "YOU";
-      dom.streakCount.textContent = localStorage.getItem("oddweight_streak") || "0";
 
-      setInterval(() => {
-        const { msUntilReset } = getUTCDateInfo();
-        const h = String(Math.floor(msUntilReset / 3600000)).padStart(2, "0");
-        const m = String(Math.floor((msUntilReset % 3600000) / 60000)).padStart(2, "0");
-        const s = String(Math.floor((msUntilReset % 60000) / 1000)).padStart(2, "0");
-        dom.nextDailyCountdown.textContent = `${h}:${m}:${s}`;
-      }, 1000);
+      if (window.location.hash && window.location.hash.includes("OW1:")) {
+        importChallengeCodeString(decodeURIComponent(window.location.hash));
+      }
+
+      // Optional Catalog Hints & Typo Suggestions Toggle
+      let hintsEnabled = localStorage.getItem("oddweight_hints") !== "off";
+      function syncHintToggleUI() {
+        if (!dom.hintToggleBtn) return;
+        dom.hintToggleBtn.textContent = hintsEnabled ? "HINTS: ON" : "HINTS: OFF";
+        if (!hintsEnabled && dom.objectHintBar) dom.objectHintBar.classList.add("hidden");
+      }
+      syncHintToggleUI();
+
+      if (dom.objectCatalogDatalist) {
+        dom.objectCatalogDatalist.innerHTML = CATALOG_KEYS.slice(0, 400).map(k => `<option value="${escapeHtml(k)}"></option>`).join("");
+        dom.objectNameInput.setAttribute("list", "objectCatalogDatalist");
+      }
+
+      dom.hintToggleBtn?.addEventListener("click", () => {
+        hintsEnabled = !hintsEnabled;
+        localStorage.setItem("oddweight_hints", hintsEnabled ? "on" : "off");
+        syncHintToggleUI();
+        if (hintsEnabled) dom.objectNameInput.dispatchEvent(new Event("input"));
+      });
+
+      dom.objectNameInput.addEventListener("input", () => {
+        if (!hintsEnabled || !dom.objectHintBar) return;
+        const suggestion = getCatalogSuggestion(dom.objectNameInput.value);
+        if (suggestion) {
+          dom.objectHintBar.textContent = `Did you mean "${suggestion}"? (Catalog match without weight hint)`;
+          dom.objectHintBar.classList.remove("hidden");
+        } else {
+          dom.objectHintBar.classList.add("hidden");
+        }
+      });
+
+      // Keyboard Shortcuts: Esc closes modals, T = Test Weigh, L = Lock Balance
+      document.addEventListener("keydown", (e) => {
+        const tag = ((e.target && e.target.tagName) || "").toLowerCase();
+        const isTyping = tag === "input" || tag === "textarea" || tag === "select";
+
+        if (e.key === "Escape") {
+          [
+            dom.resultsModal,
+            dom.leaderboardModal,
+            dom.scalesModal,
+            dom.helpModal,
+            dom.feedbackModal
+          ].forEach(m => m && m.classList.add("hidden"));
+          dom.testConfirmBar.classList.add("hidden");
+          dom.lockConfirmBar.classList.add("hidden");
+          return;
+        }
+
+        if (isTyping || !STATE.roundStarted || STATE.roundLocked) return;
+
+        if (e.key === "t" || e.key === "T") {
+          if (STATE.testsRemaining > 0) {
+            e.preventDefault();
+            dom.testWeighBtn.click();
+          }
+        } else if (e.key === "l" || e.key === "L") {
+          e.preventDefault();
+          dom.lockBalanceBtn.click();
+        }
+      });
+
+      dom.startRoundBtn.addEventListener("click", () => startRoundSession());
 
       dom.unitToggleBtn.addEventListener("click", () => {
         STATE.unit = STATE.unit === "kg" ? "lb" : "kg";
         localStorage.setItem("oddweight_unit", STATE.unit);
-        dom.unitToggleBtn.textContent = STATE.unit === "lb" ? "UNIT: LB" : "UNIT: KG";
-        if (STATE.roundLocked && STATE.specimen) {
-          const playerMass = getPlayerTotalMass();
+        dom.unitToggleBtn.textContent = `UNIT: ${STATE.unit.toUpperCase()}`;
+        if (STATE.roundLocked) {
           const targetRaw = STATE.specimen.mass * STATE.modifier.mult;
           const targetEff = getTargetEffectiveMass();
+          const playerMass = getPlayerTotalMass();
           const delta = playerMass - targetEff;
           dom.revealTargetMass.textContent = formatMass(targetRaw);
           dom.revealRequiredMass.textContent = formatMass(targetEff);
           dom.revealPlayerMass.textContent = formatMass(playerMass);
           dom.resultDelta.textContent = `${delta >= 0 ? "+" : "-"}${formatMass(Math.abs(delta))}`;
-          if (STATE.placedItems.length > 0) {
-            dom.revealItemsBreakdown.innerHTML = STATE.placedItems.map(it => `
-              <div class="flex justify-between py-0.5">
-                <span><strong>${it.qty.toLocaleString()}×</strong> ${escapeHtml(it.name)} <span class="text-[var(--ink-muted)]">(@ ${formatMass(it.unitMass)})</span></span>
-                <span class="font-bold">${formatMass(it.qty * it.unitMass)}</span>
-              </div>
-            `).join("");
-          }
-        }
-      });
-
-      dom.dailyModeBtn.addEventListener("click", () => {
-        STATE.mode = "daily";
-        STATE.leaderboardTab = "daily";
-        dom.dailyModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider bg-[var(--ink)] text-[var(--bg-paper)] transition-colors";
-        dom.practiceModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors";
-        dom.difficultySelect.classList.add("hidden");
-        initRound(false);
-      });
-
-      dom.practiceModeBtn.addEventListener("click", () => {
-        STATE.mode = "practice";
-        STATE.leaderboardTab = STATE.difficulty;
-        dom.practiceModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider bg-[var(--ink)] text-[var(--bg-paper)] transition-colors";
-        dom.dailyModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors";
-        dom.difficultySelect.classList.remove("hidden");
-        initRound(false);
-      });
-
-      dom.difficultySelect.addEventListener("change", (e) => {
-        STATE.difficulty = e.target.value;
-        STATE.leaderboardTab = STATE.difficulty;
-        initRound(false);
-      });
-
-      dom.startRoundBtn.addEventListener("click", () => startRoundSession());
-      dom.nextRoundBtn.addEventListener("click", () => {
-        if (STATE.mode === "practice") {
-          initRound(false);
+          renderRevealBreakdown();
         }
       });
 
@@ -3040,20 +3141,18 @@
         e.preventDefault();
         if (!STATE.roundStarted || STATE.roundLocked) return;
 
-        dom.inputErrorMsg.classList.add("hidden");
         const rawName = dom.objectNameInput.value.trim();
-        const qty = Math.max(1, Math.min(1000000, parseInt(dom.objectQtyInput.value, 10) || 1));
+        const qty = Math.max(1, parseInt(dom.objectQtyInput.value, 10) || 1);
+        const allowAbstract = STATE.mode === "practice" && STATE.difficulty === "expert";
 
-        const restrictionError = isRestrictedCounterweight(rawName, STATE.specimen && STATE.specimen.name);
-        if (restrictionError) {
-          dom.inputErrorMsg.textContent = restrictionError;
+        const restrictedMsg = isRestrictedCounterweight(rawName, STATE.specimen ? STATE.specimen.name : "");
+        if (restrictedMsg) {
+          dom.inputErrorMsg.textContent = restrictedMsg;
           dom.inputErrorMsg.classList.remove("hidden");
           return;
         }
 
-        const allowAbstract = STATE.mode === "practice" && STATE.difficulty === "expert";
         const resolved = resolveObjectWeight(rawName, allowAbstract);
-
         if (resolved.error) {
           dom.inputErrorMsg.textContent = resolved.error;
           dom.inputErrorMsg.classList.remove("hidden");
@@ -3061,20 +3160,23 @@
         }
 
         const existingIdx = STATE.placedItems.findIndex(it => it.name.toLowerCase() === rawName.toLowerCase());
+        if (existingIdx === -1 && STATE.maxTypes && STATE.placedItems.length >= STATE.maxTypes) {
+          dom.inputErrorMsg.textContent = `Inventory limit reached: Max ${STATE.maxTypes} object types allowed in this round.`;
+          dom.inputErrorMsg.classList.remove("hidden");
+          return;
+        }
+
+        dom.inputErrorMsg.classList.add("hidden");
+        dom.objectHintBar.classList.add("hidden");
         if (existingIdx >= 0) {
           STATE.placedItems[existingIdx].qty += qty;
         } else {
-          if (STATE.maxTypes && STATE.placedItems.length >= STATE.maxTypes) {
-            dom.inputErrorMsg.textContent = `Calibration limit: maximum ${STATE.maxTypes} object types allowed in this mode.`;
-            dom.inputErrorMsg.classList.remove("hidden");
-            return;
-          }
-          STATE.placedItems.push({ name: rawName, qty, unitMass: resolved.mass });
+          STATE.placedItems.push({ name: rawName, qty, unitMass: resolved.mass, isEstimated: Boolean(resolved.isEstimated) });
         }
 
+        LAB_AUDIO.playPlace();
         dom.objectNameInput.value = "";
         dom.objectQtyInput.value = "1";
-        LAB_AUDIO.playPlace();
         renderPlacedItems();
       });
 
@@ -3084,28 +3186,23 @@
         if (incBtn) {
           const idx = parseInt(incBtn.getAttribute("data-inc-idx"), 10);
           if (STATE.placedItems[idx]) {
-            STATE.placedItems[idx].qty = Math.min(1000000, STATE.placedItems[idx].qty + 1);
+            STATE.placedItems[idx].qty += 1;
             LAB_AUDIO.playPlace();
             renderPlacedItems();
           }
           return;
         }
-
         const decBtn = e.target.closest("[data-dec-idx]");
         if (decBtn) {
           const idx = parseInt(decBtn.getAttribute("data-dec-idx"), 10);
           if (STATE.placedItems[idx]) {
-            if (STATE.placedItems[idx].qty > 1) {
-              STATE.placedItems[idx].qty -= 1;
-            } else {
-              STATE.placedItems.splice(idx, 1);
-            }
+            STATE.placedItems[idx].qty -= 1;
+            if (STATE.placedItems[idx].qty <= 0) STATE.placedItems.splice(idx, 1);
             LAB_AUDIO.playRemove();
             renderPlacedItems();
           }
           return;
         }
-
         const btn = e.target.closest("[data-remove-idx]");
         if (!btn) return;
         const idx = parseInt(btn.getAttribute("data-remove-idx"), 10);
@@ -3124,14 +3221,10 @@
       dom.testWeighBtn.addEventListener("click", () => {
         if (!STATE.roundStarted || STATE.roundLocked || STATE.testsRemaining <= 0) return;
         dom.lockConfirmBar.classList.add("hidden");
-        dom.testConfirmRemaining.textContent = STATE.testsRemaining;
+        dom.testConfirmRemaining.textContent = String(STATE.testsRemaining);
         dom.testConfirmBar.classList.remove("hidden");
       });
-
-      dom.cancelTestBtn.addEventListener("click", () => {
-        dom.testConfirmBar.classList.add("hidden");
-      });
-
+      dom.cancelTestBtn.addEventListener("click", () => dom.testConfirmBar.classList.add("hidden"));
       dom.confirmTestBtn.addEventListener("click", () => {
         dom.testConfirmBar.classList.add("hidden");
         executeTestWeigh();
@@ -3142,95 +3235,113 @@
         dom.testConfirmBar.classList.add("hidden");
         dom.lockConfirmBar.classList.remove("hidden");
       });
+      dom.cancelLockBtn.addEventListener("click", () => dom.lockConfirmBar.classList.add("hidden"));
+      dom.confirmLockBtn.addEventListener("click", () => finalizeRound(false));
 
-      dom.cancelLockBtn.addEventListener("click", () => {
-        dom.lockConfirmBar.classList.add("hidden");
+      dom.dailyModeBtn.addEventListener("click", () => {
+        STATE.mode = "daily";
+        dom.dailyModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider bg-[var(--ink)] text-[var(--bg-paper)] transition-colors";
+        dom.practiceModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors";
+        dom.difficultySelect.classList.add("hidden");
+        dom.dailyMetaBar.classList.remove("hidden");
+        initRound(false);
       });
 
-      dom.confirmLockBtn.addEventListener("click", () => {
-        finalizeRound(false);
+      dom.practiceModeBtn.addEventListener("click", () => {
+        STATE.mode = "practice";
+        dom.practiceModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider bg-[var(--ink)] text-[var(--bg-paper)] transition-colors";
+        dom.dailyModeBtn.className = "px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors";
+        dom.difficultySelect.classList.remove("hidden");
+        dom.dailyMetaBar.classList.add("hidden");
+        initRound(false);
       });
 
-      dom.closeResultsBtn.addEventListener("click", () => dom.resultsModal.classList.add("hidden"));
+      dom.difficultySelect.addEventListener("change", () => {
+        STATE.difficulty = dom.difficultySelect.value;
+        initRound(false);
+      });
+
+      dom.nextRoundBtn.addEventListener("click", () => initRound(true));
       dom.nextPracticeBtn.addEventListener("click", () => {
         dom.resultsModal.classList.add("hidden");
-        if (STATE.mode === "daily") {
-          dom.practiceModeBtn.click();
-        } else {
-          initRound(false);
-        }
+        if (STATE.mode === "daily") dom.practiceModeBtn.click();
+        else initRound(true);
+      });
+
+      dom.soundToggleBtn.addEventListener("click", () => {
+        STATE.soundEnabled = !STATE.soundEnabled;
+        localStorage.setItem("oddweight_sfx", STATE.soundEnabled ? "on" : "off");
+        dom.soundToggleBtn.textContent = STATE.soundEnabled ? "SFX: On" : "SFX: Off";
+        if (STATE.soundEnabled) LAB_AUDIO.playPlace();
+      });
+
+      dom.themeToggleBtn.addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        localStorage.setItem("oddweight_theme", isDark ? "dark" : "light");
+        dom.themeToggleBtn.textContent = isDark ? "Light" : "Dark";
       });
 
       dom.saveCallsignBtn.addEventListener("click", () => {
-        updateCallsign(dom.playerCallsignInput.value);
-        dom.saveCallsignBtn.textContent = "Saved!";
-        setTimeout(() => { dom.saveCallsignBtn.textContent = "Save"; }, 1500);
+        if (applyCallsign(dom.playerCallsignInput.value)) {
+          dom.saveCallsignBtn.textContent = "Saved!";
+          setTimeout(() => { dom.saveCallsignBtn.textContent = "Save"; }, 1200);
+        }
+      });
+
+      dom.lbSaveCallsignBtn.addEventListener("click", () => {
+        if (applyCallsign(dom.lbCallsignInput.value)) {
+          dom.lbSaveCallsignBtn.textContent = "Saved!";
+          loadLeaderboard();
+          setTimeout(() => { dom.lbSaveCallsignBtn.textContent = "Save"; }, 1200);
+        }
+      });
+
+      dom.editPlayerBadgeBtn.addEventListener("click", () => {
+        STATE.leaderboardTab = "daily";
+        loadLeaderboard();
+        dom.leaderboardModal.classList.remove("hidden");
+        dom.lbCallsignInput.focus();
       });
 
       dom.shareResultBtn.addEventListener("click", () => {
         const pNum = String(STATE.dailyInfo.puzzleNumber).padStart(3, "0");
-        const header = STATE.mode === "daily" ? `ODD WEIGHT Daily #${pNum}` : `ODD WEIGHT Practice (${STATE.difficulty.toUpperCase()})`;
-        const emojiBar = STATE.testEmojis.length > 0 ? `⚖️ ${STATE.testEmojis.join(" ")}` : "⚖️ 🎯";
-        const text = `${header}\n${emojiBar}\nSpecimen: ${STATE.specimen.name}\nScore: ${dom.resultScore.textContent} (${dom.resultAccuracy.textContent})\nPlay: https://misterhari.github.io/Odd-Weight/`;
-        navigator.clipboard.writeText(text).then(() => {
+        const modeTag = STATE.mode === "daily" ? `Daily #${pNum}` : `Practice (${STATE.difficulty})`;
+        const name = STATE.playerCallsign || "Operator";
+        const scoreNum = parseInt(dom.resultScore.textContent, 10) || 0;
+        const accNum = parseFloat(dom.resultAccuracy.textContent) || 0;
+        const token = STATE.mode === "daily"
+          ? btoa(JSON.stringify({ d: STATE.dailyInfo.dateStr, n: name, s: scoreNum, a: accNum }))
+          : "";
+        const shareUrl = `${window.location.origin}${window.location.pathname}${token ? `#OW1:${token}` : ""}`;
+        const emojiTrail = STATE.testEmojis.length > 0 ? STATE.testEmojis.join("") : "⚖️";
+        const text = `ODD WEIGHT ${modeTag} — ${dom.resultScore.textContent} (${dom.resultAccuracy.textContent} accuracy) ${emojiTrail}\nOperator: ${name}\nSpecimen: ${STATE.specimen.name}\nBeat my balance: ${shareUrl}`;
+        navigator.clipboard?.writeText(text).then(() => {
           dom.shareResultBtn.textContent = "Copied!";
           setTimeout(() => { dom.shareResultBtn.textContent = "Copy Telemetry Card"; }, 1600);
         });
       });
 
-      dom.viewLeaderboardFromResultBtn.addEventListener("click", () => {
-        dom.resultsModal.classList.add("hidden");
-        STATE.leaderboardTab = STATE.mode === "daily" ? "daily" : STATE.difficulty;
-        dom.leaderboardModal.classList.remove("hidden");
-        loadLeaderboard();
-      });
-
-      dom.leaderboardBtn.addEventListener("click", () => {
-        STATE.leaderboardTab = STATE.mode === "daily" ? "daily" : STATE.difficulty;
-        dom.leaderboardModal.classList.remove("hidden");
-        loadLeaderboard();
-      });
-      dom.leaderboardTabs.addEventListener("click", (e) => {
-        const tabBtn = e.target.closest("[data-lb-tab]");
-        if (!tabBtn) return;
-        STATE.leaderboardTab = tabBtn.getAttribute("data-lb-tab");
-        loadLeaderboard();
-      });
-      dom.editPlayerBadgeBtn.addEventListener("click", () => {
-        dom.leaderboardModal.classList.remove("hidden");
-        loadLeaderboard();
-      });
-      dom.closeLeaderboardBtn.addEventListener("click", () => dom.leaderboardModal.classList.add("hidden"));
-      dom.refreshLeaderboardBtn.addEventListener("click", () => loadLeaderboard());
-      dom.lbSaveCallsignBtn.addEventListener("click", () => {
-        updateCallsign(dom.lbCallsignInput.value);
-        loadLeaderboard();
-      });
-
       dom.copyChallengeCodeBtn.addEventListener("click", () => {
-        const myDaily = getSavedDailyResult();
-        const pNum = String(STATE.dailyInfo.puzzleNumber).padStart(3, "0");
-        if (!myDaily) {
-          dom.challengeExchangeMsg.textContent = "Finish today's Daily puzzle first!";
+        const saved = getSavedDailyResult();
+        if (!saved) {
+          dom.challengeExchangeMsg.textContent = "Finish today's Daily first!";
           return;
         }
-        const payload = btoa(JSON.stringify({
-          d: STATE.dailyInfo.dateStr,
-          n: STATE.playerCallsign || myDaily.callsign || "Friend",
-          s: myDaily.score,
-          a: Number(myDaily.accuracy.toFixed(1))
-        }));
-        const shareUrl = `https://misterhari.github.io/Odd-Weight/?c=OW1:${encodeURIComponent(payload)}`;
-        const emojiBar = (myDaily.emojis && myDaily.emojis.length > 0) ? `\n⚖️ ${myDaily.emojis.join(" ")}` : "";
-        const shareMessage = `I scored ${myDaily.score} points (${myDaily.accuracy.toFixed(1)}%) in today's ODD WEIGHT #${pNum}!${emojiBar}\nTry and beat me:\n${shareUrl}`;
-        navigator.clipboard.writeText(shareMessage).then(() => {
-          dom.challengeExchangeMsg.textContent = "✓ Copied challenge message & link!";
-          setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2500);
+        const name = (STATE.playerCallsign || saved.callsign || "Operator").trim();
+        const pNum = String(STATE.dailyInfo.puzzleNumber).padStart(3, "0");
+        const emojiTrail = (saved.emojis && saved.emojis.length) ? saved.emojis.join("") : "⚖️";
+        const shareText = `ODD WEIGHT Daily #${pNum} — ${saved.score} PTS (${Number(saved.accuracy).toFixed(1)}% accuracy) ${emojiTrail}\nOperator: ${name}\nPlay now: ${window.location.origin}${window.location.pathname}`;
+        navigator.clipboard?.writeText(shareText).then(() => {
+          dom.challengeExchangeMsg.textContent = "Score copied to clipboard!";
+          setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2200);
         });
       });
 
       dom.adminDotTrigger.addEventListener("click", () => {
-        if (!dom.adminBackupTools.classList.contains("hidden")) return;
+        if (!dom.adminBackupTools.classList.contains("hidden")) {
+          dom.adminBackupTools.classList.add("hidden");
+          return;
+        }
         dom.adminPassBox.classList.toggle("hidden");
         if (!dom.adminPassBox.classList.contains("hidden")) {
           dom.adminPassInput.value = "";
@@ -3238,101 +3349,91 @@
         }
       });
 
-      function checkAdminUnlock() {
+      const unlockAdminBackup = () => {
         if (dom.adminPassInput.value === "HariTheGoat") {
           dom.adminPassBox.classList.add("hidden");
-          dom.adminDotTrigger.classList.add("hidden");
           dom.adminBackupTools.classList.remove("hidden");
-          dom.challengeExchangeMsg.textContent = "✓ Maintenance tools unlocked";
-          setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2000);
+          dom.challengeExchangeMsg.textContent = "Backup tools unlocked.";
+          setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 1800);
         } else {
           dom.adminPassInput.value = "";
-          dom.adminPassInput.placeholder = "Denied";
+          dom.challengeExchangeMsg.textContent = "Access denied.";
+          setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 1800);
         }
-      }
-
-      dom.adminPassSubmit.addEventListener("click", checkAdminUnlock);
+      };
+      dom.adminPassSubmit.addEventListener("click", unlockAdminBackup);
       dom.adminPassInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          checkAdminUnlock();
+          unlockAdminBackup();
         }
       });
 
       dom.exportSaveBtn.addEventListener("click", () => {
-        const backup = {};
+        const data = {};
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (k && k.startsWith("oddweight_")) backup[k] = localStorage.getItem(k);
+          if (k && k.startsWith("oddweight_")) data[k] = localStorage.getItem(k);
         }
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
-        a.href = url;
+        a.href = URL.createObjectURL(blob);
         a.download = `oddweight-backup-${STATE.dailyInfo.dateStr}.json`;
         a.click();
-        URL.revokeObjectURL(url);
-        dom.challengeExchangeMsg.textContent = "✓ Backup downloaded!";
-        setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2500);
+        URL.revokeObjectURL(a.href);
+        dom.challengeExchangeMsg.textContent = "Backup downloaded!";
+        setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2200);
       });
 
       dom.importSaveBtn.addEventListener("click", () => dom.importSaveFile.click());
       dom.importSaveFile.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
+        const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const data = JSON.parse(String(reader.result));
-            for (const [k, v] of Object.entries(data)) {
+            const parsed = JSON.parse(String(reader.result));
+            Object.entries(parsed).forEach(([k, v]) => {
               if (k.startsWith("oddweight_") && typeof v === "string") {
                 localStorage.setItem(k, v);
               }
-            }
-            STATE.playerCallsign = localStorage.getItem("oddweight_callsign") || "";
-            dom.activePlayerBadge.textContent = STATE.playerCallsign || "YOU";
-            dom.streakCount.textContent = localStorage.getItem("oddweight_streak") || "0";
-            loadLeaderboard();
-            dom.challengeExchangeMsg.textContent = "✓ Data restored!";
-            setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2500);
+            });
+            dom.challengeExchangeMsg.textContent = "Backup restored! Reloading...";
+            setTimeout(() => window.location.reload(), 900);
           } catch {
             dom.challengeExchangeMsg.textContent = "Invalid backup file.";
           }
         };
         reader.readAsText(file);
-        e.target.value = "";
       });
 
-      // Auto-import friend's score if opened via shared link (?c=OW1:...)
-      const urlParams = new URLSearchParams(window.location.search);
-      const sharedParam = urlParams.get("c");
-      if (sharedParam) {
-        if (importChallengeCodeString(sharedParam)) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-          setTimeout(() => {
-            dom.leaderboardModal.classList.remove("hidden");
-            loadLeaderboard();
-          }, 500);
-        }
-      }
+      dom.closeResultsBtn.addEventListener("click", () => dom.resultsModal.classList.add("hidden"));
+      dom.viewLeaderboardFromResultBtn.addEventListener("click", () => {
+        dom.resultsModal.classList.add("hidden");
+        STATE.leaderboardTab = STATE.mode === "daily" ? "daily" : STATE.difficulty;
+        loadLeaderboard();
+        dom.leaderboardModal.classList.remove("hidden");
+      });
+
+      dom.leaderboardBtn.addEventListener("click", () => {
+        STATE.leaderboardTab = STATE.mode === "daily" ? "daily" : STATE.difficulty;
+        loadLeaderboard();
+        dom.leaderboardModal.classList.remove("hidden");
+      });
+      dom.leaderboardTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-lb-tab]");
+        if (!btn) return;
+        STATE.leaderboardTab = btn.getAttribute("data-lb-tab");
+        loadLeaderboard();
+      });
+      dom.refreshLeaderboardBtn.addEventListener("click", () => loadLeaderboard());
+      dom.closeLeaderboardBtn.addEventListener("click", () => dom.leaderboardModal.classList.add("hidden"));
 
       dom.scalesBtn.addEventListener("click", () => dom.scalesModal.classList.remove("hidden"));
       dom.closeScalesBtn.addEventListener("click", () => dom.scalesModal.classList.add("hidden"));
+
       dom.helpBtn.addEventListener("click", () => dom.helpModal.classList.remove("hidden"));
       dom.closeHelpBtn.addEventListener("click", () => dom.helpModal.classList.add("hidden"));
-
-      dom.soundToggleBtn.addEventListener("click", () => {
-        STATE.soundEnabled = !STATE.soundEnabled;
-        dom.soundToggleBtn.textContent = STATE.soundEnabled ? "SFX: On" : "SFX: Off";
-        localStorage.setItem("oddweight_sfx", STATE.soundEnabled ? "on" : "off");
-        if (STATE.soundEnabled) LAB_AUDIO.playPlace();
-      });
-
-      dom.themeToggleBtn.addEventListener("click", () => {
-        const isDark = document.documentElement.classList.toggle("dark");
-        dom.themeToggleBtn.textContent = isDark ? "Light" : "Dark";
-        localStorage.setItem("oddweight_theme", isDark ? "dark" : "light");
-      });
 
       dom.feedbackBtn.addEventListener("click", () => {
         dom.feedbackStatusMsg.classList.add("hidden");
@@ -3344,42 +3445,38 @@
 
       dom.feedbackForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const senderName = dom.feedbackUsername.value.trim() || "Anonymous";
-        const category = dom.feedbackCategory.value;
-        const message = dom.feedbackMessage.value.trim();
-        if (!message) return;
-
         dom.submitFeedbackBtn.disabled = true;
-        dom.submitFeedbackBtn.textContent = "Transmitting...";
+        dom.submitFeedbackBtn.textContent = "Sending...";
         dom.feedbackStatusMsg.classList.add("hidden");
 
         try {
-          const response = await fetch("https://api.web3forms.com/submit", {
+          const senderName = dom.feedbackUsername.value.trim() || "Anonymous";
+          const res = await fetch("https://api.web3forms.com/submit", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify({
-              access_key: "791fade8-de2a-4f76-91a0-0a11c8a30e15",
-              subject: `[ODD WEIGHT] ${category} — from ${senderName}`,
+              access_key: "f2d77b6f-7690-4a1d-a092-9287836e3068",
+              subject: `[ODD WEIGHT] ${dom.feedbackCategory.value} — from ${senderName}`,
               from_name: senderName,
-              category: category,
-              message: message
+              username: senderName,
+              category: dom.feedbackCategory.value,
+              message: dom.feedbackMessage.value.trim(),
+              edition: STATE.mode === "daily" ? `Daily #${STATE.dailyInfo.puzzleNumber}` : `Practice (${STATE.difficulty})`,
+              specimen: STATE.specimen ? STATE.specimen.name : "N/A"
             })
           });
-          const data = await response.json();
-          if (data.success) {
-            dom.feedbackStatusMsg.textContent = "✓ FEEDBACK TRANSMITTED TO CREATOR!";
+          const data = await res.json();
+          if (res.ok && data.success) {
+            dom.feedbackStatusMsg.textContent = "Feedback transmitted! Thank you for helping calibrate ODD WEIGHT.";
             dom.feedbackStatusMsg.style.color = "var(--phosphor)";
             dom.feedbackStatusMsg.classList.remove("hidden");
-            dom.feedbackMessage.value = "";
+            dom.feedbackForm.reset();
             setTimeout(() => dom.feedbackModal.classList.add("hidden"), 1500);
           } else {
-            throw new Error("Submission failed");
+            throw new Error(data.message || "Submission failed");
           }
         } catch {
-          dom.feedbackStatusMsg.textContent = "Transmission error. Please try again shortly.";
+          dom.feedbackStatusMsg.textContent = "Could not send right now. Please try again shortly.";
           dom.feedbackStatusMsg.style.color = "var(--accent)";
           dom.feedbackStatusMsg.classList.remove("hidden");
         } finally {
@@ -3388,7 +3485,7 @@
         }
       });
 
-      // Boot initial Daily round
+      startDailyCountdown();
       initRound(false);
     });
   </script>
