@@ -256,8 +256,8 @@
           Scales
         </button>
 
-        <button id="leaderboardBtn" type="button" title="Daily Leaderboard" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider">
-          Rank
+        <button id="statsBtn" type="button" title="Daily & Practice Stats" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider">
+          Stats
         </button>
 
         <button id="helpBtn" type="button" title="Operating Manual" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold uppercase">
@@ -274,17 +274,13 @@
       </div>
     </div>
 
-    <!-- Sub-strip: Daily Number, Streak, Next Reset & Active Operator -->
+    <!-- Sub-strip: Daily Number, Streak & Next Reset -->
     <div id="dailyMetaBar" class="border-t border-[var(--rule-soft)] bg-[var(--bg-inset)]">
       <div class="max-w-4xl mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-wide text-[var(--ink-muted)]">
         <div class="flex items-center gap-3">
           <span id="dailyPuzzleLabel" class="font-semibold text-[var(--ink)]">DAILY #000</span>
           <span>•</span>
           <span>STREAK: <strong id="streakCount" class="text-[var(--ink)]">0</strong>D</span>
-          <span>•</span>
-          <button id="editPlayerBadgeBtn" type="button" class="underline decoration-dotted hover:text-[var(--ink)] font-semibold text-[var(--ink)]" title="Set your leaderboard callsign">
-            OPERATOR: <span id="activePlayerBadge">YOU</span>
-          </button>
         </div>
         <div>
           NEXT EDITION (00:00 UTC): <span id="nextDailyCountdown" class="font-mono-lab font-semibold text-[var(--ink)]">--:--:--</span>
@@ -632,27 +628,14 @@
         </div>
       </div>
 
-      <!-- Daily Leaderboard Callsign Input -->
-      <div id="dailyCallsignBox" class="hidden border border-[var(--rule)] bg-[var(--bg-inset)] p-3 space-y-2">
-        <label for="playerCallsignInput" class="block text-[10px] font-bold uppercase tracking-wider">
-          REGISTER CALLSIGN ON LEADERBOARD
-        </label>
-        <div class="flex gap-2">
-          <input id="playerCallsignInput" type="text" maxlength="16" placeholder="OPERATOR-01" class="flex-1 border border-[var(--rule)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-mono-lab uppercase focus:outline-none" />
-          <button id="saveCallsignBtn" type="button" class="lab-btn lab-btn-ink px-3 py-1.5 text-xs font-bold uppercase">
-            Save
-          </button>
-        </div>
-      </div>
-
       <!-- Action Footer -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--rule-soft)]">
         <button id="shareResultBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold uppercase tracking-wider">
           Copy Telemetry Card
         </button>
         <div class="flex gap-2">
-          <button id="viewLeaderboardFromResultBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold uppercase tracking-wider">
-            Leaderboard
+          <button id="viewStatsFromResultBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold uppercase tracking-wider">
+            Stats
           </button>
           <button id="nextPracticeBtn" type="button" class="lab-btn lab-btn-primary px-4 py-2 text-xs font-bold uppercase tracking-wider">
             Next Round
@@ -662,40 +645,27 @@
     </div>
   </div>
 
-  <!-- [MODAL: LEADERBOARD] 2. Daily & Practice Standings (6 Tabs), Callsign, Career Stats & Hidden Admin Backup -->
-  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
+  <!-- [MODAL: STATS] 2. Daily & Practice Stats (6 Tabs) -->
+  <div id="statsModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="lab-panel w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4">
       <div class="flex items-start justify-between border-b-[1.5px] border-[var(--rule)] pb-3">
         <div>
-          <span id="leaderboardSubtitle" class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">SHARED DAILY TELEMETRY</span>
-          <h3 id="leaderboardTitle" class="font-editorial text-2xl font-bold">Daily #000 Standings</h3>
+          <span id="statsSubtitle" class="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">DAILY STATS</span>
+          <h3 id="statsTitle" class="font-editorial text-2xl font-bold">Daily #000 Stats</h3>
         </div>
-        <button id="closeLeaderboardBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold uppercase">
+        <button id="closeStatsBtn" type="button" class="lab-btn bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-bold uppercase">
           ESC
         </button>
       </div>
 
-      <!-- 5 Separate Mode/Tier Rank Tabs + Combined Report -->
-      <div id="leaderboardTabs" class="grid grid-cols-6 gap-1 border border-[var(--rule)] bg-[var(--bg-inset)] p-1 text-[10px] font-bold uppercase tracking-wider">
-        <button type="button" data-lb-tab="daily" class="py-1.5 px-1 bg-[var(--ink)] text-[var(--bg-paper)] transition-colors">Daily</button>
-        <button type="button" data-lb-tab="normal" class="py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">Normal</button>
-        <button type="button" data-lb-tab="medium" class="py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">Medium</button>
-        <button type="button" data-lb-tab="hard" class="py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">Hard</button>
-        <button type="button" data-lb-tab="expert" class="py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">Expert</button>
-        <button type="button" data-lb-tab="all" class="py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">All</button>
-      </div>
-
-      <!-- Set / Edit Your Callsign Anytime -->
-      <div class="border border-[var(--rule)] bg-[var(--bg-inset)] p-3 space-y-2">
-        <label for="lbCallsignInput" class="block text-[10px] font-bold uppercase tracking-wider">
-          YOUR OPERATOR CALLSIGN
-        </label>
-        <div class="flex gap-2">
-          <input id="lbCallsignInput" type="text" maxlength="16" placeholder="ENTER YOUR NAME..." class="flex-1 border border-[var(--rule)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-mono-lab font-semibold focus:outline-none" />
-          <button id="lbSaveCallsignBtn" type="button" class="lab-btn lab-btn-ink px-3.5 py-1.5 text-xs font-bold uppercase">
-            Save
-          </button>
-        </div>
+      <!-- 5 Separate Mode/Tier Tabs + Combined All -->
+      <div id="statsTabs" class="grid grid-cols-6 gap-1 border border-[var(--rule)] bg-[var(--bg-inset)] p-1 text-[10px] font-bold uppercase tracking-wider">
+        <button type="button" data-stat-tab="daily" class="py-1.5 px-1 bg-[var(--ink)] text-[var(--bg-paper)] transition-colors">Daily</button>
+        <button type="button" data-stat-tab="normal" class="py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">Normal</button>
+        <button type="button" data-stat-tab="medium" class="py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">Medium</button>
+        <button type="button" data-stat-tab="hard" class="py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">Hard</button>
+        <button type="button" data-stat-tab="expert" class="py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">Expert</button>
+        <button type="button" data-stat-tab="all" class="py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">All</button>
       </div>
 
       <!-- Personal Career Telemetry Strip (Per-Tab or Combined All) -->
@@ -718,44 +688,7 @@
         </div>
       </div>
 
-      <div id="leaderboardStatus" class="text-[10px] font-mono-lab uppercase tracking-wider text-[var(--ink-muted)] flex items-center justify-between">
-        <span>GLOBAL STANDINGS</span>
-        <button id="refreshLeaderboardBtn" type="button" class="underline hover:text-[var(--ink)] font-semibold">Refresh</button>
-      </div>
-
-      <div id="leaderboardList" class="divide-y divide-[var(--rule-soft)] border border-[var(--rule)] bg-[var(--bg-inset)] text-xs font-mono-lab max-h-64 overflow-y-auto">
-      </div>
-
-      <!-- Discreet Admin Dot + Clean Share Score Button -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 relative">
-        <div class="flex items-center gap-2">
-          <!-- Discreet Dot Trigger (Bottom-Left) -->
-          <button id="adminDotTrigger" type="button" aria-label="Maintenance Access" title="•" class="w-2.5 h-2.5 rounded-full bg-[var(--ink-muted)] opacity-25 hover:opacity-75 transition-opacity focus:outline-none"></button>
-
-          <!-- Compact Inline Password Field -->
-          <div id="adminPassBox" class="hidden flex items-center gap-1">
-            <input id="adminPassInput" type="password" placeholder="••••••••" class="w-24 border border-[var(--rule)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-mono-lab focus:outline-none" />
-            <button id="adminPassSubmit" type="button" class="border border-[var(--rule)] bg-[var(--ink)] text-[var(--bg-paper)] px-1.5 py-0.5 text-[9px] font-bold uppercase">
-              OK
-            </button>
-          </div>
-
-          <!-- Hidden Backup & Restore Controls -->
-          <div id="adminBackupTools" class="hidden flex items-center gap-2">
-            <button id="exportSaveBtn" type="button" class="text-[10px] font-mono-lab underline text-[var(--ink-muted)] hover:text-[var(--ink)]" title="Download permanent backup of your streak & scores">
-              Backup Data
-            </button>
-            <span class="text-[10px] text-[var(--ink-muted)]">•</span>
-            <button id="importSaveBtn" type="button" class="text-[10px] font-mono-lab underline text-[var(--ink-muted)] hover:text-[var(--ink)]" title="Restore backup file">
-              Restore
-            </button>
-            <input id="importSaveFile" type="file" accept=".json" class="hidden" />
-          </div>
-        </div>
-        <span id="challengeExchangeMsg" class="text-[10px] font-semibold text-[var(--phosphor)]"></span>
-        <button id="copyChallengeCodeBtn" type="button" class="lab-btn lab-btn-ink px-4 py-2 text-xs font-bold uppercase tracking-wider shrink-0 ml-auto">
-          Copy My Score
-        </button>
+      <div id="statsBreakdownList" class="divide-y divide-[var(--rule-soft)] border border-[var(--rule)] bg-[var(--bg-inset)] text-xs font-mono-lab max-h-64 overflow-y-auto">
       </div>
     </div>
   </div>
@@ -805,7 +738,7 @@
 
       <ol class="list-decimal list-inside space-y-2.5 text-xs leading-relaxed text-[var(--ink)]">
         <li><strong>Unseal the Specimen:</strong> Press <strong>ARE YOU READY? START</strong> to reveal the left-pan specimen and start the <code>02:30</code> chronometer.</li>
-        <li><strong>Place Real-World Counterweights:</strong> Type any concrete object (e.g., <em>"iphone 16 pro"</em>, <em>"chicken curry"</em>, <em>"boeing 747"</em>, <em>"jupiter"</em>) and quantity, then press <strong>+ Place</strong>.</li>
+        <li><strong>Place Diverse Counterweights:</strong> Type any concrete object (e.g., <em>"iphone 16 pro"</em>, <em>"chicken curry"</em>, <em>"boeing 747"</em>, <em>"jupiter"</em>) and quantity, then press <strong>+ Place</strong>. Using more unique object types awards a diversity bonus!</li>
         <li><strong>Test Weigh (5 Max):</strong> Use your 5 test weighs to observe beam tilt and qualitative equilibrium clues—exact weights stay hidden until lock!</li>
         <li><strong>Lock Final Balance:</strong> When the beam is level within ±2% (or as close as possible before time runs out), lock the balance to reveal exact masses and score up to <strong>100 PTS</strong>.</li>
       </ol>
@@ -871,6 +804,7 @@
     const MAX_TEST_WEIGHS = 5;
     const LB_TO_KG = 0.45359237;
     const KG_TO_LB = 2.20462262185;
+    const RESET_VERSION_KEY = "oddweight_reset_v2";
 
     // [SECTION 1: CORE UTILS] Seeded PRNG, Deterministic UTC Daily Engine (#000 = Dec 3, 2026) & Mass Formatter
     function mulberry32(seed) {
@@ -1949,7 +1883,7 @@
     const STATE = {
       mode: "daily",
       difficulty: "normal",
-      leaderboardTab: "daily",
+      statsTab: "daily",
       unit: localStorage.getItem("oddweight_unit") === "lb" ? "lb" : "kg",
       roundStarted: false,
       roundLocked: false,
@@ -1964,7 +1898,6 @@
       maxTypes: null,
       maxItems: null,
       dailyInfo: getUTCDateInfo(),
-      playerCallsign: localStorage.getItem("oddweight_callsign") || "",
       soundEnabled: localStorage.getItem("oddweight_sfx") !== "off"
     };
 
@@ -2081,8 +2014,6 @@
       dailyMetaBar: document.getElementById("dailyMetaBar"),
       dailyPuzzleLabel: document.getElementById("dailyPuzzleLabel"),
       streakCount: document.getElementById("streakCount"),
-      activePlayerBadge: document.getElementById("activePlayerBadge"),
-      editPlayerBadgeBtn: document.getElementById("editPlayerBadgeBtn"),
       nextDailyCountdown: document.getElementById("nextDailyCountdown"),
 
       targetName: document.getElementById("targetName"),
@@ -2144,34 +2075,17 @@
       revealRequiredMass: document.getElementById("revealRequiredMass"),
       revealPlayerMass: document.getElementById("revealPlayerMass"),
       revealItemsBreakdown: document.getElementById("revealItemsBreakdown"),
-      dailyCallsignBox: document.getElementById("dailyCallsignBox"),
-      playerCallsignInput: document.getElementById("playerCallsignInput"),
-      saveCallsignBtn: document.getElementById("saveCallsignBtn"),
       shareResultBtn: document.getElementById("shareResultBtn"),
-      viewLeaderboardFromResultBtn: document.getElementById("viewLeaderboardFromResultBtn"),
+      viewStatsFromResultBtn: document.getElementById("viewStatsFromResultBtn"),
       nextPracticeBtn: document.getElementById("nextPracticeBtn"),
 
-      leaderboardBtn: document.getElementById("leaderboardBtn"),
-      leaderboardModal: document.getElementById("leaderboardModal"),
-      closeLeaderboardBtn: document.getElementById("closeLeaderboardBtn"),
-      leaderboardSubtitle: document.getElementById("leaderboardSubtitle"),
-      leaderboardTitle: document.getElementById("leaderboardTitle"),
-      leaderboardTabs: document.getElementById("leaderboardTabs"),
-      lbCallsignInput: document.getElementById("lbCallsignInput"),
-      lbSaveCallsignBtn: document.getElementById("lbSaveCallsignBtn"),
-      leaderboardStatus: document.getElementById("leaderboardStatus"),
-      refreshLeaderboardBtn: document.getElementById("refreshLeaderboardBtn"),
-      leaderboardList: document.getElementById("leaderboardList"),
-      copyChallengeCodeBtn: document.getElementById("copyChallengeCodeBtn"),
-      challengeExchangeMsg: document.getElementById("challengeExchangeMsg"),
-      adminDotTrigger: document.getElementById("adminDotTrigger"),
-      adminPassBox: document.getElementById("adminPassBox"),
-      adminPassInput: document.getElementById("adminPassInput"),
-      adminPassSubmit: document.getElementById("adminPassSubmit"),
-      adminBackupTools: document.getElementById("adminBackupTools"),
-      exportSaveBtn: document.getElementById("exportSaveBtn"),
-      importSaveBtn: document.getElementById("importSaveBtn"),
-      importSaveFile: document.getElementById("importSaveFile"),
+      statsBtn: document.getElementById("statsBtn"),
+      statsModal: document.getElementById("statsModal"),
+      closeStatsBtn: document.getElementById("closeStatsBtn"),
+      statsSubtitle: document.getElementById("statsSubtitle"),
+      statsTitle: document.getElementById("statsTitle"),
+      statsTabs: document.getElementById("statsTabs"),
+      statsBreakdownList: document.getElementById("statsBreakdownList"),
 
       scalesBtn: document.getElementById("scalesBtn"),
       scalesModal: document.getElementById("scalesModal"),
@@ -2584,12 +2498,21 @@
         accuracy = Math.max(0, (1 - relErr) * 100);
       }
 
-      let score = Math.round(accuracy);
-      if (accuracy >= 98 && STATE.testsRemaining >= 2) score = Math.min(100, score + 2);
+      // Diversity-aware scoring: more unique counterweight types earn bonus points
+      const uniqueTypes = STATE.placedItems.length;
+      const rawDiversityBonus = playerMass > 0
+        ? Math.min(16, Math.max(0, uniqueTypes - 1) * 4)
+        : 0;
+      const diversityBonus = Math.round(rawDiversityBonus * (accuracy / 100));
+
+      let score = Math.round(accuracy) + diversityBonus;
+      if (accuracy >= 98 && STATE.testsRemaining >= 2) score += 2;
       if (timedOut && playerMass === 0) score = 0;
+      score = Math.min(100, Math.max(0, score));
 
       const delta = playerMass - targetEff;
       const deltaSign = delta >= 0 ? "+" : "-";
+      const bonusNote = diversityBonus > 0 ? ` (+${diversityBonus} diversity / ${uniqueTypes} types)` : "";
       const finalAngle = targetEff > 0 ? Math.max(-25, Math.min(25, ((playerMass - targetEff) / targetEff) * 25)) : 0;
       setScaleAngle(finalAngle);
       LAB_AUDIO.playLock(accuracy >= 90);
@@ -2611,7 +2534,7 @@
             : "Severe Scale Deflection";
       dom.resultScore.textContent = `${score} PTS`;
       dom.resultAccuracy.textContent = `${accuracy.toFixed(1)}%`;
-      dom.resultDelta.textContent = `${deltaSign}${formatMass(Math.abs(delta))}`;
+      dom.resultDelta.textContent = `${deltaSign}${formatMass(Math.abs(delta))}${bonusNote}`;
 
       dom.revealSpecimenName.textContent = STATE.specimen.name;
       dom.revealTargetMass.textContent = formatMass(targetRaw);
@@ -2622,28 +2545,27 @@
       renderRevealBreakdown();
 
       if (STATE.mode === "daily") {
-        dom.dailyCallsignBox.classList.remove("hidden");
-        dom.playerCallsignInput.value = STATE.playerCallsign;
         dom.nextPracticeBtn.textContent = "Try Practice Mode";
         saveDailyResult({
           dateStr: STATE.dailyInfo.dateStr,
           puzzleNumber: STATE.dailyInfo.puzzleNumber,
           score,
           accuracy,
+          diversityBonus,
+          uniqueTypes,
           emojis: [...STATE.testEmojis],
-          items: STATE.placedItems,
-          callsign: STATE.playerCallsign || "Operator"
+          items: STATE.placedItems
         });
         recordCareerStat(score, accuracy, "daily");
       } else {
-        dom.dailyCallsignBox.classList.add("hidden");
         dom.nextPracticeBtn.textContent = "Next Round";
         savePracticeResult({
           tier: STATE.difficulty,
           specimenName: STATE.specimen.name,
           score,
           accuracy,
-          callsign: STATE.playerCallsign || "YOU",
+          diversityBonus,
+          uniqueTypes,
           ts: Date.now()
         });
         recordCareerStat(score, accuracy, STATE.difficulty);
@@ -2657,19 +2579,36 @@
       dom.resultsModal.classList.remove("hidden");
     }
 
-    // [SECTION 12: STORAGE & LEADERBOARD] (Untouched except honest streak check in updateStreak)
-    const GLOBAL_BOARD_ENDPOINT = "https://kvdb.io/5xQ9mKp2wL8nR4vB7jYc/oddweight_global_v1";
-
-    function migrateLegacyStorage() {
+    // [SECTION 12: STORAGE & STATS]
+    function runOneTimeStatsReset() {
       try {
-        if (!localStorage.getItem("oddweight_callsign")) {
-          const legacyName = localStorage.getItem("odd_weight_callsign") || localStorage.getItem("playerCallsign");
-          if (legacyName) localStorage.setItem("oddweight_callsign", legacyName);
+        if (localStorage.getItem(RESET_VERSION_KEY) === "done") return;
+
+        const keysToDelete = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          if (
+            k.startsWith("oddweight_daily_") ||
+            k.startsWith("oddweight_practice_") ||
+            k.startsWith("oddweight_stats_") ||
+            k.startsWith("oddweight_friends_") ||
+            k === "oddweight_career_stats" ||
+            k === "oddweight_streak" ||
+            k === "oddweight_max_streak" ||
+            k === "oddweight_last_daily_date" ||
+            k === "oddweight_callsign" ||
+            k === "odd_weight_callsign" ||
+            k === "odd_weight_streak" ||
+            k === "playerCallsign" ||
+            k === "streak"
+          ) {
+            keysToDelete.push(k);
+          }
         }
-        if (!localStorage.getItem("oddweight_streak")) {
-          const legacyStreak = localStorage.getItem("odd_weight_streak") || localStorage.getItem("streak");
-          if (legacyStreak) localStorage.setItem("oddweight_streak", legacyStreak);
-        }
+
+        keysToDelete.forEach(k => localStorage.removeItem(k));
+        localStorage.setItem(RESET_VERSION_KEY, "done");
       } catch {}
     }
 
@@ -2699,7 +2638,6 @@
     function saveDailyResult(entry) {
       localStorage.setItem(`oddweight_daily_${entry.dateStr}`, JSON.stringify(entry));
       updateStreak(entry.dateStr);
-      syncDailyScoreToCloud(entry);
     }
 
     function savePracticeResult(entry) {
@@ -2807,15 +2745,13 @@
 
           const rawAll = localStorage.getItem("oddweight_stats_all");
           if (rawAll) return JSON.parse(rawAll);
-          const legacy = localStorage.getItem("oddweight_career_stats");
-          if (legacy) return JSON.parse(legacy);
           return { played: 0, totalScore: 0, bestAcc: 0 };
         }
       } catch {}
       return { played: 0, totalScore: 0, bestAcc: 0 };
     }
 
-    function renderCareerStats(tabKey = STATE.leaderboardTab) {
+    function renderCareerStats(tabKey = STATE.statsTab) {
       try {
         const stats = getBucketStats(tabKey);
         const streak = parseInt(localStorage.getItem("oddweight_streak") || "0", 10);
@@ -2829,169 +2765,101 @@
       } catch {}
     }
 
-    async function fetchGlobalBoard(dateStr) {
-      try {
-        const res = await fetch(`${GLOBAL_BOARD_ENDPOINT}_${dateStr}?t=${Date.now()}`, {
-          method: "GET",
-          cache: "no-store"
-        });
-        if (res.ok) {
-          const text = await res.text();
-          if (text) {
-            const parsed = JSON.parse(text);
-            if (Array.isArray(parsed)) return parsed;
-          }
-        }
-      } catch {}
-      return null;
-    }
-
-    async function syncDailyScoreToCloud(entry) {
-      try {
-        let board = (await fetchGlobalBoard(entry.dateStr)) || [];
-        const name = (entry.callsign || STATE.playerCallsign || "Operator").trim();
-        const existingIdx = board.findIndex(r => r.name.toLowerCase() === name.toLowerCase());
-        const record = { name, score: entry.score, accuracy: Number(entry.accuracy.toFixed(1)), ts: Date.now() };
-        if (existingIdx >= 0) {
-          if (record.score >= board[existingIdx].score) board[existingIdx] = record;
-        } else {
-          board.push(record);
-        }
-        board.sort((a, b) => b.score - a.score || b.accuracy - a.accuracy);
-        board = board.slice(0, 100);
-
-        await fetch(`${GLOBAL_BOARD_ENDPOINT}_${entry.dateStr}`, {
-          method: "PUT",
-          body: JSON.stringify(board)
-        });
-      } catch {}
-    }
-
-    function importChallengeCodeString(rawCode) {
-      const clean = rawCode.trim();
-      const idxStart = clean.indexOf("OW1:");
-      if (idxStart === -1) return false;
-      const token = clean.slice(idxStart + 4).split(/\s|&|#/)[0];
-      try {
-        const decoded = JSON.parse(atob(token));
-        if (decoded.d !== STATE.dailyInfo.dateStr) return false;
-        const key = `oddweight_friends_${STATE.dailyInfo.dateStr}`;
-        const list = JSON.parse(localStorage.getItem(key) || "[]");
-        const idx = list.findIndex(r => r.name.toLowerCase() === String(decoded.n).toLowerCase());
-        const entry = { name: String(decoded.n).slice(0, 16), score: Number(decoded.s) || 0, accuracy: Number(decoded.a) || 0 };
-        if (idx >= 0) list[idx] = entry;
-        else list.push(entry);
-        localStorage.setItem(key, JSON.stringify(list));
-        return true;
-      } catch {
-        return false;
-      }
-    }
-
-    function updateLeaderboardTabStyles() {
-      dom.leaderboardTabs.querySelectorAll("[data-lb-tab]").forEach(btn => {
-        const isActive = btn.getAttribute("data-lb-tab") === STATE.leaderboardTab;
+    function updateStatsTabStyles() {
+      if (!dom.statsTabs) return;
+      dom.statsTabs.querySelectorAll("[data-stat-tab]").forEach(btn => {
+        const isActive = btn.getAttribute("data-stat-tab") === STATE.statsTab;
         btn.className = isActive
           ? "py-1.5 px-1 bg-[var(--ink)] text-[var(--bg-paper)] transition-colors"
           : "py-1.5 px-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors";
       });
     }
 
-    async function loadLeaderboard() {
+    function loadStats() {
       const pNum = String(STATE.dailyInfo.puzzleNumber).padStart(3, "0");
-      const tab = STATE.leaderboardTab;
-      updateLeaderboardTabStyles();
-      dom.lbCallsignInput.value = STATE.playerCallsign;
+      const tab = STATE.statsTab;
+
+      updateStatsTabStyles();
       renderCareerStats(tab);
 
       if (tab === "daily") {
-        dom.leaderboardSubtitle.textContent = "SHARED DAILY TELEMETRY";
-        dom.leaderboardTitle.textContent = `Daily #${pNum} Standings`;
-        dom.leaderboardStatus.firstElementChild.textContent = "GLOBAL STANDINGS • SYNCING...";
-
-        const localImported = JSON.parse(localStorage.getItem(`oddweight_friends_${STATE.dailyInfo.dateStr}`) || "[]");
         const myDaily = getSavedDailyResult();
-        let combined = [...localImported];
+        dom.statsSubtitle.textContent = "DAILY STATS";
+        dom.statsTitle.textContent = `Daily #${pNum} Stats`;
 
-        if (myDaily) {
-          const myName = (STATE.playerCallsign || myDaily.callsign || "YOU").trim();
-          combined.push({ name: myName, score: myDaily.score, accuracy: Number(myDaily.accuracy.toFixed(1)), isMe: true });
-        }
-
-        const cloudBoard = await fetchGlobalBoard(STATE.dailyInfo.dateStr);
-        if (cloudBoard) {
-          for (const row of cloudBoard) {
-            if (!combined.some(c => c.name.toLowerCase() === row.name.toLowerCase())) {
-              combined.push(row);
-            }
-          }
-        }
-        dom.leaderboardStatus.firstElementChild.textContent = "GLOBAL STANDINGS";
-        combined.sort((a, b) => b.score - a.score || b.accuracy - a.accuracy);
-
-        if (combined.length === 0) {
-          dom.leaderboardList.innerHTML = `<div class="p-4 text-center text-[var(--ink-muted)]">No Daily #${pNum} records logged yet. Complete today's round to claim #1!</div>`;
+        if (!myDaily) {
+          dom.statsBreakdownList.innerHTML = `<div class="p-4 text-center text-[var(--ink-muted)]">No Daily #${pNum} run recorded yet.</div>`;
           return;
         }
 
-        dom.leaderboardList.innerHTML = combined.map((row, idx) => `
-          <div class="px-3 py-2 flex items-center justify-between ${row.isMe ? "bg-[var(--bg-surface)] font-bold" : ""}">
-            <div class="flex items-center gap-2">
-              <span class="text-[var(--ink-muted)]">#${idx + 1}</span>
-              <span>${escapeHtml(row.name)}</span>
-              ${row.isMe ? `<span class="text-[9px] px-1 border border-[var(--rule)]">YOU</span>` : ""}
-            </div>
-            <div>
-              <span class="font-bold">${row.score} PTS</span>
-              <span class="text-[var(--ink-muted)]">(${Number(row.accuracy).toFixed(1)}%)</span>
-            </div>
+        const divNote = myDaily.diversityBonus > 0 ? ` (+${myDaily.diversityBonus} diversity / ${myDaily.uniqueTypes || 1} types)` : "";
+        dom.statsBreakdownList.innerHTML = `
+          <div class="px-3 py-2 flex items-center justify-between bg-[var(--bg-surface)]">
+            <span class="font-bold">TODAY'S SCORE</span>
+            <span class="font-bold">${myDaily.score} PTS</span>
           </div>
-        `).join("");
+          <div class="px-3 py-2 flex items-center justify-between">
+            <span class="text-[var(--ink-muted)]">ACCURACY</span>
+            <span class="font-bold">${Number(myDaily.accuracy).toFixed(1)}%${divNote}</span>
+          </div>
+          <div class="px-3 py-2 flex items-center justify-between">
+            <span class="text-[var(--ink-muted)]">WEIGH LOG</span>
+            <span>${(myDaily.emojis && myDaily.emojis.length) ? myDaily.emojis.join(" ") : "—"}</span>
+          </div>
+        `;
         return;
       }
 
       if (tab === "all") {
-        dom.leaderboardSubtitle.textContent = "COMBINED CAREER REPORT";
-        dom.leaderboardTitle.textContent = "All Modes Overview";
-        dom.leaderboardStatus.firstElementChild.textContent = "PER-MODE SUMMARY";
+        const allStats = getBucketStats("all");
+        dom.statsSubtitle.textContent = "COMBINED STATS";
+        dom.statsTitle.textContent = `All Modes (${allStats.played || 0} Games)`;
 
-        const modes = [
-          { key: "daily", label: "Daily Edition" },
-          { key: "normal", label: "Normal Practice" },
-          { key: "medium", label: "Medium Practice" },
-          { key: "hard", label: "Hard Practice" },
-          { key: "expert", label: "Expert Practice" }
+        const tiers = [
+          { key: "daily", label: "DAILY" },
+          { key: "normal", label: "NORMAL" },
+          { key: "medium", label: "MEDIUM" },
+          { key: "hard", label: "HARD" },
+          { key: "expert", label: "EXPERT" }
         ];
-        dom.leaderboardList.innerHTML = modes.map(m => {
-          const st = getBucketStats(m.key);
-          const avg = st.played > 0 ? Math.round(st.totalScore / st.played) : 0;
+
+        dom.statsBreakdownList.innerHTML = tiers.map(t => {
+          const bStats = getBucketStats(t.key);
+          const count = bStats.played || 0;
+          if (count === 0) {
+            return `<div class="px-3 py-2 flex items-center justify-between text-[var(--ink-muted)]"><span class="font-bold">${t.label}</span><span>0 GAMES</span></div>`;
+          }
+          const avgPts = Math.round((bStats.totalScore || 0) / count);
+          const bestAcc = Number(bStats.bestAcc || 0).toFixed(1);
           return `
-            <div class="px-3 py-2 flex items-center justify-between gap-2">
-              <span class="font-semibold">${m.label}</span>
-              <span class="text-[var(--ink-muted)]">${st.played} runs • Avg <strong>${avg}</strong> • Best <strong class="text-[var(--phosphor)]">${Number(st.bestAcc || 0).toFixed(1)}%</strong></span>
+            <div class="px-3 py-2 flex items-center justify-between bg-[var(--bg-surface)]">
+              <div>
+                <span class="font-bold">${t.label}</span>
+                <span class="text-[10px] text-[var(--ink-muted)]">(${count} ${count === 1 ? "GAME" : "GAMES"} • avg ${avgPts} pts)</span>
+              </div>
+              <div class="font-bold text-[var(--phosphor)]">BEST: ${bestAcc}%</div>
             </div>
           `;
         }).join("");
         return;
       }
 
-      // Practice tier personal best leaderboard (normal / medium / hard / expert)
-      const tierLabel = tab.charAt(0).toUpperCase() + tab.slice(1);
-      dom.leaderboardSubtitle.textContent = "PRACTICE MODE RECORDS";
-      dom.leaderboardTitle.textContent = `${tierLabel} Tier Standings`;
-      dom.leaderboardStatus.firstElementChild.textContent = `${tab.toUpperCase()} PERSONAL BESTS`;
+      const tierUpper = tab.toUpperCase();
+      const tierStats = getBucketStats(tab);
+      const records = getPracticeResults(tab);
+      dom.statsSubtitle.textContent = "PRACTICE STATS";
+      dom.statsTitle.textContent = `${tierUpper} Stats (${tierStats.played || 0} Games)`;
 
-      const practiceRows = getPracticeResults(tab);
-      if (practiceRows.length === 0) {
-        dom.leaderboardList.innerHTML = `<div class="p-4 text-center text-[var(--ink-muted)]">No ${tierLabel} Practice rounds completed yet.<br/>Switch to Practice → ${tierLabel} to log your first score!</div>`;
+      if (records.length === 0) {
+        dom.statsBreakdownList.innerHTML = `<div class="p-4 text-center text-[var(--ink-muted)]">0 games played in ${tierUpper} yet.</div>`;
         return;
       }
 
-      dom.leaderboardList.innerHTML = practiceRows.map((row, idx) => `
-        <div class="px-3 py-2 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
+      dom.statsBreakdownList.innerHTML = records.map((row, idx) => `
+        <div class="px-3 py-2 flex items-center justify-between gap-2 ${idx === 0 ? "bg-[var(--bg-surface)] font-bold" : ""}">
+          <div class="flex items-center gap-2 min-w-0 truncate">
             <span class="text-[var(--ink-muted)] shrink-0">#${idx + 1}</span>
-            <span class="truncate font-medium">${escapeHtml(row.specimenName)}</span>
+            <span class="truncate">${escapeHtml(row.specimenName || tierUpper)}</span>
           </div>
           <div class="shrink-0">
             <span class="font-bold">${row.score} PTS</span>
@@ -3003,25 +2871,6 @@
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function updatePlayerBadge() {
-      dom.activePlayerBadge.textContent = (STATE.playerCallsign || "YOU").toUpperCase();
-    }
-
-    function applyCallsign(rawName) {
-      const cleaned = rawName.trim().slice(0, 16);
-      if (!cleaned) return false;
-      STATE.playerCallsign = cleaned;
-      localStorage.setItem("oddweight_callsign", cleaned);
-      updatePlayerBadge();
-
-      const saved = getSavedDailyResult();
-      if (saved) {
-        saved.callsign = cleaned;
-        saveDailyResult(saved);
-      }
-      return true;
     }
 
     function startDailyCountdown() {
@@ -3039,20 +2888,15 @@
 
     // [SECTION 13: EVENTS & BOOT]
     document.addEventListener("DOMContentLoaded", () => {
-      migrateLegacyStorage();
+      runOneTimeStatsReset();
       dom.streakCount.textContent = localStorage.getItem("oddweight_streak") || "0";
       dom.unitToggleBtn.textContent = `UNIT: ${STATE.unit.toUpperCase()}`;
       dom.soundToggleBtn.textContent = STATE.soundEnabled ? "SFX: On" : "SFX: Off";
-      updatePlayerBadge();
 
       const savedTheme = localStorage.getItem("oddweight_theme");
       if (savedTheme === "dark") {
         document.documentElement.classList.add("dark");
         dom.themeToggleBtn.textContent = "Light";
-      }
-
-      if (window.location.hash && window.location.hash.includes("OW1:")) {
-        importChallengeCodeString(decodeURIComponent(window.location.hash));
       }
 
       // Optional Catalog Hints & Typo Suggestions Toggle
@@ -3095,7 +2939,7 @@
         if (e.key === "Escape") {
           [
             dom.resultsModal,
-            dom.leaderboardModal,
+            dom.statsModal,
             dom.scalesModal,
             dom.helpModal,
             dom.feedbackModal
@@ -3159,56 +3003,59 @@
           return;
         }
 
-        const existingIdx = STATE.placedItems.findIndex(it => it.name.toLowerCase() === rawName.toLowerCase());
-        if (existingIdx === -1 && STATE.maxTypes && STATE.placedItems.length >= STATE.maxTypes) {
-          dom.inputErrorMsg.textContent = `Inventory limit reached: Max ${STATE.maxTypes} object types allowed in this round.`;
-          dom.inputErrorMsg.classList.remove("hidden");
-          return;
-        }
-
         dom.inputErrorMsg.classList.add("hidden");
-        dom.objectHintBar.classList.add("hidden");
-        if (existingIdx >= 0) {
-          STATE.placedItems[existingIdx].qty += qty;
+        const existing = STATE.placedItems.find(it => it.name.toLowerCase() === rawName.toLowerCase());
+        if (existing) {
+          existing.qty += qty;
         } else {
-          STATE.placedItems.push({ name: rawName, qty, unitMass: resolved.mass, isEstimated: Boolean(resolved.isEstimated) });
+          if (STATE.maxTypes && STATE.placedItems.length >= STATE.maxTypes) {
+            dom.inputErrorMsg.textContent = `Maximum ${STATE.maxTypes} object types allowed in this mode.`;
+            dom.inputErrorMsg.classList.remove("hidden");
+            return;
+          }
+          STATE.placedItems.push({ name: rawName, qty, unitMass: resolved.mass, isEstimated: !!resolved.isEstimated });
         }
 
         LAB_AUDIO.playPlace();
         dom.objectNameInput.value = "";
         dom.objectQtyInput.value = "1";
+        dom.objectHintBar.classList.add("hidden");
+        dom.objectNameInput.focus();
         renderPlacedItems();
       });
 
       dom.placedItemsList.addEventListener("click", (e) => {
         if (STATE.roundLocked) return;
+
         const incBtn = e.target.closest("[data-inc-idx]");
         if (incBtn) {
           const idx = parseInt(incBtn.getAttribute("data-inc-idx"), 10);
-          if (STATE.placedItems[idx]) {
-            STATE.placedItems[idx].qty += 1;
-            LAB_AUDIO.playPlace();
-            renderPlacedItems();
-          }
+          STATE.placedItems[idx].qty += 1;
+          LAB_AUDIO.playPlace();
+          renderPlacedItems();
           return;
         }
+
         const decBtn = e.target.closest("[data-dec-idx]");
         if (decBtn) {
           const idx = parseInt(decBtn.getAttribute("data-dec-idx"), 10);
-          if (STATE.placedItems[idx]) {
+          if (STATE.placedItems[idx].qty > 1) {
             STATE.placedItems[idx].qty -= 1;
-            if (STATE.placedItems[idx].qty <= 0) STATE.placedItems.splice(idx, 1);
-            LAB_AUDIO.playRemove();
-            renderPlacedItems();
+          } else {
+            STATE.placedItems.splice(idx, 1);
           }
+          LAB_AUDIO.playRemove();
+          renderPlacedItems();
           return;
         }
-        const btn = e.target.closest("[data-remove-idx]");
-        if (!btn) return;
-        const idx = parseInt(btn.getAttribute("data-remove-idx"), 10);
-        STATE.placedItems.splice(idx, 1);
-        LAB_AUDIO.playRemove();
-        renderPlacedItems();
+
+        const removeBtn = e.target.closest("[data-remove-idx]");
+        if (removeBtn) {
+          const idx = parseInt(removeBtn.getAttribute("data-remove-idx"), 10);
+          STATE.placedItems.splice(idx, 1);
+          LAB_AUDIO.playRemove();
+          renderPlacedItems();
+        }
       });
 
       dom.clearAllBtn.addEventListener("click", () => {
@@ -3261,12 +3108,61 @@
         initRound(false);
       });
 
-      dom.nextRoundBtn.addEventListener("click", () => initRound(true));
+      dom.nextRoundBtn.addEventListener("click", () => initRound(false));
       dom.nextPracticeBtn.addEventListener("click", () => {
         dom.resultsModal.classList.add("hidden");
-        if (STATE.mode === "daily") dom.practiceModeBtn.click();
-        else initRound(true);
+        if (STATE.mode === "daily") {
+          dom.practiceModeBtn.click();
+        } else {
+          initRound(false);
+        }
       });
+
+      dom.closeResultsBtn.addEventListener("click", () => dom.resultsModal.classList.add("hidden"));
+      dom.viewStatsFromResultBtn.addEventListener("click", () => {
+        dom.resultsModal.classList.add("hidden");
+        STATE.statsTab = STATE.mode === "daily" ? "daily" : STATE.difficulty;
+        dom.statsModal.classList.remove("hidden");
+        loadStats();
+      });
+
+      dom.shareResultBtn.addEventListener("click", () => {
+        const myDaily = STATE.mode === "daily" ? getSavedDailyResult() : null;
+        const pNum = String(STATE.dailyInfo.puzzleNumber).padStart(3, "0");
+        const header = STATE.mode === "daily"
+          ? `ODD WEIGHT #${pNum} — ${myDaily ? myDaily.score : dom.resultScore.textContent.replace(" PTS", "")} PTS (${dom.resultAccuracy.textContent})`
+          : `ODD WEIGHT (${STATE.difficulty.toUpperCase()}) — ${dom.resultScore.textContent} (${dom.resultAccuracy.textContent})`;
+        const weighLine = STATE.testEmojis.length ? `Weighs: ${STATE.testEmojis.join(" ")}` : "Weighs: Straight Lock!";
+        const text = [
+          header,
+          `Specimen: ${STATE.specimen.name}`,
+          weighLine,
+          `https://misterhari.github.io/Odd-Weight/`
+        ].join("\n");
+        navigator.clipboard?.writeText(text).then(() => {
+          dom.shareResultBtn.textContent = "Copied!";
+          setTimeout(() => { dom.shareResultBtn.textContent = "Copy Telemetry Card"; }, 2000);
+        });
+      });
+
+      dom.statsBtn.addEventListener("click", () => {
+        STATE.statsTab = STATE.mode === "daily" ? "daily" : STATE.difficulty;
+        dom.statsModal.classList.remove("hidden");
+        loadStats();
+      });
+      dom.statsTabs.addEventListener("click", (e) => {
+        const tabBtn = e.target.closest("[data-stat-tab]");
+        if (!tabBtn) return;
+        STATE.statsTab = tabBtn.getAttribute("data-stat-tab");
+        loadStats();
+      });
+      dom.closeStatsBtn.addEventListener("click", () => dom.statsModal.classList.add("hidden"));
+
+      dom.scalesBtn.addEventListener("click", () => dom.scalesModal.classList.remove("hidden"));
+      dom.closeScalesBtn.addEventListener("click", () => dom.scalesModal.classList.add("hidden"));
+
+      dom.helpBtn.addEventListener("click", () => dom.helpModal.classList.remove("hidden"));
+      dom.closeHelpBtn.addEventListener("click", () => dom.helpModal.classList.add("hidden"));
 
       dom.soundToggleBtn.addEventListener("click", () => {
         STATE.soundEnabled = !STATE.soundEnabled;
@@ -3281,204 +3177,46 @@
         dom.themeToggleBtn.textContent = isDark ? "Light" : "Dark";
       });
 
-      dom.saveCallsignBtn.addEventListener("click", () => {
-        if (applyCallsign(dom.playerCallsignInput.value)) {
-          dom.saveCallsignBtn.textContent = "Saved!";
-          setTimeout(() => { dom.saveCallsignBtn.textContent = "Save"; }, 1200);
-        }
-      });
-
-      dom.lbSaveCallsignBtn.addEventListener("click", () => {
-        if (applyCallsign(dom.lbCallsignInput.value)) {
-          dom.lbSaveCallsignBtn.textContent = "Saved!";
-          loadLeaderboard();
-          setTimeout(() => { dom.lbSaveCallsignBtn.textContent = "Save"; }, 1200);
-        }
-      });
-
-      dom.editPlayerBadgeBtn.addEventListener("click", () => {
-        STATE.leaderboardTab = "daily";
-        loadLeaderboard();
-        dom.leaderboardModal.classList.remove("hidden");
-        dom.lbCallsignInput.focus();
-      });
-
-      dom.shareResultBtn.addEventListener("click", () => {
-        const pNum = String(STATE.dailyInfo.puzzleNumber).padStart(3, "0");
-        const modeTag = STATE.mode === "daily" ? `Daily #${pNum}` : `Practice (${STATE.difficulty})`;
-        const name = STATE.playerCallsign || "Operator";
-        const scoreNum = parseInt(dom.resultScore.textContent, 10) || 0;
-        const accNum = parseFloat(dom.resultAccuracy.textContent) || 0;
-        const token = STATE.mode === "daily"
-          ? btoa(JSON.stringify({ d: STATE.dailyInfo.dateStr, n: name, s: scoreNum, a: accNum }))
-          : "";
-        const shareUrl = `${window.location.origin}${window.location.pathname}${token ? `#OW1:${token}` : ""}`;
-        const emojiTrail = STATE.testEmojis.length > 0 ? STATE.testEmojis.join("") : "⚖️";
-        const text = `ODD WEIGHT ${modeTag} — ${dom.resultScore.textContent} (${dom.resultAccuracy.textContent} accuracy) ${emojiTrail}\nOperator: ${name}\nSpecimen: ${STATE.specimen.name}\nBeat my balance: ${shareUrl}`;
-        navigator.clipboard?.writeText(text).then(() => {
-          dom.shareResultBtn.textContent = "Copied!";
-          setTimeout(() => { dom.shareResultBtn.textContent = "Copy Telemetry Card"; }, 1600);
-        });
-      });
-
-      dom.copyChallengeCodeBtn.addEventListener("click", () => {
-        const saved = getSavedDailyResult();
-        if (!saved) {
-          dom.challengeExchangeMsg.textContent = "Finish today's Daily first!";
-          return;
-        }
-        const name = (STATE.playerCallsign || saved.callsign || "Operator").trim();
-        const pNum = String(STATE.dailyInfo.puzzleNumber).padStart(3, "0");
-        const emojiTrail = (saved.emojis && saved.emojis.length) ? saved.emojis.join("") : "⚖️";
-        const shareText = `ODD WEIGHT Daily #${pNum} — ${saved.score} PTS (${Number(saved.accuracy).toFixed(1)}% accuracy) ${emojiTrail}\nOperator: ${name}\nPlay now: ${window.location.origin}${window.location.pathname}`;
-        navigator.clipboard?.writeText(shareText).then(() => {
-          dom.challengeExchangeMsg.textContent = "Score copied to clipboard!";
-          setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2200);
-        });
-      });
-
-      dom.adminDotTrigger.addEventListener("click", () => {
-        if (!dom.adminBackupTools.classList.contains("hidden")) {
-          dom.adminBackupTools.classList.add("hidden");
-          return;
-        }
-        dom.adminPassBox.classList.toggle("hidden");
-        if (!dom.adminPassBox.classList.contains("hidden")) {
-          dom.adminPassInput.value = "";
-          dom.adminPassInput.focus();
-        }
-      });
-
-      const unlockAdminBackup = () => {
-        if (dom.adminPassInput.value === "HariTheGoat") {
-          dom.adminPassBox.classList.add("hidden");
-          dom.adminBackupTools.classList.remove("hidden");
-          dom.challengeExchangeMsg.textContent = "Backup tools unlocked.";
-          setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 1800);
-        } else {
-          dom.adminPassInput.value = "";
-          dom.challengeExchangeMsg.textContent = "Access denied.";
-          setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 1800);
-        }
-      };
-      dom.adminPassSubmit.addEventListener("click", unlockAdminBackup);
-      dom.adminPassInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          unlockAdminBackup();
-        }
-      });
-
-      dom.exportSaveBtn.addEventListener("click", () => {
-        const data = {};
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith("oddweight_")) data[k] = localStorage.getItem(k);
-        }
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `oddweight-backup-${STATE.dailyInfo.dateStr}.json`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        dom.challengeExchangeMsg.textContent = "Backup downloaded!";
-        setTimeout(() => { dom.challengeExchangeMsg.textContent = ""; }, 2200);
-      });
-
-      dom.importSaveBtn.addEventListener("click", () => dom.importSaveFile.click());
-      dom.importSaveFile.addEventListener("change", (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result));
-            Object.entries(parsed).forEach(([k, v]) => {
-              if (k.startsWith("oddweight_") && typeof v === "string") {
-                localStorage.setItem(k, v);
-              }
-            });
-            dom.challengeExchangeMsg.textContent = "Backup restored! Reloading...";
-            setTimeout(() => window.location.reload(), 900);
-          } catch {
-            dom.challengeExchangeMsg.textContent = "Invalid backup file.";
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      dom.closeResultsBtn.addEventListener("click", () => dom.resultsModal.classList.add("hidden"));
-      dom.viewLeaderboardFromResultBtn.addEventListener("click", () => {
-        dom.resultsModal.classList.add("hidden");
-        STATE.leaderboardTab = STATE.mode === "daily" ? "daily" : STATE.difficulty;
-        loadLeaderboard();
-        dom.leaderboardModal.classList.remove("hidden");
-      });
-
-      dom.leaderboardBtn.addEventListener("click", () => {
-        STATE.leaderboardTab = STATE.mode === "daily" ? "daily" : STATE.difficulty;
-        loadLeaderboard();
-        dom.leaderboardModal.classList.remove("hidden");
-      });
-      dom.leaderboardTabs.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-lb-tab]");
-        if (!btn) return;
-        STATE.leaderboardTab = btn.getAttribute("data-lb-tab");
-        loadLeaderboard();
-      });
-      dom.refreshLeaderboardBtn.addEventListener("click", () => loadLeaderboard());
-      dom.closeLeaderboardBtn.addEventListener("click", () => dom.leaderboardModal.classList.add("hidden"));
-
-      dom.scalesBtn.addEventListener("click", () => dom.scalesModal.classList.remove("hidden"));
-      dom.closeScalesBtn.addEventListener("click", () => dom.scalesModal.classList.add("hidden"));
-
-      dom.helpBtn.addEventListener("click", () => dom.helpModal.classList.remove("hidden"));
-      dom.closeHelpBtn.addEventListener("click", () => dom.helpModal.classList.add("hidden"));
-
+      // Feedback Modal (Web3Forms live dispatch)
       dom.feedbackBtn.addEventListener("click", () => {
         dom.feedbackStatusMsg.classList.add("hidden");
-        dom.feedbackUsername.value = STATE.playerCallsign || "";
         dom.feedbackModal.classList.remove("hidden");
       });
       dom.closeFeedbackBtn.addEventListener("click", () => dom.feedbackModal.classList.add("hidden"));
       dom.cancelFeedbackBtn.addEventListener("click", () => dom.feedbackModal.classList.add("hidden"));
-
       dom.feedbackForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const username = dom.feedbackUsername.value.trim() || "Anonymous";
+        const category = dom.feedbackCategory.value;
+        const message = dom.feedbackMessage.value.trim();
+        if (!message) return;
+
         dom.submitFeedbackBtn.disabled = true;
-        dom.submitFeedbackBtn.textContent = "Sending...";
+        dom.submitFeedbackBtn.textContent = "Transmitting...";
         dom.feedbackStatusMsg.classList.add("hidden");
 
         try {
-          const senderName = dom.feedbackUsername.value.trim() || "Anonymous";
           const res = await fetch("https://api.web3forms.com/submit", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
-              access_key: "f2d77b6f-7690-4a1d-a092-9287836e3068",
-              subject: `[ODD WEIGHT] ${dom.feedbackCategory.value} — from ${senderName}`,
-              from_name: senderName,
-              username: senderName,
-              category: dom.feedbackCategory.value,
-              message: dom.feedbackMessage.value.trim(),
-              edition: STATE.mode === "daily" ? `Daily #${STATE.dailyInfo.puzzleNumber}` : `Practice (${STATE.difficulty})`,
-              specimen: STATE.specimen ? STATE.specimen.name : "N/A"
+              access_key: "f9c742be-1575-470c-af85-4919e96d4951",
+              subject: `ODD WEIGHT Feedback: ${category} (from ${username})`,
+              from_name: username,
+              message: `Username: ${username}\nCategory: ${category}\nMode: ${STATE.mode} (${STATE.difficulty})\nSpecimen: ${STATE.specimen ? STATE.specimen.name : "N/A"}\n\n${message}`
             })
           });
-          const data = await res.json();
-          if (res.ok && data.success) {
-            dom.feedbackStatusMsg.textContent = "Feedback transmitted! Thank you for helping calibrate ODD WEIGHT.";
-            dom.feedbackStatusMsg.style.color = "var(--phosphor)";
-            dom.feedbackStatusMsg.classList.remove("hidden");
-            dom.feedbackForm.reset();
-            setTimeout(() => dom.feedbackModal.classList.add("hidden"), 1500);
+          if (res.ok) {
+            dom.feedbackStatusMsg.textContent = "✓ Feedback received! Thank you for helping calibrate ODD WEIGHT.";
+            dom.feedbackStatusMsg.className = "text-[11px] font-semibold text-[var(--phosphor)]";
+            dom.feedbackMessage.value = "";
+            dom.feedbackUsername.value = "";
           } else {
-            throw new Error(data.message || "Submission failed");
+            throw new Error("Dispatch failed");
           }
         } catch {
-          dom.feedbackStatusMsg.textContent = "Could not send right now. Please try again shortly.";
-          dom.feedbackStatusMsg.style.color = "var(--accent)";
-          dom.feedbackStatusMsg.classList.remove("hidden");
+          dom.feedbackStatusMsg.textContent = "Transmission error. Please try again later.";
+          dom.feedbackStatusMsg.className = "text-[11px] font-semibold text-[var(--accent)]";
         } finally {
           dom.submitFeedbackBtn.disabled = false;
           dom.submitFeedbackBtn.textContent = "Transmit Feedback";
